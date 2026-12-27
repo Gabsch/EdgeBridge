@@ -91,8 +91,10 @@ internal sealed class BufferedResponse : IHttpResponseFeature, IHttpResponseBody
 
     public async Task CompleteAsync()
     {
+        writer.ThrowIfFaulted();
         await StartAsync();
         writer.Complete();
+        writer.ThrowIfFaulted(); // OnStarting may itself have faulted the writer.
     }
 
     public FetchReply Snapshot(bool head)

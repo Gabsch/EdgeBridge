@@ -1,5 +1,7 @@
 import { createHttpCodec, HttpError } from './http.mjs';
 
+const dispatcherErrors = new Set([499, 500, 503, 504]);
+
 export function createFetchHost(dispatch, createOperations, options = {}) {
   const codec = createHttpCodec(options);
   return {
@@ -16,7 +18,7 @@ export function createFetchHost(dispatch, createOperations, options = {}) {
       try {
         const reply = await pending;
         // Only the dispatcher can return a bare status (timeout, capacity, etc.).
-        if (reply.version === undefined && Object.keys(reply).length === 1)
+        if (dispatcherErrors.has(reply.status) && Object.hasOwn(reply, 'status') && Object.keys(reply).length === 1)
           return new Response(null, {status:reply.status});
         return codec.write(reply, request.method);
       } catch (error) {

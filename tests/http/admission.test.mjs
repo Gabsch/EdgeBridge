@@ -41,6 +41,24 @@ function slowUpload() {
   return {stream, entered:entered.promise, canceled:canceled.promise};
 }
 
+test('only bare dispatcher errors can skip the versioned response codec', async () => {
+  async function send(reply) {
+    const host = createFetchHost(async () => reply, () => null);
+    return host.fetch(new Request('https://sample.invalid/orders'), {}, {waitUntil() {}});
+  }
+  for (const status of [499,500,503,504]) {
+    const response = await send({status});
+    assert.equal(response.status,status);
+    assert.equal(response.body,null);
+  }
+  for (const malformed of [{oops:true},{status:201},{status:404},{status:'503'},{status:503,extra:true}]) {
+    assert.equal((await send(malformed)).status,500);
+  }
+  const managed = await send({version:1, status:503, headers:{}, body:btoa('busy')});
+  assert.equal(managed.status,503);
+  assert.equal(await managed.text(),'busy');
+});
+
 test('uploads consume an admission slot before boot and a disconnect releases it', async () => {
   const f = fixture();
   const controller = new AbortController();

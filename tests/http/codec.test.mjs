@@ -65,6 +65,15 @@ test('cookies stay separate even with comma-bearing Expires attributes, HEAD and
   }
 });
 
+test('205 suppresses bytes and resets an advertised length without changing 304 metadata', () => {
+  const fields = {'Content-Length':['1']};
+  const reset = codec.write(reply('AQ==', fields, 205), 'POST');
+  assert.equal(reset.body,null);
+  assert.equal(reset.headers.get('content-length'),'0');
+  assert.equal(codec.write(reply('', fields, 204), 'GET').headers.get('content-length'),null);
+  assert.equal(codec.write(reply('', fields, 304), 'GET').headers.get('content-length'),'1');
+});
+
 test('declared oversize rejected before pull, crossing the boundary cancels without reading the tail', async () => {
   const small = createHttpCodec({maxRequestBytes:3});
   let pulls = 0, canceled = 0;

@@ -142,6 +142,7 @@ export function createHttpCodec({
     if (text.length > maxResponseBytes || btoa(text) !== body) throw new HttpError(500);
     const empty = method === 'HEAD' || status === 204 || status === 205 || status === 304;
     if (status === 204) headers.delete('content-length');
+    if (status === 205 && headers.has('content-length')) headers.set('content-length', '0');
     if (!empty && headers.has('content-length') && headers.get('content-length') !== String(text.length))
       throw new HttpError(500);
     const bytes = empty || !text.length ? null : Uint8Array.from(text, c => c.charCodeAt(0));

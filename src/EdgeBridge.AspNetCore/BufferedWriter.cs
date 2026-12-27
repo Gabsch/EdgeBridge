@@ -1,4 +1,5 @@
 using System.IO.Pipelines;
+using System.Runtime.ExceptionServices;
 
 namespace EdgeBridge.AspNetCore;
 
@@ -9,6 +10,7 @@ internal sealed class BufferedWriter(int limit, Func<CancellationToken, Task> st
     private byte[] bytes = [];
     private int flushed;
     private bool canceled, completed;
+    private Exception? failure;
     public int Length { get; private set; }
     public override bool CanGetUnflushedBytes => true;
     public override long UnflushedBytes => Length - flushed;
@@ -37,7 +39,17 @@ internal sealed class BufferedWriter(int limit, Func<CancellationToken, Task> st
     }
 
     public override void CancelPendingFlush() => canceled = true;
-    public override void Complete(Exception? exception = null) => completed = true;
+    public override void Complete(Exception? exception = null)
+    {
+        // A later normal Complete from the server must not erase a producer failure.
+        failure ??= exception;
+        completed = true;
+    }
+
+    public void ThrowIfFaulted()
+    {
+        if (failure is not null) ExceptionDispatchInfo.Throw(failure);
+    }
 
     public override async ValueTask<FlushResult> FlushAsync(CancellationToken cancellationToken = default)
     {

@@ -140,6 +140,27 @@ await Throws<AggregateException>(() => Run(http =>
 }));
 Check(events.Contains("survived"), "Failed completion skipped earlier callback");
 
+foreach (bool asynchronous in new[] { false, true })
+{
+    var fault = new IOException("Incomplete response");
+    try
+    {
+        await Run(async http =>
+        {
+            http.Response.OnCompleted(() => { events.Add("finished"); return Task.CompletedTask; });
+            var writer = http.Response.BodyWriter;
+            await writer.WriteAsync(request.Body);
+            if (asynchronous) await writer.CompleteAsync(fault);
+            else writer.Complete(fault);
+            events.Add("returned");
+        });
+        throw new Exception("A faulted writer published a partial response");
+    }
+    catch (IOException error) when (ReferenceEquals(error, fault)) { }
+    Check(events.SequenceEqual(["returned", "finished", "async-dispose", "sync-dispose"]),
+        "Faulted writer must run completion callbacks and dispose each scope once");
+}
+
 await Throws<InvalidOperationException>(() => Run(async http =>
 {
     await http.Response.Body.WriteAsync(new byte[8]);
