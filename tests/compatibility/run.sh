@@ -23,6 +23,8 @@ for project in samples/{SharedApi,Kestrel,Worker} src/EdgeBridge.AspNetCore; do
     cp "$project"/*.{cs,csproj} "$scratch/$project/"
 done
 
+mkdir -p "$scratch/src/EdgeBridge.Runtime.Mono"
+cp src/EdgeBridge.Runtime.Mono/RequestScheduler.cs "$scratch/src/EdgeBridge.Runtime.Mono/"
 cd "$scratch"
 dotnet --version
 node --version
@@ -40,6 +42,8 @@ cp "$root/runtime/"{pack.mjs,page.mjs} "$root/samples/Worker/worker.mjs" .
 cp "$root/tests/compatibility/"{corpus.json,*.mjs} .
 node pack.mjs
 node "$root/runtime/verify-modules.mjs"
-cp "$root/src/EdgeBridge.Runtime.Mono/startup.mjs" dist/server/
+cp "$root/src/EdgeBridge.Runtime.Mono/"*.mjs "$root/src/EdgeBridge.Cloudflare/"*.mjs dist/server/
 node setup.mjs
 node compare.mjs
+node "$root/tests/request-isolation/run.mjs"
+node "$root/tests/disconnect/run.mjs"

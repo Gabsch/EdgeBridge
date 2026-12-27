@@ -1,9 +1,9 @@
-import { createStartup } from './startup.mjs';
+import { createFetchHost } from './worker-host.mjs';
 import { dotnet } from './loader.js';
 import assemblies from './assemblies.js';
 import mono from './mono.wasm';
 
-async function start() {
+async function start(imports) {
   const runtime = await dotnet.withConfig({ disableNoCacheFetch: true })
     .withResourceLoader((type, name) => {
       if (type === 'dotnetwasm') return Promise.resolve({ ok: true, compiledModule: mono });
@@ -16,35 +16,62 @@ async function start() {
     })
     .withRuntimeOptions(['--no-jiterpreter-traces-enabled'])
     .create();
+  runtime.setModuleImports('edgebridge', imports);
   const { SampleWorker } = await runtime.getAssemblyExports('EdgeBridge.Sample.Worker');
   return { runtime, SampleWorker };
 }
 
-const acquire = createStartup(start);
-
-// Same experimental continuation pump as the original runtime lab.
-async function settle(runtime, pending) {
-  let settled = false;
-  pending.then(() => { settled = true; }, () => { settled = true; });
-  for (let i = 0; !settled && i < 128; i++) {
-    await scheduler.wait(1);
-    if (!settled) runtime.Module._mono_background_exec();
-  }
-  if (!settled) throw Error('Continuation budget exceeded');
-  return pending;
+// Keep the awaited task on the managed side. Its result crosses JS interop
+// synchronously from the same invocation that advances the request context.
+function ownerDriver({ SampleWorker }) {
+  return {
+    begin(id, method, path) {
+      SampleWorker.Start(id, method, path);
+      const completion = Promise.withResolvers();
+      return {
+        response: completion.promise,
+        pump() {
+          let wire;
+          try { wire = SampleWorker.Tick(id); }
+          catch (error) {
+            // A faulted request has already run managed disposal.
+            completion.reject(error);
+            return;
+          }
+          if (wire === null) return;
+          if (wire === '') throw Error('Managed scheduler failed');
+          completion.resolve(JSON.parse(wire));
+        }
+      };
+    },
+    cancel: id => SampleWorker.Cancel(id),
+    activeCount: () => SampleWorker.ActiveCount()
+  };
 }
 
-export default {
-  async fetch(request) {
-    const url = new URL(request.url);
-    if (request.body !== null || url.search) return new Response(null, { status: 501 });
-    const { runtime, SampleWorker } = await acquire();
-    const wire = await settle(runtime, SampleWorker.Dispatch(request.method, url.pathname));
-    const { status, headers: fields, body } = JSON.parse(wire);
-    const headers = new Headers();
-    for (const [name, values] of Object.entries(fields)) {
-      for (const value of values) headers.append(name, value);
+// The binding and response never leave the originating fetch invocation.
+function originOperations(env) {
+  let response;
+  return async (op, value, signal) => {
+    signal.throwIfAborted();
+    if (op === 'open') {
+      if (response || !/^[A-Za-z0-9]{1,40}$/.test(value)) throw Error('Invalid origin request');
+      response = await env.ORIGIN.fetch('https://origin.invalid/io/' + value, { signal });
+      if (response.status !== 200) {
+        await response.body?.cancel();
+        throw Error('Origin HTTP ' + response.status);
+      }
+      return String(response.status);
     }
-    return new Response(body === '' ? null : body, { status, headers });
-  }
-};
+    if (op !== 'read' || !response) throw Error('No open origin response');
+    const current = response;
+    response = null;
+    return current.text();
+  };
+}
+
+export function createWorker({ driver = ownerDriver, ...options } = {}) {
+  return createFetchHost(async imports => driver(await start(imports)), originOperations, options);
+}
+
+export default createWorker();

@@ -13,24 +13,25 @@ public sealed record FetchReply(int Status, Dictionary<string, string[]> Headers
 /// </summary>
 public sealed class FetchServer : IServer
 {
-    private Func<string, string, Task<FetchReply>>? dispatch;
+    private Func<string, string, string, CancellationToken, Task<FetchReply>>? dispatch;
 
     public IFeatureCollection Features { get; } = new FeatureCollection();
 
-    public Task<FetchReply> DispatchAsync(string method, string path) =>
-        (dispatch ?? throw new InvalidOperationException("The server is not running."))(method, path);
+    public Task<FetchReply> DispatchAsync(string id, string method, string path, CancellationToken aborted) =>
+        (dispatch ?? throw new InvalidOperationException("The server is not running."))(id, method, path, aborted);
 
     public Task StartAsync<T>(IHttpApplication<T> app, CancellationToken token) where T : notnull
     {
         token.ThrowIfCancellationRequested();
-        dispatch = (method, path) => ProcessAsync(app, method, path);
+        dispatch = (id, method, path, aborted) => ProcessAsync(app, id, method, path, aborted);
         return Task.CompletedTask;
     }
 
     private static async Task<FetchReply> ProcessAsync<T>(IHttpApplication<T> app,
-        string method, string path) where T : notnull
+        string id, string method, string path, CancellationToken aborted) where T : notnull
     {
         using var buffer = new MemoryStream();
+        using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(aborted);
         var response = new BufferedResponse();
         var body = new StreamResponseBodyFeature(buffer);
         var features = new FeatureCollection();
@@ -41,6 +42,8 @@ public sealed class FetchServer : IServer
         });
         features.Set<IHttpResponseFeature>(response);
         features.Set<IHttpResponseBodyFeature>(body);
+        features.Set<IHttpRequestLifetimeFeature>(new RequestLifetime(lifetime));
+        features.Set<IHttpRequestIdentifierFeature>(new HttpRequestIdentifierFeature { TraceIdentifier = id });
 
         var context = app.CreateContext(features);
         Exception? error = null;
@@ -61,6 +64,16 @@ public sealed class FetchServer : IServer
         finally
         {
             try { await response.FinishAsync(); }
+            catch (Exception completionError)
+            {
+                if (error is null)
+                {
+                    error = completionError;
+                    throw;
+                }
+                error = new AggregateException(error, completionError);
+                throw error;
+            }
             finally { app.DisposeContext(context, error); }
         }
     }
@@ -73,6 +86,12 @@ public sealed class FetchServer : IServer
 
     public void Dispose() => dispatch = null;
 
+    private sealed class RequestLifetime(CancellationTokenSource lifetime) : IHttpRequestLifetimeFeature
+    {
+        public CancellationToken RequestAborted { get; set; } = lifetime.Token;
+        public void Abort() => lifetime.Cancel();
+    }
+
     private sealed class BufferedResponse : HttpResponseFeature
     {
         private readonly Stack<Func<Task>> callbacks = new();
@@ -82,7 +101,15 @@ public sealed class FetchServer : IServer
 
         public async Task FinishAsync()
         {
-            while (callbacks.TryPop(out var callback)) await callback();
+            // DI scope disposal is itself an OnCompleted callback. A later
+            // registration may fail first, but every callback must still run.
+            List<Exception>? failures = null;
+            while (callbacks.TryPop(out var callback))
+            {
+                try { await callback(); }
+                catch (Exception ex) { (failures ??= []).Add(ex); }
+            }
+            if (failures is not null) throw new AggregateException(failures);
         }
     }
 }

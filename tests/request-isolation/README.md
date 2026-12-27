@@ -1,0 +1,65 @@
+# Service-binding request isolation
+
+Run `node "$root/tests/request-isolation/run.mjs"` from the directory of a
+built `samples/Worker`, after the compatibility build has assembled its
+`dist/server/` modules. Set `WORKERD` to an absolute executable path.
+The harness copies the published modules into a temporary directory, marks
+the Mono binary as precompiled WebAssembly and starts each configuration
+in a new process. No managed or JavaScript sources are rewritten.
+
+Each workerd process creates three services. The driver calls the sample API,
+the API opens and reads a response through its ORIGIN binding, and the origin
+also exposes test-only barriers to the driver. This is local service-binding
+I/O. The test never opens a listener or calls an external service.
+
+## Four runs per compatibility configuration
+
+All four modes exercise the same compiled application, ASP.NET Core assemblies
+and Mono binary. The harness runs each with and without `nodejs_compat`, with
+request signals enabled in both configurations.
+
+| Mode | Entry and scheduler | Required observation |
+| --- | --- | --- |
+| `burst` | Unwrapped default export of the built `index.js` | Two waves of 16 simultaneous requests plus one recovery request. All 33 responses and scope lifetimes match. |
+| `owner` | Factory with observation only. The default driver calls synchronous managed `Start` and `Tick` exports with an invocation-specific synchronization context. | For each pair, B enqueues its read during B's own turn. No scheduling intervention. |
+| `mono` | Test-only driver using asynchronous `Dispatch` and the private Mono background executor. | For each pair, A advances B's continuation until B enqueues a read. B still executes its own I/O. |
+| `public` | Same test-only asynchronous driver, with the private pump disabled. | The pinned negative control reproduces the precise second-dispatch stall below. |
+
+The default export has no wrapper, hooks or scheduling options. Both burst
+waves reuse the same input keys. Distinct arrival numbers in the origin
+responses make stale payloads visible.
+
+## Controlled overlap
+
+The factory-based suites trace opaque invocation IDs. The driver waits for
+A to reach the origin, completes B and then releases A. The second pair
+deliberately uses identical inputs. The origin distinguishes those requests
+by arrival order, independent of the invocation IDs. A third pair releases A
+with an upstream 503 and expects the API to return 502. A throwing completion
+callback exercises the 500 path. Recovery calls follow each scenario.
+
+Only the `mono` comparison withholds B's pump until B queues its read. The
+runner asserts the actual identity on that enqueue in both the `owner` and
+`mono` runs. The test requires a correct read, payload, scope and disposal
+even when the comparison deliberately shifts the continuation to A's stack.
+
+A full controlled pass covers 12 dispatches, including 10 successful I/O
+responses, one upstream failure and one completion exception. Creation and
+disposal records must match exactly, with no pending active, queued, running
+or managed work at the end. The scope header is expected for every request
+except the completion exception, which can discard the response.
+
+## Negative control
+
+The `public` comparison specifically tests dropping the internal pump from
+the older asynchronous export. It says nothing about the synchronous owner
+driver's ability to use public APIs. The first request must complete and the
+second must stall after managed dispatch, before any second origin request
+or open operation. The 1,500 ms timeout must be followed by isolate retirement,
+a 503 on retry, two scope creations, one disposal and one remaining managed
+request. Any unrelated timeout or unexpected progress fails the control.
+Re-evaluate the diagnostic when the runtime changes.
+
+Every process has a separate 30-second upper bound. Process duration includes
+launch and fixture overhead and is unsuitable for latency comparisons.
+Each configuration emits a machine-readable `REQUEST_ISOLATION=` line.

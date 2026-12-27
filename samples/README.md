@@ -29,10 +29,20 @@ bash tests/compatibility/run.sh
 
 The runner restores both launchers in a temporary directory, validates the SDK
 outputs, and reuses the original lab packer unchanged. It replaces the lab's
-HTML page module with the shared startup helper in the **test configuration**.
+HTML page module with the startup, dispatcher and Fetch host modules in the **test configuration**.
 The Worker test runs via a local workerd service binding. For a manual native
 run, use `dotnet run --project samples/Kestrel` and request
 `/api/reverse/Mixed42` on the printed URL.
+
+## Worker I/O and cancellation
+
+The same build also runs the [ownership comparisons](../tests/request-isolation/README.md)
+and [TCP disconnect checks](../tests/disconnect/README.md). The Worker supplies a
+scoped `ISampleIo` backed by its `ORIGIN` service. `GET /api/io/{value}` awaits
+the origin headers, yields in managed code, then reads the response body.
+The Kestrel launcher has no such binding and returns 501 on this route.
+`GET /api/completion-fault` deliberately throws from a completion callback.
+These routes are outside the eight-case comparison.
 
 ## What counts as a match
 
@@ -49,6 +59,6 @@ The sample intentionally covers only bodyless requests, simple ASCII paths
 and buffered UTF-8 responses. The POST case checks method rejection. It does
 not test reading a POST body. The Worker currently rejects query strings and
 request bodies, and synthesizes scheme and protocol. It lacks general header
-and request-target mapping, cancellation, full response lifecycle callbacks,
+and request-target mapping, full response lifecycle callbacks,
 streaming, backpressure and production limits. The sample is a local parity
 test. Hosted parity and deployment of this sample are separate experiments.

@@ -1,0 +1,70 @@
+// Wrap the built Worker through its public factory. Never patch the published files.
+import { createWorker } from './index.js';
+
+const trace = [];
+const live = new Set();
+const blocked = new Set();
+let denied = 0;
+let pumps = 0;
+let worker;
+let legacyDriver = false;
+
+function onEvent(event) {
+  const { type, id, op } = event;
+  if (type === 'pump') {
+    pumps++;
+    return;
+  }
+  trace.push({ ...event });
+  if (type === 'start') {
+    if (live.size === 1) blocked.add(id);
+    live.add(id);
+  }
+  if (type === 'enqueue' && op === 'read') blocked.delete(id);
+  if (type === 'finish') {
+    live.delete(id);
+    blocked.delete(id);
+  }
+}
+
+function createObservedWorker(mode) {
+  // Exercise the product's owner driver unchanged. The fixture never intervenes
+  // in its scheduling and requests no access to the underlying Mono runtime.
+  if (mode === 'owner') return createWorker({ onEvent });
+  if (mode !== 'mono' && mode !== 'public') throw Error('Unknown control: ' + mode);
+
+  // The legacy asynchronous export and private pump exist for comparison only.
+  const driver = ({ runtime, SampleWorker }) => {
+    legacyDriver = true;
+    return {
+      begin(id, method, path) {
+        return {
+          response: SampleWorker.Dispatch(id, method, path).then(JSON.parse),
+          pump: mode === 'mono' ? () => runtime.Module._mono_background_exec() : null
+        };
+      },
+      cancel: id => SampleWorker.Cancel(id),
+      activeCount: () => SampleWorker.ActiveCount()
+    };
+  };
+  if (mode === 'public') return createWorker({ driver, onEvent, timeoutMs: 1500 });
+  return createWorker({
+    driver, onEvent, timeoutMs: 1500,
+    // Force A to advance B until B queues its own read. B still runs its own I/O.
+    allowPump(id) {
+      if (!blocked.has(id)) return true;
+      denied++;
+      return false;
+    }
+  });
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    if (new URL(request.url).pathname === '/trace') {
+      return Response.json({ trace, denied, pumps, live: live.size, blocked: blocked.size, legacyDriver });
+    }
+    worker ??= createObservedWorker(env.SCHEDULER);
+    return worker.fetch(request, env, ctx);
+  }
+};
