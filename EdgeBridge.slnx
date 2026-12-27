@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/Kestrel/Kestrel.csproj" />
+    <Project Path="samples/SharedApi/SharedApi.csproj" />
+    <Project Path="samples/Worker/Worker.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/EdgeBridge.AspNetCore/EdgeBridge.AspNetCore.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export DOTNET_ROOT="${DOTNET_ROOT:-$(dirname "$(readlink -f "$(command -v dotnet)")")}"
+export PATH="$DOTNET_ROOT:$PATH"
+export IN_PROCESS_WASM="${IN_PROCESS_WASM:-1}"
+export WORKERD="${WORKERD:-$PWD/eng/node_modules/@cloudflare/workerd-linux-64/bin/workerd}"
+if [[ ! -x "$WORKERD" ]]; then
+  echo 'Run npm ci --prefix eng --ignore-scripts first or set WORKERD to an absolute path.' >&2
+  exit 1
+fi
+dotnet --version
+node --version
+"$WORKERD" --version
+node --test tests/startup/*.test.mjs deploy/cloudflare/*.test.mjs
+bash test.sh --foundation
+bash tests/compatibility/run.sh
+echo 'EdgeBridge foundation checks passed.'

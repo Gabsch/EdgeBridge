@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "environment": "local",
+  "cases": [
+    {
+      "method": "GET",
+      "path": "/api/reverse/Mixed42",
+      "kestrel": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "body": {
+          "input": "Mixed42",
+          "output": "24DEXIM"
+        }
+      },
+      "workerd": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "body": {
+          "input": "Mixed42",
+          "output": "24DEXIM"
+        }
+      },
+      "match": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/reverse/abcd",
+      "kestrel": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "body": {
+          "input": "abcd",
+          "output": "DCBA"
+        }
+      },
+      "workerd": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "body": {
+          "input": "abcd",
+          "output": "DCBA"
+        }
+      },
+      "match": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/alive",
+      "kestrel": {
+        "status": 204,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "workerd": {
+        "status": 204,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "match": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/reverse/not-valid",
+      "kestrel": {
+        "status": 400,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "body": {
+          "error": "invalid input"
+        }
+      },
+      "workerd": {
+        "status": 400,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "body": {
+          "error": "invalid input"
+        }
+      },
+      "match": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/missing",
+      "kestrel": {
+        "status": 404,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "workerd": {
+        "status": 404,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "match": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/reverse/valid",
+      "kestrel": {
+        "status": 405,
+        "type": null,
+        "allow": "GET",
+        "body": null
+      },
+      "workerd": {
+        "status": 405,
+        "type": null,
+        "allow": "GET",
+        "body": null
+      },
+      "match": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/fault",
+      "kestrel": {
+        "status": 500,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "body": {
+          "error": "handled"
+        }
+      },
+      "workerd": {
+        "status": 500,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "body": {
+          "error": "handled"
+        }
+      },
+      "match": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/reverse/Recovery1",
+      "kestrel": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "body": {
+          "input": "Recovery1",
+          "output": "1YREVOCER"
+        }
+      },
+      "workerd": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "body": {
+          "input": "Recovery1",
+          "output": "1YREVOCER"
+        }
+      },
+      "match": true
+    }
+  ],
+  "unsupported": [
+    "request bodies",
+    "query strings",
+    "client disconnects",
+    "streaming"
+  ],
+  "sampleRevision": "9d67c7f72361adbd507592b7e41d2e227204dd0e",
+  "date": "2026-12-27",
+  "sdk": "10.0.405",
+  "runtime": "10.0.16",
+  "workerd": "1.20261217.1",
+  "compatibilityDate": "2026-01-01",
+  "node": "24.24.0",
+  "sharedAssemblyBeforeTrimmingSha256": "cb8acb0bcd3dc5320329c97082e3bca7995a09a5793c33ba999ee66e2f8a7381",
+  "scopeDisposals": {
+    "kestrel": 8,
+    "workerd": 8
+  },
+  "method": "Run bash tests/compatibility/run.sh. Local Kestrel over loopback TCP and workerd over a service binding. Normalize the per-host numeric scope after checking middleware, disposal and endpoint identity. Compare JSON content, media type, status and Allow."
+}

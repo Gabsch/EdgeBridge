@@ -2,7 +2,25 @@
 
 **Run an ASP.NET Core pipeline inside a Cloudflare Worker using Mono WebAssembly.** Cloudflare handles HTTP and TLS. A small JavaScript entry point passes a request into a custom C# `IServer`. ASP.NET Core runs middleware, endpoint routing and scoped dependency injection. The sample uses the .NET 10 `browser-wasm` target on the server. No Kestrel process or client-side .NET download is needed.
 
-## What works today
+## Start here
+
+- [Roadmap](ROADMAP.md) covers the v0.1 workstreams and the path to a preview. The [architecture decision](docs/decisions/0001-fetch-host.md) explains the hosting and runtime boundaries.
+- [Shared application](samples/README.md) runs one ASP.NET Core API through Kestrel and the Worker. Eight local cases check the same pre-trim assembly, HTTP behavior and request scope disposal.
+- [Request isolation](tests/isolation/README.md) reproduces a cross-request I/O error after a managed await. An experimental queue routes a stream read through the originating invocation. This is a test fixture. It does not provide production cancellation or a general solution.
+- [Direct Workers rehearsal](deploy/cloudflare/README.md) validates the original seven modules and a pair of responses. A dry run performs no deployment.
+
+### Run all development checks
+
+Use a stock .NET SDK 10.0.405, Node 24.24.0, npm and GNU coreutils on Linux x64. The Kestrel test opens an ephemeral loopback listener. Package restore needs network access on the first run. No cloud account is required.
+
+```bash
+npm ci --prefix eng --ignore-scripts --no-audit --no-fund
+bash eng/verify.sh
+```
+
+GitHub Actions also builds `EdgeBridge.slnx` before it runs this script. It checks startup behavior, the original experiments, the SDK and deployment inputs, overlapping service-bound requests, the failing control and the two launchers. It leaves local rehearsal output in the ignored `deploy/cloudflare/dist/` directory. For just the application comparison, set `WORKERD="$PWD/eng/node_modules/@cloudflare/workerd-linux-64/bin/workerd"` in the environment when invoking `bash tests/compatibility/run.sh`.
+
+## Original hosted experiment
 
 On 27 December 2026, the owner ran the integrated prototype on a private ChatGPT Site backed by Cloudflare. For `ChatGPT`, the server-rendered page showed `TPGTAHC` from C# and `7TPGTAHC` after asynchronous interop. The ASP.NET Core endpoint also returned `7TPGTAHC`, with status 200 and scope 3 disposed once. The displayed application module ID matched the local replay of the archived deployment.
 
@@ -13,11 +31,11 @@ On 27 December 2026, the owner ran the integrated prototype on a private ChatGPT
 | [Negative control](evidence/archive-negative.txt) | Removing the managed application resource from a local copy caused HTTP 500. |
 | [Deployment manifest](evidence/site-build.json) | Seven modules, 65 managed resources, no Kestrel assembly. |
 
-Run `node evidence/check.mjs` to check the consistency of those records offline. To execute the code yourself, follow the quick start below. The lab supports a narrow GET surface, with a buffered response and an experimental Mono scheduling workaround. Hosted load, real external I/O, cancellation and a standalone Cloudflare deployment remain unverified.
+Run `node evidence/check.mjs` to check the consistency of those records offline. To execute the code yourself, follow the quick start below. The hosted lab supports a narrow GET surface, with a buffered response and an experimental Mono scheduling workaround. Hosted load, public network I/O, inbound cancellation and a standalone Cloudflare deployment remain unverified.
 
 Read the [product brief](docs/EdgeBridge-brief.md) and [experiment protocol](docs/experiments.md). The optional comparisons in `controls/` run independently of the primary build in `runtime/`.
 
-## Quick start on Linux x64
+## Reproduce only the original lab on Linux x64
 
 Start in the root of a clean checkout or extracted archive. The verified combination was the full .NET SDK 10.0.405, the included ASP.NET Core 10.0.16 shared framework, Node 24.24.0 and workerd 1.20261217.1. Use a stock SDK without optional WASM workloads for the baseline. Make sure dotnet, node and npm are on PATH. The SDK needs package restore access to NuGet on the first run. If dotnet is a shim, set DOTNET_ROOT manually to the directory that holds the SDK and shared folders.
 
@@ -62,7 +80,7 @@ For the minimal Mono experiment, repeat in a **second clean extraction**, with `
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [suggested first issues](docs/first-issues.md). A useful next experiment is to run the same endpoint assembly under Kestrel and the Worker and compare status, headers, body and request lifetime. Use synthetic inputs and keep test deployments access-controlled. The adapter is experimental and cannot safely serve arbitrary HTTP traffic.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [issue guide](docs/first-issues.md). A useful contribution is a new shared HTTP case that exposes a compatibility gap or a deterministic cancellation scenario. Use synthetic inputs and keep test deployments access-controlled. The adapter is experimental and cannot safely serve arbitrary HTTP traffic.
 
 ## License
 

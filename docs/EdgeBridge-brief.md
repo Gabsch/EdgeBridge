@@ -2,6 +2,8 @@
 
 ## ASP.NET Core on Cloudflare Workers with Mono WebAssembly
 
+This brief records the original feasibility decision. See the [roadmap](../ROADMAP.md) for the current plan and the [shared sample](../samples/README.md) for work on application portability.
+
 **Product exploration and proof of concept · 27 December 2026**
 
 Open-source research prototype · MIT · No NuGet package
@@ -137,7 +139,9 @@ The lab defers initialization to the first relevant Fetch invocation. That moves
 
 **The product opportunity is measurable application portability.** A demo that boots Mono is useful evidence. The first persuasive user story will be an existing small API that can be deployed either way and passes the same tests without edits to its handlers. Validate demand by asking early adopters for representative APIs and measuring the changes required. A broad market or a commercial support business has yet to be demonstrated.
 
-## From experiment to open-source project
+## Initial sequencing proposal
+
+The table below records the original feasibility plan. The [adopted roadmap](../ROADMAP.md) now puts the runtime and HTTP work ahead of the full portability milestone. The small shared sample runs alongside it.
 
 | Milestone | Work and exit criterion |
 | --- | --- |

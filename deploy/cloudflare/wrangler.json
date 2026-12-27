@@ -1,0 +1,15 @@
+{
+  "name": "edgebridge-probe",
+  "main": "dist/server/index.js",
+  "base_dir": "dist/server",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": [],
+  "workers_dev": false,
+  "preview_urls": false,
+  "no_bundle": true,
+  "find_additional_modules": true,
+  "rules": [
+    { "type": "ESModule", "globs": ["*.js"], "fallthrough": false },
+    { "type": "CompiledWasm", "globs": ["mono.wasm"], "fallthrough": false }
+  ]
+}
