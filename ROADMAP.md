@@ -33,6 +33,10 @@ The [new loader](docs/decisions/0003-loader-and-startup.md) uses the Worker modu
 | [v0.4 · Developer experience](https://github.com/Gabsch/EdgeBridge/milestone/4) | [#8](https://github.com/Gabsch/EdgeBridge/issues/8) | Build a versioned server adapter, provider integration, MSBuild targets, publish profile and minimal template. Validate a fresh consumer restore, dependency diagnostics and SDK upgrades. Review notices before distributing binaries. |
 | [v0.5 · Public preview](https://github.com/Gabsch/EdgeBridge/milestone/5) | [#6](https://github.com/Gabsch/EdgeBridge/issues/6) | Publish the reproducible benchmark harness, latency distributions, available memory and CPU telemetry, error rates, supported HTTP subset, upgrade policy and release decision. Include an independent reproduction. |
 
+## Preview decision
+
+The [first comparison](benchmarks/README.md) measures the published template against JavaScript and direct Mono on local workerd. Continue source trials. Hold the package preview until the scheduler experiment passes the full ownership and cancellation suite, the direct Workers reproduction in #1 is complete and the intended deployment has a measured resource budget. The separate Sites observation used an earlier build.
+
 ## Three parallel workstreams for v0.1
 
 1. **Runtime.** Start with [#4](https://github.com/Gabsch/EdgeBridge/issues/4). Use a barrier to suspend A, let B run, then force a second host operation from a managed continuation. Preserve a failing control. Require per-request evidence for success, origin errors, cancellation, disposal and recovery. Then address concurrent cold starts, unsupported loader revisions and failed initialization in #2.

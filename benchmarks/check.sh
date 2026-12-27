@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# No deployment, network probe, timing threshold or provider account.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export WORKERD="${WORKERD:-$PWD/eng/node_modules/@cloudflare/workerd-linux-64/bin/workerd}"
+export PYTHONDONTWRITEBYTECODE=1
+python3 benchmarks/test_benchmark.py
+python3 benchmarks/report.py benchmarks/results/local.json \
+  --hosted benchmarks/results/sites.json --timers benchmarks/results/timers.json
+
+# A source-only copy keeps Git revision stamps and previous outputs out of
+# this build. Include working tree edits when running the checks locally.
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+tar --exclude='*/bin' --exclude='*/obj' --exclude='*/node_modules' --exclude='*/dist' \
+    -cf - global.json LICENSE README.md THIRD-PARTY-NOTICES.md runtime sdk samples src benchmarks |
+  tar -xf - -C "$scratch"
+cd "$scratch"
+bash benchmarks/build.sh "$scratch/bundle"
+echo 'Fresh workerd measurement'
+python3 benchmarks/run.py bundle fresh.json --rounds 6 --count 64
+python3 benchmarks/report.py fresh.json
+echo 'EdgeBridge measurement checks passed.'

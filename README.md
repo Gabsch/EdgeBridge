@@ -15,6 +15,7 @@ dotnet publish -c Release -p:PublishProfile=Cloudflare
 This produces an inspectable Worker module directory and manifest. Deployment
 is separate. The SDK is experimental and has no public NuGet release.
 
+- [Measurements and preview decision](benchmarks/README.md) compares JavaScript, direct Mono and the SDK template on one JSON route, with a separate hosted sample. Use the source for experiments. A package preview is on hold.
 - [Roadmap](ROADMAP.md) covers the v0.1 workstreams and the path to a preview. The [architecture decision](docs/decisions/0001-fetch-host.md) explains the hosting and runtime boundaries.
 - [Shared application](samples/README.md) runs one ASP.NET Core API through Kestrel and the Worker. The [25-case comparison](docs/results/portability.json) includes a shared JSON orders endpoint backed by an asynchronous inventory client. The build compares the shared assembly bytes before trimming.
 - [Cancellation evidence](docs/decisions/0005-portable-inventory.md) distinguishes local TCP resets, controlled same-isolate cancellation and observed hosted client disconnects.
@@ -25,7 +26,7 @@ is separate. The SDK is experimental and has no public NuGet release.
 
 ### Run all development checks
 
-Use a stock .NET SDK 10.0.405, Node 24.24.0, npm and GNU coreutils on Linux x64. The Kestrel test opens an ephemeral loopback listener. Package restore needs network access on the first run. No cloud account is required.
+Use a stock .NET SDK 10.0.405, Node 24.24.0, npm, Python 3.11 or newer, tar and GNU coreutils on Linux x64. The Kestrel test opens an ephemeral loopback listener. Package restore needs network access on the first run. No cloud account is required.
 
 ```bash
 npm ci --prefix eng --ignore-scripts --no-audit --no-fund

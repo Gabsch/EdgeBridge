@@ -117,6 +117,8 @@ The scheduler is the most important unresolved engineering issue. The first asyn
 
 ## Measurements and constraints
 
+The following table covers the original lab. For the SDK template, see the [three-way measurements and preview decision](../benchmarks/README.md), including the protocol, raw observations and a separate hosted check.
+
 | Release build | Managed resources | Sum of raw modules | Sum of individual gzip sizes |
 | --- | ---: | ---: | ---: |
 | Direct Mono-only control | 5 | 4,845,988 B | 1,844,645 B |

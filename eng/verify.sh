@@ -18,4 +18,5 @@ node --test tests/http/*.test.mjs tests/dispatch/*.test.mjs tests/startup/*.test
 bash test.sh --foundation
 bash tests/compatibility/run.sh
 bash tests/sdk/run.sh
+bash benchmarks/check.sh
 echo 'EdgeBridge foundation and SDK checks passed.'
