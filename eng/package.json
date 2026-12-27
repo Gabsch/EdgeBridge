@@ -1,0 +1,7 @@
+{
+  "name": "edgebridge-test-tools",
+  "private": true,
+  "dependencies": {
+    "@cloudflare/workerd-linux-64": "1.20261217.1"
+  }
+}
