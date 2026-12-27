@@ -10,6 +10,9 @@ if [[ ! -x "$WORKERD" ]]; then
   echo 'Set WORKERD to the absolute path of workerd or install it following README.md.' >&2
   exit 1
 fi
+root="$PWD"
+suite="${1:-baseline}"
+[[ "$suite" == baseline || "$suite" == --foundation ]] || { echo 'Usage: bash test.sh [--foundation]' >&2; exit 2; }
 temp="$(mktemp -d)"
 trap 'rm -rf -- "$temp"' EXIT
 node evidence/check.mjs
@@ -27,6 +30,16 @@ for mode in integrated mono; do
     node verify-modules.mjs
     node negative.mjs
     if [[ "$mode" == integrated ]]; then bash burst.sh; fi
+    if [[ "$suite" == --foundation ]]; then
+      export PUBLISHED_FRAMEWORK="$PWD/bin/Release/net10.0/publish/wwwroot/_framework"
+      node "$root/src/EdgeBridge.Sdk/validate.mjs" "$PUBLISHED_FRAMEWORK" "$(dotnet --version)"
+      if [[ "$mode" == integrated ]]; then
+        node --test "$root"/tests/sdk/*.test.mjs
+        node "$root/deploy/cloudflare/preflight.mjs" "$PWD"
+        node "$root/deploy/cloudflare/verify.mjs" "$root/deploy/cloudflare/dist/pair.json"
+        ISOLATION_DIRECT_CONTROL=1 ISOLATION_MANAGED=1 bash "$root/tests/isolation/run.sh" "$PWD"
+      fi
+    fi
   )
 done
 echo 'Both builds passed.'

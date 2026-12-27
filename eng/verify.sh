@@ -12,5 +12,7 @@ fi
 dotnet --version
 node --version
 "$WORKERD" --version
-node --test tests/startup/*.test.mjs
-bash test.sh
+node --test tests/startup/*.test.mjs deploy/cloudflare/*.test.mjs
+bash test.sh --foundation
+bash tests/compatibility/run.sh
+echo 'EdgeBridge foundation checks passed.'

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>EdgeBridge.Sample.Worker</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <WasmMainJSPath>../../runtime/main.js</WasmMainJSPath>
+    <DisableBuildCompression>true</DisableBuildCompression>
+    <AspNetShared Condition="'$(AspNetShared)' == ''">$(MSBuildSDKsPath)/../../../shared/Microsoft.AspNetCore.App/10.0.16</AspNetShared>
+    <BlazorWebAssemblyJiterpreter>false</BlazorWebAssemblyJiterpreter>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishTrimmed>true</PublishTrimmed>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <WasmBuildNative>false</WasmBuildNative>
+    <RunAOTCompilation>false</RunAOTCompilation>
+  </PropertyGroup>
+  <ItemGroup>
+    <TrimmerRootAssembly Include="$(AssemblyName)" />
+    <!-- Experimental framework mapping, as in the pinned Mono lab. -->
+    <Reference Include="$(AspNetShared)/*.dll" Private="true" />
+    <ProjectReference Include="../SharedApi/SharedApi.csproj" />
+    <ProjectReference Include="../../src/EdgeBridge.AspNetCore/EdgeBridge.AspNetCore.csproj" />
+  </ItemGroup>
+  <Import Project="../../runtime/InProcessWasm.targets" Condition="'$(InProcessWasm)' == 'true'" />
+</Project>

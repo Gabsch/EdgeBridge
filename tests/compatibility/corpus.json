@@ -1,0 +1,10 @@
+[
+  { "method": "GET", "path": "/api/reverse/Mixed42", "status": 200, "body": {"input":"Mixed42", "output":"24DEXIM"} },
+  { "method": "GET", "path": "/api/reverse/abcd", "status": 200, "body": {"input":"abcd", "output":"DCBA"} },
+  { "method": "GET", "path": "/api/alive", "status": 204, "body": null },
+  { "method": "GET", "path": "/api/reverse/not-valid", "status": 400, "body": {"error":"invalid input"} },
+  { "method": "GET", "path": "/api/missing", "status": 404, "body": null },
+  { "method": "POST", "path": "/api/reverse/valid", "status": 405, "allow":"GET", "body": null },
+  { "method": "GET", "path": "/api/fault", "status": 500, "body": {"error":"handled"} },
+  { "method": "GET", "path": "/api/reverse/Recovery1", "status": 200, "body": {"input":"Recovery1", "output":"1YREVOCER"} }
+]
