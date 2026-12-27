@@ -1,0 +1,1014 @@
+{
+  "schema": 1,
+  "observed": "2026-12-27",
+  "applicationRevision": "e491406cd15f7aacbe0c8dec792811d5d8ade964",
+  "environment": {
+    "local": "Linux x64, SDK 10.0.405, .NET and ASP.NET Core 10.0.16, Node 24.24.0, workerd 1.20261217.1, V8 16.0.141.12",
+    "compatibilityDate": "2026-01-01",
+    "flags": [
+      "new_module_registry",
+      "enable_request_signal"
+    ],
+    "nodeCompat": "same flags plus nodejs_compat",
+    "sites": "Private ChatGPT Site on Cloudflare. Hosted runtime settings were not inferred from local flags."
+  },
+  "build": {
+    "sharedApiPreTrimSha256": "995cb4aae3281858e0c1ed438b4f5ee1b6e9c0e87f6a35a0da75ec742504cdf2",
+    "managedAssemblyId": "c129967b-e781-4191-90a1-e8e735bc3fdc",
+    "managedAssemblies": 70,
+    "kestrelInBundle": false
+  },
+  "corpus": "../../tests/compatibility/corpus.json",
+  "normalization": "Check the generated UUID against Location, and match the scope to the middleware header, before removing them. Sites inventory gives [opens, body reads].",
+  "cases": [
+    {
+      "index": 0,
+      "method": "POST",
+      "path": "/api/reverse/valid",
+      "status": {
+        "kestrel": 405,
+        "workerd": 405,
+        "nodeCompat": 405,
+        "sites": 405
+      },
+      "normalized": {
+        "status": 405,
+        "type": null,
+        "allow": "GET",
+        "body": null
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 1,
+      "method": "GET",
+      "path": "/api/reverse/Mixed42",
+      "status": {
+        "kestrel": 200,
+        "workerd": 200,
+        "nodeCompat": 200,
+        "sites": 200
+      },
+      "normalized": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "input": "Mixed42",
+          "output": "24DEXIM"
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 2,
+      "method": "GET",
+      "path": "/api/reverse/abcd",
+      "status": {
+        "kestrel": 200,
+        "workerd": 200,
+        "nodeCompat": 200,
+        "sites": 200
+      },
+      "normalized": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "input": "abcd",
+          "output": "DCBA"
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 3,
+      "method": "GET",
+      "path": "/api/alive",
+      "status": {
+        "kestrel": 204,
+        "workerd": 204,
+        "nodeCompat": 204,
+        "sites": 204
+      },
+      "normalized": {
+        "status": 204,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 4,
+      "method": "GET",
+      "path": "/api/reverse/not-valid",
+      "status": {
+        "kestrel": 400,
+        "workerd": 400,
+        "nodeCompat": 400,
+        "sites": 400
+      },
+      "normalized": {
+        "status": 400,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "error": "invalid input"
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 5,
+      "method": "GET",
+      "path": "/api/missing",
+      "status": {
+        "kestrel": 404,
+        "workerd": 404,
+        "nodeCompat": 404,
+        "sites": 404
+      },
+      "normalized": {
+        "status": 404,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 6,
+      "method": "POST",
+      "path": "/api/reverse/valid",
+      "status": {
+        "kestrel": 405,
+        "workerd": 405,
+        "nodeCompat": 405,
+        "sites": 405
+      },
+      "normalized": {
+        "status": 405,
+        "type": null,
+        "allow": "GET",
+        "body": null
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 7,
+      "method": "GET",
+      "path": "/api/fault",
+      "status": {
+        "kestrel": 500,
+        "workerd": 500,
+        "nodeCompat": 500,
+        "sites": 500
+      },
+      "normalized": {
+        "status": 500,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "error": "handled"
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 8,
+      "method": "GET",
+      "path": "/api/reverse/Recovery1",
+      "status": {
+        "kestrel": 200,
+        "workerd": 200,
+        "nodeCompat": 200,
+        "sites": 200
+      },
+      "normalized": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "input": "Recovery1",
+          "output": "1YREVOCER"
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 9,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 201,
+        "workerd": 201,
+        "nodeCompat": 201,
+        "sites": 201
+      },
+      "normalized": {
+        "status": 201,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": "/api/orders/{id}",
+        "cookies": [],
+        "body": {
+          "product": "München | 東京",
+          "quantity": 2
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 10,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 400,
+        "workerd": 400,
+        "nodeCompat": 400,
+        "sites": 400
+      },
+      "normalized": {
+        "status": 400,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "error": "invalid order"
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 11,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 400,
+        "workerd": 400,
+        "nodeCompat": 400,
+        "sites": 400
+      },
+      "normalized": {
+        "status": 400,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 12,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 400,
+        "workerd": 400,
+        "nodeCompat": 400,
+        "sites": 400
+      },
+      "normalized": {
+        "status": 400,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 13,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 415,
+        "workerd": 415,
+        "nodeCompat": 415,
+        "sites": 415
+      },
+      "normalized": {
+        "status": 415,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 14,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 201,
+        "workerd": 201,
+        "nodeCompat": 201,
+        "sites": 201
+      },
+      "normalized": {
+        "status": 201,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": "/api/orders/{id}",
+        "cookies": [],
+        "body": {
+          "product": "Recovery",
+          "quantity": 1
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 15,
+      "method": "GET",
+      "path": "/api/inspect?tag=one&tag=%E6%9D%B1%E4%BA%AC%7C2",
+      "status": {
+        "kestrel": 200,
+        "workerd": 200,
+        "nodeCompat": 200,
+        "sites": 200
+      },
+      "normalized": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [
+          "first=one; path=/",
+          "second=two; path=/"
+        ],
+        "body": {
+          "rawTarget": "/api/inspect?tag=one&tag=%E6%9D%B1%E4%BA%AC%7C2",
+          "pathBase": "",
+          "path": "/api/inspect",
+          "tags": [
+            "one",
+            "東京|2"
+          ],
+          "values": [
+            "alpha",
+            "beta"
+          ]
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 16,
+      "method": "POST",
+      "path": "/api/bytes",
+      "status": {
+        "kestrel": 200,
+        "workerd": 200,
+        "nodeCompat": 200,
+        "sites": 200
+      },
+      "normalized": {
+        "status": 200,
+        "type": "application/octet-stream",
+        "headLength": null,
+        "body": [
+          0,
+          255,
+          124,
+          13,
+          10,
+          128,
+          0
+        ]
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 17,
+      "method": "HEAD",
+      "path": "/api/bytes",
+      "status": {
+        "kestrel": 200,
+        "workerd": 200,
+        "nodeCompat": 200,
+        "sites": 200
+      },
+      "normalized": {
+        "status": 200,
+        "type": "application/octet-stream",
+        "headLength": "3",
+        "body": []
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 18,
+      "method": "GET",
+      "path": "/api/io/Order5",
+      "status": {
+        "kestrel": 200,
+        "workerd": 200,
+        "nodeCompat": 200,
+        "sites": 200
+      },
+      "normalized": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "input": "Order5",
+          "output": "origin-Order5"
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 19,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 201,
+        "workerd": 201,
+        "nodeCompat": 201,
+        "sites": 201
+      },
+      "normalized": {
+        "status": 201,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": "/api/orders/{id}",
+        "cookies": [],
+        "body": {
+          "product": "Limited",
+          "quantity": 2
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 20,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 409,
+        "workerd": 409,
+        "nodeCompat": 409,
+        "sites": 409
+      },
+      "normalized": {
+        "status": 409,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "error": "insufficient stock"
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 21,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 409,
+        "workerd": 409,
+        "nodeCompat": 409,
+        "sites": 409
+      },
+      "normalized": {
+        "status": 409,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "error": "insufficient stock"
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 22,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 502,
+        "workerd": 502,
+        "nodeCompat": 502,
+        "sites": 502
+      },
+      "normalized": {
+        "status": 502,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "error": "inventory unavailable"
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        1,
+        0
+      ]
+    },
+    {
+      "index": 23,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 502,
+        "workerd": 502,
+        "nodeCompat": 502,
+        "sites": 502
+      },
+      "normalized": {
+        "status": 502,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "error": "inventory unavailable"
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 24,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 201,
+        "workerd": 201,
+        "nodeCompat": 201,
+        "sites": 201
+      },
+      "normalized": {
+        "status": 201,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": "/api/orders/{id}",
+        "cookies": [],
+        "body": {
+          "product": "Recovery5",
+          "quantity": 10
+        }
+      },
+      "sitesDisposals": 1,
+      "sitesInventory": [
+        1,
+        1
+      ]
+    }
+  ],
+  "localCancellation": {
+    "schema": 1,
+    "environment": "local",
+    "hosts": [
+      {
+        "name": "kestrel",
+        "cases": [
+          {
+            "phase": "headers",
+            "reset": "tcp-rst",
+            "upstreamClosed": true,
+            "canceledScope": 1,
+            "inventoryCanceled": true,
+            "middlewareCanceled": true,
+            "reads": [
+              2,
+              3
+            ],
+            "disposed": [
+              1,
+              2,
+              3
+            ],
+            "sibling": {
+              "status": 201,
+              "scope": 2
+            },
+            "recovery": {
+              "status": 201,
+              "scope": 3
+            }
+          },
+          {
+            "phase": "body",
+            "reset": "tcp-rst",
+            "upstreamClosed": true,
+            "canceledScope": 4,
+            "inventoryCanceled": true,
+            "middlewareCanceled": true,
+            "reads": [
+              4,
+              5,
+              6
+            ],
+            "disposed": [
+              4,
+              5,
+              6
+            ],
+            "sibling": {
+              "status": 201,
+              "scope": 5
+            },
+            "recovery": {
+              "status": 201,
+              "scope": 6
+            }
+          }
+        ]
+      },
+      {
+        "name": "workerd",
+        "cases": [
+          {
+            "phase": "headers",
+            "reset": "tcp-rst",
+            "upstreamClosed": true,
+            "canceledScope": 1,
+            "inventoryCanceled": true,
+            "middlewareCanceled": true,
+            "reads": [
+              2,
+              3
+            ],
+            "disposed": [
+              1,
+              2,
+              3
+            ],
+            "sibling": {
+              "status": 201,
+              "scope": 2
+            },
+            "recovery": {
+              "status": 201,
+              "scope": 3
+            }
+          },
+          {
+            "phase": "body",
+            "reset": "tcp-rst",
+            "upstreamClosed": true,
+            "canceledScope": 4,
+            "inventoryCanceled": true,
+            "middlewareCanceled": true,
+            "reads": [
+              4,
+              5,
+              6
+            ],
+            "disposed": [
+              4,
+              5,
+              6
+            ],
+            "sibling": {
+              "status": 201,
+              "scope": 5
+            },
+            "recovery": {
+              "status": 201,
+              "scope": 6
+            }
+          }
+        ]
+      },
+      {
+        "name": "workerd/nodejs_compat",
+        "cases": [
+          {
+            "phase": "headers",
+            "reset": "tcp-rst",
+            "upstreamClosed": true,
+            "canceledScope": 1,
+            "inventoryCanceled": true,
+            "middlewareCanceled": true,
+            "reads": [
+              2,
+              3
+            ],
+            "disposed": [
+              1,
+              2,
+              3
+            ],
+            "sibling": {
+              "status": 201,
+              "scope": 2
+            },
+            "recovery": {
+              "status": 201,
+              "scope": 3
+            }
+          },
+          {
+            "phase": "body",
+            "reset": "tcp-rst",
+            "upstreamClosed": true,
+            "canceledScope": 4,
+            "inventoryCanceled": true,
+            "middlewareCanceled": true,
+            "reads": [
+              4,
+              5,
+              6
+            ],
+            "disposed": [
+              4,
+              5,
+              6
+            ],
+            "sibling": {
+              "status": 201,
+              "scope": 5
+            },
+            "recovery": {
+              "status": 201,
+              "scope": 6
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "sitesControlled": [
+    {
+      "ok": true,
+      "phase": "headers",
+      "source": "controlled Request.signal",
+      "first": {
+        "status": 499,
+        "scope": 3,
+        "life": {
+          "created": 1,
+          "disposed": 1,
+          "canceled": 1,
+          "inventory_open": 1,
+          "inventory_canceled": 1
+        },
+        "origin": {
+          "opened": true,
+          "partial": false,
+          "aborted": true,
+          "released": false
+        }
+      },
+      "sibling": {
+        "status": 201,
+        "scope": 4,
+        "disposed": 1
+      },
+      "recovery": {
+        "status": 201,
+        "scope": 5,
+        "disposed": 1
+      },
+      "left": {
+        "owners": 0,
+        "queued": 0,
+        "running": 0,
+        "managed": 0
+      }
+    },
+    {
+      "ok": true,
+      "phase": "body",
+      "source": "controlled Request.signal",
+      "first": {
+        "status": 499,
+        "scope": 6,
+        "life": {
+          "created": 1,
+          "disposed": 1,
+          "canceled": 1,
+          "inventory_open": 1,
+          "inventory_read": 1,
+          "inventory_canceled": 1
+        },
+        "origin": {
+          "opened": true,
+          "partial": true,
+          "aborted": true,
+          "released": false,
+          "reading": true,
+          "streamCanceled": true
+        }
+      },
+      "sibling": {
+        "status": 201,
+        "scope": 7,
+        "disposed": 1
+      },
+      "recovery": {
+        "status": 201,
+        "scope": 8,
+        "disposed": 1
+      },
+      "left": {
+        "owners": 0,
+        "queued": 0,
+        "running": 0,
+        "managed": 0
+      }
+    }
+  ],
+  "sitesNetwork": [
+    {
+      "phase": "headers",
+      "origin": {
+        "opened": true,
+        "partial": false,
+        "aborted": true,
+        "released": false
+      },
+      "status": 499,
+      "signal": true,
+      "scope": 27,
+      "life": {
+        "created": 1,
+        "disposed": 1,
+        "canceled": 1,
+        "inventory_open": 1,
+        "inventory_canceled": 1
+      },
+      "left": {
+        "owners": 1,
+        "queued": 0,
+        "running": 0,
+        "managed": 0
+      },
+      "dispatcherCancel": true,
+      "timeout": false,
+      "retire": false
+    },
+    {
+      "phase": "body",
+      "origin": {
+        "opened": true,
+        "partial": true,
+        "aborted": false,
+        "released": true,
+        "reading": true
+      },
+      "status": 201,
+      "signal": false,
+      "scope": 11,
+      "life": {
+        "created": 1,
+        "disposed": 1,
+        "canceled": 0,
+        "inventory_open": 1,
+        "inventory_read": 1
+      },
+      "left": {
+        "owners": 0,
+        "queued": 0,
+        "running": 0,
+        "managed": 0
+      },
+      "dispatcherCancel": false,
+      "timeout": false,
+      "retire": false
+    },
+    {
+      "phase": "body",
+      "origin": {
+        "opened": true,
+        "partial": true,
+        "aborted": true,
+        "released": false,
+        "reading": true,
+        "streamCanceled": true
+      },
+      "status": 499,
+      "signal": true,
+      "scope": 26,
+      "life": {
+        "created": 1,
+        "disposed": 1,
+        "canceled": 1,
+        "inventory_open": 1,
+        "inventory_read": 1,
+        "inventory_canceled": 1
+      },
+      "left": {
+        "owners": 0,
+        "queued": 0,
+        "running": 0,
+        "managed": 0
+      },
+      "dispatcherCancel": true,
+      "timeout": false,
+      "retire": false
+    }
+  ],
+  "note": "Internal 499 is observed in the Worker after client disconnect. A disconnected caller received no HTTP status. Concurrent probes can leave other active owners at an individual completion. The connected control finished with 201. The Site uses an instrumented in-memory inventory stream. No independent direct Workers deployment."
+}

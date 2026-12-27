@@ -101,7 +101,7 @@ public static partial class SampleWorker
     {
         public string? RequestId { private get; set; }
 
-        public async Task<string> ExchangeAsync(string value, CancellationToken aborted)
+        public async Task<string> ExchangeAsync(string value, CancellationToken aborted, Action? onReading = null)
         {
             var requestId = RequestId ?? throw new InvalidOperationException("Missing invocation ID.");
             try
@@ -111,6 +111,7 @@ public static partial class SampleWorker
                 await Task.Yield();
                 aborted.ThrowIfCancellationRequested();
                 if (status != "200") throw new IOException("Unexpected origin status.");
+                onReading?.Invoke();
                 var body = await Read(requestId);
                 aborted.ThrowIfCancellationRequested();
                 return body;

@@ -20,7 +20,7 @@ Create deterministic tests with barriers so request A suspends, request B comple
 
 ### [#5](https://github.com/Gabsch/EdgeBridge/issues/5) Demonstrate portability
 
-Use a shared endpoint assembly and two minimal launchers. Maintain one request corpus and compare Kestrel to workerd and then to a deployed Worker. Publish a machine-readable compatibility matrix. Begin with JSON, no-body status codes, async middleware, scope IDs, routing failures, error middleware, content types and cancellation. Document the minimal startup differences.
+See the [shared inventory experiment](decisions/0005-portable-inventory.md) and [three-host results](results/portability.json). Use a shared endpoint assembly and two minimal launchers. Maintain one request corpus and compare Kestrel to workerd and then to a deployed Worker. Publish a machine-readable compatibility matrix. Begin with JSON, no-body status codes, async middleware, scope IDs, routing failures, error middleware, content types and cancellation. Document the minimal startup differences.
 
 ### [#6](https://github.com/Gabsch/EdgeBridge/issues/6) Measure and release independently
 
