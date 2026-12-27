@@ -1,0 +1,56 @@
+{
+  "native": "dotnet.native.brtyf2p7t5.wasm",
+  "assemblies": [
+    "System.Private.CoreLib.gg93er32g6.wasm",
+    "System.Runtime.InteropServices.JavaScript.h3us61pkoi.wasm",
+    "MonoLab.noxd6glfu1.wasm",
+    "System.Linq.tvhrom2x1r.wasm",
+    "System.Runtime.lmnlh3gyug.wasm"
+  ],
+  "raw": 4845988,
+  "gzipSum": 1844645,
+  "files": [
+    {
+      "name": "index.js",
+      "bytes": 4637,
+      "gzip": 1896,
+      "sha256": "0bb8a29ef79abdd3aeb659d8c3dc878c759fb4f288b37708ec46f831951b3ea8"
+    },
+    {
+      "name": "page.js",
+      "bytes": 3780,
+      "gzip": 1952,
+      "sha256": "1f9ae364d9672bf209c1238154e8533ce34fb962ac3651776d239aeb32f27ce0"
+    },
+    {
+      "name": "mono.wasm",
+      "bytes": 3002854,
+      "gzip": 1197993,
+      "sha256": "27d20b204f83228937660f3c9339246dccd5fedcd2ccdc807bba00ccd985bc18"
+    },
+    {
+      "name": "loader.js",
+      "bytes": 41475,
+      "gzip": 12816,
+      "sha256": "a62bc476e290363a40f4dd4081099ae155fe5d608b2baa01740edc95974bccb9"
+    },
+    {
+      "name": "native.js",
+      "bytes": 145169,
+      "gzip": 34873,
+      "sha256": "973ee490ae14881f8c7bdb58b5985093c160162f5ba34ed5158c8f6ff96ee134"
+    },
+    {
+      "name": "runtime.js",
+      "bytes": 198058,
+      "gzip": 56628,
+      "sha256": "911d818296eab4efee4db3bc733d795f8787bf509a9ae4e1de046c82ddbaf00c"
+    },
+    {
+      "name": "assemblies.js",
+      "bytes": 1450015,
+      "gzip": 538487,
+      "sha256": "fdd238371bcbbbb0feba5f04c3855d8c813fc2d46eaa37ed3ed33214c2111e7e"
+    }
+  ]
+}

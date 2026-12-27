@@ -1,0 +1,2 @@
+Verified 7 module hashes. 65 managed assemblies. No Kestrel assembly in the manifest.
+Negative control passed: missing MonoLab.457na9belk.wasm caused HTTP 500.

@@ -1,0 +1,21 @@
+{
+  "observed_date": "2026-12-27",
+  "channel": "ChatGPT Sites",
+  "provider": "cloudflare",
+  "evidence_type": "Manual transcription of the owner’s rendered page. The screenshot and hostname are omitted.",
+  "path": "/?q=ChatGPT",
+  "input": "ChatGPT",
+  "framework": ".NET 10.0.16",
+  "architecture": "Wasm",
+  "rid": "browser-wasm",
+  "assemblyId": "90eb88f3-b6c2-43bd-ab8a-540cf448a1ea",
+  "output": "TPGTAHC",
+  "asyncOutput": "7TPGTAHC",
+  "route": {
+    "output": "7TPGTAHC",
+    "scope": 3,
+    "status": 200,
+    "disposals": 1
+  },
+  "limits": "The status belongs to the ASP.NET Core route. No raw HTTP exchange or correlated Worker log entry was available. This is a single hosted observation."
+}

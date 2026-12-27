@@ -1,0 +1,28 @@
+workerd 2026-12-17
+v8 16.0.141.12
+10.0.405
+v24.24.0
+  Determining projects to restore...
+  Restored ./AspNetProbe.csproj (in 402 ms).
+  AspNetProbe -> ./bin/Release/net10.0/AspNetProbe.dll
+  Optimizing assemblies for size. This process might take a while.
+  Publishing without optimizations. Although it's optional for Blazor, we strongly recommend using `wasm-tools` workload! You can install it by running `dotnet workload install wasm-tools` from the command line.
+  AspNetProbe -> ./bin/Release/net10.0/publish/
+{
+  native: 'dotnet.native.brtyf2p7t5.wasm',
+  sha256: '27d20b204f83228937660f3c9339246dccd5fedcd2ccdc807bba00ccd985bc18',
+  modules: 73,
+  bytes: 7682851,
+  gzipBytes: 3012687
+}
+workerd/server/server/run.rs:1379: debug: [ TEST ] test
+GET Hello42 -> 200 .NET 10.0.16|browser-wasm|Wasm|1|24OLLEH scope=1
+GET Repeat17 -> 200 .NET 10.0.16|browser-wasm|Wasm|2|71TAEPER scope=2
+GET a1b -> 200 .NET 10.0.16|browser-wasm|Wasm|3|B1A scope=3
+GET c2d -> 200 .NET 10.0.16|browser-wasm|Wasm|4|D2C scope=4
+GET e3f -> 200 .NET 10.0.16|browser-wasm|Wasm|5|F3E scope=5
+GET g4h -> 200 .NET 10.0.16|browser-wasm|Wasm|6|H4G scope=6
+GET missing/path -> 404  scope=7
+POST JSON 200 { Result: '24EBORP', Scope: 8 } disposals 1
+POST invalid value 400 disposals 1
+workerd/server/server/run.rs:1386: debug: [ PASS ] test (934.708287ms)

@@ -1,0 +1,13 @@
+{
+  "provider": "cloudflare",
+  "channel": "ChatGPT Sites",
+  "audience": "owner-only",
+  "deployment_status": "succeeded",
+  "recorded_at_utc": "2026-12-27T18:05:31.791647+00:00",
+  "archive_sha256": "4519c336b3c4bbe40b9454510d13146341513d3eae3afd1c8ba64c665ea467ef",
+  "application_mvid_from_local_archive_replay": "90eb88f3-b6c2-43bd-ab8a-540cf448a1ea",
+  "live_request_verified": true,
+  "note": "The archive digest identifies the local deployment input. The managed application ID is the module version ID from local replay. Private identifiers, original image and archive omitted.",
+  "verification_method": "Owner observation of the server-rendered result",
+  "observation": "hosted-verification.json"
+}

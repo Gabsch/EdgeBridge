@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AspNetShared>$(MSBuildSDKsPath)/../../../shared/Microsoft.AspNetCore.App/10.0.16</AspNetShared>
+    <TrimMode>full</TrimMode>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <WorkersPublishBundle>false</WorkersPublishBundle>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Bundler/**/*" />
+    <PackageReference Include="Workers" Version="[0.2.0]" />
+    <Reference Include="$(AspNetShared)/*.dll" Private="true" />
+  </ItemGroup>
+  <Import Project="InProcessWasm.targets" Condition="'$(InProcessWasm)' == 'true'" />
+</Project>

@@ -1,0 +1,27 @@
+10.0.405
+v24.24.0
+workerd 2026-12-17
+v8 16.0.141.12
+  Determining projects to restore...
+  Restored ./MonoLab.csproj (in 267 ms).
+  MonoLab -> ./bin/Release/net10.0/MonoLab.dll
+  Optimizing assemblies for size. This process might take a while.
+  Publishing without optimizations. Although it's optional for Blazor, we strongly recommend using `wasm-tools` workload! You can install it by running `dotnet workload install wasm-tools` from the command line.
+  MonoLab -> ./bin/Release/net10.0/publish/
+8109663 3113091 dotnet.native.brtyf2p7t5.wasm
+workerd/server/server/run.rs:1379: debug: [ TEST ] runner
+[{"framework":".NET 10.0.16","rid":"browser-wasm","architecture":"Wasm","assemblyId":"90eb88f3-b6c2-43bd-ab8a-540cf448a1ea","asyncTest":false,"seq":1,"input":"Hello42","output":"24OLLEH"},{"framework":".NET 10.0.16","rid":"browser-wasm","architecture":"Wasm","assemblyId":"90eb88f3-b6c2-43bd-ab8a-540cf448a1ea","asyncTest":true,"seq":2,"input":"Astra","output":"7ARTSA"}]
+18 correct results including 16 parallel warm calls
+EdgeBridge verified .NET 10.0.16 90eb88f3-b6c2-43bd-ab8a-540cf448a1ea 200
+end-to-end {"framework":".NET 10.0.16","rid":"browser-wasm","architecture":"Wasm","assemblyId":"90eb88f3-b6c2-43bd-ab8a-540cf448a1ea","input":"Sol62","seq":19,"output":"26LOS","asyncOutput":"726LOS","route":{"input":"Sol62","output":"726LOS","scope":1,"status":200,"disposals":1}}
+16 routes, distinct matching scopes, one disposal each and managed 404 passed
+EdgeBridge verified .NET 10.0.16 90eb88f3-b6c2-43bd-ab8a-540cf448a1ea 200
+workerd/server/server/run.rs:1386: debug: [ PASS ] runner (823.992312ms)
+workerd/server/server/run.rs:1379: debug: [ TEST ] runner
+[{"framework":".NET 10.0.16","rid":"browser-wasm","architecture":"Wasm","assemblyId":"90eb88f3-b6c2-43bd-ab8a-540cf448a1ea","asyncTest":false,"seq":1,"input":"Hello42","output":"24OLLEH"},{"framework":".NET 10.0.16","rid":"browser-wasm","architecture":"Wasm","assemblyId":"90eb88f3-b6c2-43bd-ab8a-540cf448a1ea","asyncTest":true,"seq":2,"input":"Astra","output":"7ARTSA"}]
+18 correct results including 16 parallel warm calls
+EdgeBridge verified .NET 10.0.16 90eb88f3-b6c2-43bd-ab8a-540cf448a1ea 200
+end-to-end {"framework":".NET 10.0.16","rid":"browser-wasm","architecture":"Wasm","assemblyId":"90eb88f3-b6c2-43bd-ab8a-540cf448a1ea","input":"Sol62","seq":19,"output":"26LOS","asyncOutput":"726LOS","route":{"input":"Sol62","output":"726LOS","scope":1,"status":200,"disposals":1}}
+16 routes, distinct matching scopes, one disposal each and managed 404 passed
+EdgeBridge verified .NET 10.0.16 90eb88f3-b6c2-43bd-ab8a-540cf448a1ea 200
+workerd/server/server/run.rs:1386: debug: [ PASS ] runner (999.022251ms)

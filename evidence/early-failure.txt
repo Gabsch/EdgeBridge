@@ -1,0 +1,12 @@
+4839241 1841660 dotnet.native.brtyf2p7t5.wasm
+workerd/server/server/run.rs:1379: debug: [ TEST ] runner
+[{"framework":".NET 10.0.16","rid":"browser-wasm","architecture":"Wasm","assemblyId":"6ee31e4d-da06-44cf-bb2b-bd5d6733509e","asyncTest":false,"seq":1,"input":"Hello42","output":"24OLLEH"},{"framework":".NET 10.0.16","rid":"browser-wasm","architecture":"Wasm","assemblyId":"6ee31e4d-da06-44cf-bb2b-bd5d6733509e","asyncTest":true,"seq":2,"input":"Astra","output":"7ARTSA"}]
+workerd/io/io-context.c++:667: info: uncaught exception; exception = workerd/io/io-context.c++:2117: failed: jsg.Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/
+[native stack removed]
+workerd/io/io-context/ffi.c++:669: info: uncaught exception; source = Uncaught (in promise); stack = Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/
+    at async call (run.js:5:17)
+    at async Promise.all (index 12)
+    at async Object.test (run.js:16:16)
+workerd/io/io-context.c++:667: info: uncaught exception; exception = rust/jsg/lib.rs:1477: failed: jsg.Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/
+workerd/server/server/run.rs:1386: debug: [ FAIL ] runner (252.46361ms)
+Tests failed!

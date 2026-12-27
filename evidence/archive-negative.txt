@@ -1,0 +1,18 @@
+workerd/server/server/run.rs:1379: debug: [ TEST ] runner
+Error in mono_download_assets: Error: download 'https://edgebridge.invalid/MonoLab.mwuvd35hn1.wasm' for MonoLab.mwuvd35hn1.wasm failed 500 ERR29: Error: Unrecognized boot asset assembly MonoLab.mwuvd35hn1.wasm
+MONO_WASM: download 'https://edgebridge.invalid/MonoLab.mwuvd35hn1.wasm' for MonoLab.mwuvd35hn1.wasm failed 500 ERR29: Error: Unrecognized boot asset assembly MonoLab.mwuvd35hn1.wasm
+Error: download 'https://edgebridge.invalid/MonoLab.mwuvd35hn1.wasm' for MonoLab.mwuvd35hn1.wasm failed 500 ERR29: Error: Unrecognized boot asset assembly MonoLab.mwuvd35hn1.wasm
+    at loader.js:6:12709
+    at async ae (loader.js:6:11552)
+    at async se (loader.js:6:10812)
+Error in mono_download_assets: Error: download 'https://edgebridge.invalid/MonoLab.mwuvd35hn1.wasm' for MonoLab.mwuvd35hn1.wasm failed 500 ERR29: Error: Unrecognized boot asset assembly MonoLab.mwuvd35hn1.wasm
+EdgeBridge probe failure Error: download 'https://edgebridge.invalid/MonoLab.mwuvd35hn1.wasm' for MonoLab.mwuvd35hn1.wasm failed 500 ERR29: Error: Unrecognized boot asset assembly MonoLab.mwuvd35hn1.wasm
+EdgeBridge probe failure Error: download 'https://edgebridge.invalid/MonoLab.mwuvd35hn1.wasm' for MonoLab.mwuvd35hn1.wasm failed 500 ERR29: Error: Unrecognized boot asset assembly MonoLab.mwuvd35hn1.wasm
+workerd/io/io-context/ffi.c++:669: info: uncaught exception; source = Uncaught (in promise); stack = Error: HTTP 500: Probe failed. Check private Worker logs.
+    at assert (run.js:1:46)
+    at call (run.js:7:7)
+    at async Promise.all (index 0)
+    at async Object.test (run.js:14:16)
+workerd/io/io-context.c++:667: info: uncaught exception; exception = rust/jsg/lib.rs:1477: failed: jsg.Error: HTTP 500: Probe failed. Check private Worker logs.
+workerd/server/server/run.rs:1386: debug: [ FAIL ] runner (116.062093ms)
+Tests failed!

@@ -1,0 +1,25 @@
+workerd 2026-12-17
+v8 16.0.141.12
+10.0.405
+v24.24.0
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  MonoProbe -> ./bin/Release/net10.0/MonoProbe.dll
+  Publishing without optimizations. Although it's optional for Blazor, we strongly recommend using `wasm-tools` workload! You can install it by running `dotnet workload install wasm-tools` from the command line.
+  MonoProbe -> ./bin/Release/net10.0/publish/
+  Workers bundle written to './dist'.
+{
+  native: 'dotnet.native.brtyf2p7t5.wasm',
+  sha256: '27d20b204f83228937660f3c9339246dccd5fedcd2ccdc807bba00ccd985bc18',
+  modules: 22,
+  bytes: 5955702,
+  gzipBytes: 2257495
+}
+workerd/server/server/run.rs:1379: debug: [ TEST ] test
+POST Hello42 -> 200 .NET 10.0.16|browser-wasm|Wasm|1|24OLLEH
+POST Repeat17 -> 200 .NET 10.0.16|browser-wasm|Wasm|2|71TAEPER
+POST g4h -> 200 .NET 10.0.16|browser-wasm|Wasm|6|H4G
+POST c2d -> 200 .NET 10.0.16|browser-wasm|Wasm|4|D2C
+POST e3f -> 200 .NET 10.0.16|browser-wasm|Wasm|5|F3E
+POST a1b -> 200 .NET 10.0.16|browser-wasm|Wasm|3|B1A
+workerd/server/server/run.rs:1386: debug: [ PASS ] test (516.370565ms)

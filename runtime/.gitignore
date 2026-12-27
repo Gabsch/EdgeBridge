@@ -1,0 +1,7 @@
+bin/
+obj/
+dist/
+*.capnp
+manifest.json
+node_modules/
+.openai/hosting.local.json

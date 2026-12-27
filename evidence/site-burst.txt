@@ -1,0 +1,20 @@
+workerd/server/server/run.rs:1379: debug: [ TEST ] runner
+Burst 1: 32 distinct scopes verified
+Burst 2: 64 distinct scopes verified
+Burst 3: 96 distinct scopes verified
+Burst 4: 128 distinct scopes verified
+Burst 5: 160 distinct scopes verified
+Burst 6: 192 distinct scopes verified
+Burst 7: 224 distinct scopes verified
+Burst 8: 256 distinct scopes verified
+workerd/server/server/run.rs:1386: debug: [ PASS ] runner (999.878687ms)
+workerd/server/server/run.rs:1379: debug: [ TEST ] runner
+Burst 1: 32 distinct scopes verified
+Burst 2: 64 distinct scopes verified
+Burst 3: 96 distinct scopes verified
+Burst 4: 128 distinct scopes verified
+Burst 5: 160 distinct scopes verified
+Burst 6: 192 distinct scopes verified
+Burst 7: 224 distinct scopes verified
+Burst 8: 256 distinct scopes verified
+workerd/server/server/run.rs:1386: debug: [ PASS ] runner (1.151763535s)

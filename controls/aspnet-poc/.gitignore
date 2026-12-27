@@ -1,0 +1,5 @@
+bin/
+obj/
+dist/
+test.capnp
+node_modules/
