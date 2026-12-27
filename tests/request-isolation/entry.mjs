@@ -6,6 +6,7 @@ const live = new Set();
 const blocked = new Set();
 let denied = 0;
 let pumps = 0;
+let warmed = false;
 let worker;
 let legacyDriver = false;
 
@@ -22,6 +23,7 @@ function onEvent(event) {
   }
   if (type === 'enqueue' && op === 'read') blocked.delete(id);
   if (type === 'finish') {
+    warmed = true;
     live.delete(id);
     blocked.delete(id);
   }
@@ -52,6 +54,9 @@ function createObservedWorker(mode) {
     driver, onEvent, timeoutMs: 1500,
     // Force A to advance B until B queues its own read. B still runs its own I/O.
     allowPump(id) {
+      // Warm both legacy drivers on the same natural scheduling path. An
+      // earlier private tick can otherwise race the SDK's own startup timer.
+      if (!warmed) return false;
       if (!blocked.has(id)) return true;
       denied++;
       return false;

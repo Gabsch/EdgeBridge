@@ -198,5 +198,5 @@ async function run(flags) {
   }
 }
 
-await run(['enable_request_signal']);
-await run(['enable_request_signal', 'nodejs_compat']);
+await run(['new_module_registry', 'enable_request_signal']);
+await run(['new_module_registry', 'enable_request_signal', 'nodejs_compat']);

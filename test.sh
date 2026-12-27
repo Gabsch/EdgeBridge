@@ -25,20 +25,19 @@ for mode in integrated mono; do
     cd "$temp/$mode"
     export MONO_ONLY=0
     if [[ "$mode" == mono ]]; then export MONO_ONLY=1; fi
+    if [[ "$suite" == --foundation ]]; then
+      export EDGEBRIDGE_ROOT="$root"
+      cp "$root/tests/sdk/check-lab.sh" check.sh
+    fi
     echo "Testing $mode"
     bash run.sh
     node verify-modules.mjs
     node negative.mjs
     if [[ "$mode" == integrated ]]; then bash burst.sh; fi
-    if [[ "$suite" == --foundation ]]; then
-      export PUBLISHED_FRAMEWORK="$PWD/bin/Release/net10.0/publish/wwwroot/_framework"
-      node "$root/src/EdgeBridge.Sdk/validate.mjs" "$PUBLISHED_FRAMEWORK" "$(dotnet --version)"
-      if [[ "$mode" == integrated ]]; then
-        node --test "$root"/tests/sdk/*.test.mjs
-        node "$root/deploy/cloudflare/preflight.mjs" "$PWD"
-        node "$root/deploy/cloudflare/verify.mjs" "$root/deploy/cloudflare/dist/pair.json"
-        ISOLATION_DIRECT_CONTROL=1 ISOLATION_MANAGED=1 bash "$root/tests/isolation/run.sh" "$PWD"
-      fi
+    if [[ "$suite" == --foundation && "$mode" == integrated ]]; then
+      node "$root/deploy/cloudflare/preflight.mjs" "$PWD"
+      node "$root/deploy/cloudflare/verify.mjs" "$root/deploy/cloudflare/dist/pair.json"
+      ISOLATION_DIRECT_CONTROL=1 ISOLATION_MANAGED=1 bash "$root/tests/isolation/run.sh" "$PWD"
     fi
   )
 done

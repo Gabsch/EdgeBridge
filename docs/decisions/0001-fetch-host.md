@@ -13,7 +13,7 @@ Cloudflare owns the network connection, TLS and Fetch invocation. EdgeBridge ada
 | ASP.NET Core adapter | `src/EdgeBridge.AspNetCore/` | Request features, application dispatch, completion and disposal |
 | Mono hosting | `src/EdgeBridge.Runtime.Mono/` | Per-isolate startup policy and [request scheduling](0002-request-ownership.md) |
 | Provider | `src/EdgeBridge.Cloudflare/`, `samples/Worker/` and `deploy/cloudflare/` | The sample launcher and the separate deployment rehearsal for the original lab |
-| SDK | `src/EdgeBridge.Sdk/` | Validate input assets. The original lab packer still performs the transformation. MSBuild integration comes later. |
+| SDK | `src/EdgeBridge.Sdk/` | [Validate and package the SDK assets](0003-loader-and-startup.md). The original lab retains its own packer. |
 
 ## Why
 
@@ -22,7 +22,7 @@ This keeps the unit of reuse small enough to test. Two launchers can share appli
 ## Constraints and failure policy
 
 - A single isolate can share a runtime. Each simultaneous request needs its own context, service scope and owner for host I/O. ASP.NET Core scope identity alone cannot establish that the Worker accepted the I/O in the right invocation.
-- A side-effect-free preflight can retry once. After entering runtime creation, a failure retires that startup instance. Further calls fail predictably until the host supplies a fresh isolate. The helper does not force the provider to recycle an isolate. Managed application startup is a second lifecycle to test independently.
+- A side-effect-free preflight can retry once. After entering runtime creation, a failure retires that startup instance. Further calls fail predictably until the host supplies a fresh isolate. The helper does not force the provider to recycle an isolate. The shared sample includes managed application startup in the same readiness decision.
 - Only a deliberately small, bodyless HTTP subset is implemented in the shared sample. The Worker buffers UTF-8 output. It does not emulate arbitrary streaming, sockets, forwarded metadata, full response lifecycle or shutdown.
 - The lab relies on loader edits and an internal Mono background executor. The execution loop bound is a diagnostic limit, not a cancellation mechanism. The Worker SDK and server adapter should evolve independently of those workarounds.
 

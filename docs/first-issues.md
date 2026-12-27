@@ -1,6 +1,6 @@
 # Issue guide
 
-The [roadmap](../ROADMAP.md) orders these issues by risk. Begin with #4. See [Contributing](../CONTRIBUTING.md) for test and reporting conventions.
+The [roadmap](../ROADMAP.md) orders these issues by risk. See [Contributing](../CONTRIBUTING.md) for test and reporting conventions.
 
 ### [#1](https://github.com/Gabsch/EdgeBridge/issues/1) Reproduce the hosted result independently
 
@@ -8,7 +8,7 @@ The first owner-observed challenge is in `evidence/hosted-verification.json`. Ru
 
 ### [#2](https://github.com/Gabsch/EdgeBridge/issues/2) Make runtime startup diagnosable
 
-Move the loader transformation into a versioned build task. Validate original resource hashes, names, expected transform count and supported SDK versions. Replace minified JS matching with a documented hook if one becomes available. Reject unknown inputs with an actionable diagnostic. Check the exact entry assembly virtual path, including a case where only a longer name with the same prefix exists. The shared sample checks inputs before packaging. The original lab still checks them after execution in the foundation suite. Move that check earlier as part of the SDK work. Add tests for an absent assembly, a mismatched runtime pack and a rejected first initialization. Avoid caching a rejected startup promise indefinitely. Preserve Microsoft and third-party notices when distributing generated output.
+The [loader and startup checks](decisions/0003-loader-and-startup.md) cover the pinned SDK, exact input assets, application identity, a single import and concurrent initialization. The foundation suite gates both original builds before running their packer. Keep the stock comparison when evaluating new SDK versions and preserve Microsoft and third-party notices when distributing output. MSBuild integration belongs to #8.
 
 ### [#3](https://github.com/Gabsch/EdgeBridge/issues/3) Replace the test transport
 

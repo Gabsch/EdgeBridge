@@ -27,6 +27,7 @@ if [[ "${ISOLATION_MANAGED:-1}" == 1 ]]; then
   : "${DOTNET_ROOT:?Set DOTNET_ROOT for the instrumented managed test or use ISOLATION_MANAGED=0 for baseline only}"
   export PATH="$DOTNET_ROOT:$PATH"
   export MONO_ONLY=0
+  validator="$PWD/../../src/EdgeBridge.Sdk/validate.mjs"
   mkdir "$tmp/app"
   node managed.mjs "$source_dir" "$tmp/app"
   (
@@ -35,6 +36,7 @@ if [[ "${ISOLATION_MANAGED:-1}" == 1 ]]; then
     if [[ "${IN_PROCESS_WASM:-0}" == 1 ]]; then opts+=(-p:InProcessWasm=true); fi
     dotnet restore MonoLab.csproj -r browser-wasm -p:Configuration=Release
     dotnet publish MonoLab.csproj "${opts[@]}"
+    node "$validator" bin/Release/net10.0/publish/wwwroot/_framework "$(dotnet --version)"
     node pack.mjs
   )
   run_suite "$tmp/app" managed

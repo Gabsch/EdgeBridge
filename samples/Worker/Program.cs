@@ -17,6 +17,22 @@ public static partial class SampleWorker
 
     public static void Main() { }
 
+    // JS starts the host before admitting requests. Cache even a failed task
+    // for the isolate, and keep asynchronous startup on the managed side.
+    [JSExport]
+    public static void StartHost() => _ = Host.Value;
+
+    [JSExport]
+    public static bool HostReady()
+    {
+        if (!Host.IsValueCreated || !Host.Value.IsCompleted) return false;
+        Host.Value.GetAwaiter().GetResult();
+        return true;
+    }
+
+    [JSImport("hostStarted", "edgebridge")]
+    internal static partial void HostStarted();
+
     private static async Task<FetchServer> StartAsync()
     {
         var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions { ContentRootPath = "/" });
@@ -26,14 +42,24 @@ public static partial class SampleWorker
         builder.Services.AddScoped<ISampleIo>(services => services.GetRequiredService<WorkerIo>());
         builder.Services.AddSampleApi();
         var app = builder.Build();
-        app.Use((http, next) =>
+        try
         {
-            http.RequestServices.GetRequiredService<WorkerIo>().RequestId = http.TraceIdentifier;
-            return next(http);
-        });
-        app.MapSampleApi();
-        await app.StartAsync();
-        return server;
+            app.Use((http, next) =>
+            {
+                http.RequestServices.GetRequiredService<WorkerIo>().RequestId = http.TraceIdentifier;
+                return next(http);
+            });
+            app.MapSampleApi();
+            await app.StartAsync();
+            HostStarted();
+            return server;
+        }
+        catch
+        {
+            await app.DisposeAsync();
+            Console.WriteLine("SAMPLE_HOST_DISPOSED=1");
+            throw;
+        }
     }
 
     [JSExport]
@@ -56,6 +82,8 @@ public static partial class SampleWorker
 
     private static async Task<string> DispatchCore(string id, string method, string path, CancellationToken aborted)
     {
+        if (!Host.IsValueCreated || !Host.Value.IsCompletedSuccessfully)
+            throw new InvalidOperationException("The ASP.NET Core host is not ready.");
         var server = await Host.Value;
         var response = await server.DispatchAsync(id, method, path, aborted);
         return JsonSerializer.Serialize(response, WireJson.Default.FetchReply);

@@ -9,15 +9,12 @@ const worker = readFileSync(dll);
 assert.ok(kestrel.equals(worker), 'Launchers were built from different SharedApi assemblies');
 console.log('SharedApi.dll SHA-256 before trimming:', createHash('sha256').update(worker).digest('hex'));
 
-const manifest = JSON.parse(readFileSync('manifest.json', 'utf8'));
+const manifest = JSON.parse(readFileSync('dist/manifest.json', 'utf8'));
 for (const name of ['SharedApi', 'EdgeBridge.AspNetCore', 'EdgeBridge.Sample.Worker']) {
   assert.ok(manifest.assemblies.some(path => path.startsWith(name + '.')), 'Missing ' + name);
 }
 assert.ok(!manifest.assemblies.some(path => /kestrel/i.test(path)), 'Worker retained Kestrel');
-const modules = manifest.files
-  .filter(file => file.name !== 'page.js') // Only the earlier lab renders HTML.
-  .map(file => file.name);
-modules.push('startup.mjs', 'dispatch.mjs', 'worker-host.mjs');
+const modules = manifest.files.map(file => file.name);
 const entries = modules.map(name => {
   const mode = name.endsWith('.wasm') ? 'wasm' : 'esModule';
   return `(name = "${name}", ${mode} = embed "dist/server/${name}")`;
@@ -25,7 +22,7 @@ const entries = modules.map(name => {
 writeFileSync('parity.capnp', `using Workerd = import "/workerd/workerd.capnp";
 const config :Workerd.Config = (
   services = [
-    (name = "sample", worker = (compatibilityDate = "2026-01-01",
+    (name = "sample", worker = (compatibilityDate = "2026-01-01", compatibilityFlags = ["new_module_registry"],
       modules = [${entries.join(',\n        ')}])),
     (name = "runner", worker = (compatibilityDate = "2026-01-01",
       modules = [

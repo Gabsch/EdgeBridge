@@ -11,7 +11,7 @@ const now = () => performance.now();
 
 function run(compat, scheduling, modules) {
   const name = (compat ? 'nodejs_compat' : 'default') + '/' + scheduling;
-  const flags = compat ? '["enable_request_signal","nodejs_compat"]' : '["enable_request_signal"]';
+  const flags = compat ? '["new_module_registry","enable_request_signal","nodejs_compat"]' : '["new_module_registry","enable_request_signal"]';
   const direct = scheduling === 'burst';
   const entries = direct ? modules : ['(name = "entry.mjs", esModule = embed "entry.mjs")', ...modules];
   const selection = direct ? '' : ', (name = "SCHEDULER", text = "' + scheduling + '")';
