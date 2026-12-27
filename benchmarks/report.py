@@ -62,8 +62,8 @@ def local(data):
             print(f'  {k} ms n={len(v)}', stats(v, 1e6), f'mean CPU/request {cpu/1000:.2f} us')
 
 
-def timers(data, stock):
-    targets = ['stock', 'checkpoint', 'immediate']
+def timers(data, stock, guarded):
+    targets = ['stock', 'checkpoint', 'guarded' if guarded else 'immediate']
     check(data['stock'] == stock, 'Different ASP.NET Core input bundle')
     validate(data, targets, 6, 64)
     print('Disposable timer controls, 0 errors / 2610 responses')
@@ -97,10 +97,13 @@ if __name__ == '__main__':
     parser.add_argument('local', type=Path)
     parser.add_argument('--hosted', type=Path)
     parser.add_argument('--timers', type=Path)
+    parser.add_argument('--guarded', type=Path)
     args = parser.parse_args()
     data = json.loads(args.local.read_text())
     local(data)
     if args.timers:
-        timers(json.loads(args.timers.read_text()), data['bundles']['aspnet']['digest'])
+        timers(json.loads(args.timers.read_text()), data['bundles']['aspnet']['digest'], False)
+    if args.guarded:
+        timers(json.loads(args.guarded.read_text()), data['bundles']['aspnet']['digest'], True)
     if args.hosted:
         hosted(json.loads(args.hosted.read_text()))

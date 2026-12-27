@@ -6,14 +6,15 @@ export WORKERD="${WORKERD:-$PWD/eng/node_modules/@cloudflare/workerd-linux-64/bi
 export PYTHONDONTWRITEBYTECODE=1
 python3 benchmarks/test_benchmark.py
 python3 benchmarks/report.py benchmarks/results/local.json \
-  --hosted benchmarks/results/sites.json --timers benchmarks/results/timers.json
+  --hosted benchmarks/results/sites.json --timers benchmarks/results/timers.json \
+  --guarded benchmarks/results/guarded.json
 
 # A source-only copy keeps Git revision stamps and previous outputs out of
 # this build. Include working tree edits when running the checks locally.
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 tar --exclude='*/bin' --exclude='*/obj' --exclude='*/node_modules' --exclude='*/dist' \
-    -cf - global.json LICENSE README.md THIRD-PARTY-NOTICES.md runtime sdk samples src benchmarks |
+    -cf - global.json LICENSE README.md THIRD-PARTY-NOTICES.md runtime sdk samples src tests benchmarks |
   tar -xf - -C "$scratch"
 cd "$scratch"
 bash benchmarks/build.sh "$scratch/bundle"

@@ -86,12 +86,33 @@ all matched. Each warm cell has 384 samples.
 | Give the promise handler a turn after each tick | 3.508 / 6.432 / 9.010 | 7.872 / 15.067 / 68.804 |
 | Also allow one immediate first tick | 1.058 / 3.356 / 5.431 | 7.575 / 12.618 / 15.332 |
 
-The median improvement is large for this synchronous handler. The intermediate
-variant also had a worse p99 in waves. Before changing the scheduler, repeat
-the comparison with asynchronous inventory reads, cancellation while a body
-is pending, multiple owners, callback faults, fairness under sustained load,
-and recovery after disconnects. Check that every scope is disposed exactly
-once. Keep a real event-loop yield for pending work.
+**Reject the unconditional immediate tick.** It failed the existing
+[cancel-before-owner-turn test](../tests/dispatch/dispatch.test.mjs).
+A request that queued an import and was then canceled still contacted the
+upstream service once. The control expects zero calls. The diagnostic now
+requires this exact failure for that variant, including the observed count.
+
+The [follow-up](results/guarded.json) keeps the first wait if there is already
+a queued host command. It repeats the same experiment with a fresh stock
+baseline. Each variant must also pass the existing dispatcher tests.
+
+| Dispatcher | Serial, ms p50 / p95 / p99 | Waves, ms p50 / p95 / p99 |
+| --- | ---: | ---: |
+| Stock, remeasured | 5.915 / 9.204 / 13.241 | 10.607 / 16.370 / 21.139 |
+| Give the promise handler a turn after each tick | 3.519 / 6.237 / 11.329 | 8.553 / 41.416 / 119.285 |
+| Also allow one immediate first tick if no I/O is queued | 1.129 / 2.951 / 6.718 | 8.078 / 13.268 / 18.392 |
+
+All 2,610 follow-up responses matched. The guarded variant reduced the serial
+median by 81% and the eight-lane median by 24% within this run. The intermediate
+variant had a much higher p99 under overlap in both experiments.
+
+The guarded change passed 15 dispatcher and startup tests in a disposable
+source tree. Running `bash tests/compatibility/run.sh` there also passed the
+25-case Kestrel comparison, real TCP resets before headers and during a body
+read, fault and recovery cases, and request isolation under both workerd
+configurations. These are correctness checks. Measure asynchronous latency
+and fairness under sustained overlap before changing the production scheduler.
+The guard has not been deployed.
 
 ## Separate observation on ChatGPT Sites
 
@@ -152,7 +173,8 @@ cd "$lab"
 bash benchmarks/build.sh bundle
 python3 benchmarks/run.py bundle local.json
 python3 -B benchmarks/timers.py bundle timers.json
-python3 benchmarks/report.py local.json --timers timers.json
+python3 -B benchmarks/timers.py bundle guarded.json --guarded
+python3 benchmarks/report.py local.json --timers timers.json --guarded guarded.json
 ```
 
 [build.sh](build.sh) checks identical native Mono bytes. [run.py](run.py)
@@ -170,7 +192,8 @@ Recalculate just the checked-in evidence from the repo root with no restore.
 
 ```bash
 python3 -B benchmarks/report.py benchmarks/results/local.json \
-  --timers benchmarks/results/timers.json --hosted benchmarks/results/sites.json
+  --timers benchmarks/results/timers.json --guarded benchmarks/results/guarded.json \
+  --hosted benchmarks/results/sites.json
 ```
 
 [The CI check](check.sh) validates the saved data, exercises failing controls
