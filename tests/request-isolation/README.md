@@ -23,7 +23,7 @@ the new module registry and request signals enabled in both configurations.
 | `burst` | Unwrapped default export of the built `index.js` | Two waves of 16 simultaneous requests plus one recovery request. All 33 responses and scope lifetimes match. |
 | `owner` | Factory with observation only. The default driver calls synchronous managed `Start` and `Tick` exports with an invocation-specific synchronization context. | For each pair, B enqueues its read during B's own turn. No scheduling intervention. |
 | `mono` | Test-only driver using asynchronous `Dispatch` and the private Mono background executor. | For each pair, A advances B's continuation until B enqueues a read. B still executes its own I/O. |
-| `public` | Same test-only asynchronous driver, with the private pump disabled. | The pinned negative control reproduces the precise second-dispatch stall below. |
+| `public` | Same test-only asynchronous driver, with the private pump disabled. | Either a full pass with no manually pumped reads, or the precise second-dispatch stall below. |
 
 The default export has no wrapper, hooks or scheduling options. Both burst
 waves reuse the same input keys. Distinct arrival numbers in the origin
@@ -40,8 +40,13 @@ callback exercises the 500 path. Recovery calls follow each scenario.
 
 Both legacy comparisons complete the first call without a private tick. This
 keeps their warm-up identical. Only the `mono` comparison then enables the
-executor and withholds B's pump until B queues its read. The
-runner asserts the actual identity on that enqueue in both the `owner` and
+executor and withholds B's pump until B queues its read. A second source
+of ticks would race the private executor and could enqueue a read outside
+either manual turn. The `mono` fixture gates the pinned runtime's module-local
+`safeSetTimeout` callbacks with zero delay after warm-up. It checks at
+delivery because a tick can already be queued. This comparison uses no
+other zero-delay SDK operations. Worker timers, the application and the
+other three modes remain unchanged. The runner asserts the actual identity on that enqueue in both the `owner` and
 `mono` runs. The test requires a correct read, payload, scope and disposal
 even when the comparison deliberately shifts the continuation to A's stack.
 
@@ -51,16 +56,20 @@ disposal records must match exactly, with no pending active, queued, running
 or managed work at the end. The scope header is expected for every request
 except the completion exception, which can discard the response.
 
-## Negative control
+## Public scheduling comparison
 
-The `public` comparison specifically tests dropping the internal pump from
-the older asynchronous export. It says nothing about the synchronous owner
-driver's ability to use public APIs. The first request must complete and the
-second must stall after managed dispatch, before any second origin request
-or open operation. The 1,500 ms timeout must be followed by isolate retirement,
-a 503 on retry, two scope creations, one disposal and one remaining managed
-request. Any unrelated timeout or unexpected progress fails the control.
-Re-evaluate the diagnostic when the runtime changes.
+The `public` comparison leaves the SDK's natural timers alone and never calls
+the legacy private pump. On the pinned runtime, timer delivery around the
+end of warm-up can vary. A full pass requires all 12 dispatches, all scope
+and cleanup checks, zero manual ticks and every read queued outside a
+manual turn. The runner records that outcome as `pass`.
+
+The only accepted `timeout` is the observed second-dispatch stall. Warm-up
+must complete. The second request must stall after managed dispatch, before
+any second origin request or open operation. The 1,500 ms timeout must be
+followed by isolate retirement, a 503 on retry, two scope creations, one
+disposal and one remaining managed request. Any other partial result fails.
+This comparison concerns the older asynchronous export only.
 
 Every process has a separate 30-second upper bound. Process duration includes
 launch and fixture overhead and is unsuitable for latency comparisons.

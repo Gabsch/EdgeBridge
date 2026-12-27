@@ -12,7 +12,7 @@ The [loader and startup checks](decisions/0003-loader-and-startup.md) cover the 
 
 ### [#3](https://github.com/Gabsch/EdgeBridge/issues/3) Replace the test transport
 
-Define a small request/response contract that preserves method, URL, raw target, path base, query, repeated headers, body bytes, cancellation and response state. Replace the current pipe-delimited string. Supply accurate body detection, lifecycle and status handling. Implement OnStarting and OnCompleted ordering, correct disposal on exceptions and multiple Set-Cookie fields. Bound buffering and reject oversize requests before reading the whole body.
+The [HTTP v1 decision](decisions/0004-bounded-http.md) records the buffered contract, empty POST regression, cancellation, limits, lifecycle, unsupported features and three-host application comparison. Preserve the original feasibility lab when extending the shared adapter.
 
 ### [#4](https://github.com/Gabsch/EdgeBridge/issues/4) Prove async request ownership
 
