@@ -1,0 +1,458 @@
+{
+  "schema": 1,
+  "observed": "2026-12-27",
+  "applicationRevision": "4007434b464337bd4489091ce790206ab6eaf017",
+  "environment": {
+    "local": "Linux x64, SDK 10.0.405, .NET and ASP.NET Core 10.0.16, Node 24.24.0, workerd 1.20261217.1, V8 16.0.141.12",
+    "compatibilityDate": "2026-01-01",
+    "flags": [
+      "new_module_registry",
+      "enable_request_signal"
+    ],
+    "nodeCompat": "same flags plus nodejs_compat",
+    "sites": "Private ChatGPT Site on Cloudflare. Hosted runtime settings were not inferred from local flags."
+  },
+  "build": {
+    "sharedApiPreTrimSha256": "5a66cbf5d13d734c7f5ff52088781b8b50c8767073bf6ebd6f992c55341e202e",
+    "managedAssemblyId": "6f534391-d58e-483a-ae12-7a8d7cb6aa71",
+    "sharedApplication": "Byte-identical SharedApi.dll for Kestrel and the Worker before trimming. The private launcher additionally registers a diagnostic route. Its wrapper forwards original API requests and observes managed disposal. The extracted archive passed local checks with and without Node compatibility.",
+    "managedAssemblies": 70,
+    "kestrelInBundle": false,
+    "loader": {
+      "originalSha256": "a83b56efa6cf3d8c57e7bfcd78ce8d0a34f7ceb3f360dfe3a6892bd78bcd23c6",
+      "prefixBytes": 49,
+      "importsAdded": 1,
+      "replacements": 0
+    }
+  },
+  "challenges": [
+    {
+      "input": "Edge37",
+      "output": "73EGDE",
+      "asyncOutput": "773EGDE",
+      "status": 200,
+      "disposals": 1
+    },
+    {
+      "input": "Worker92",
+      "output": "29REKROW",
+      "asyncOutput": "729REKROW",
+      "status": 200,
+      "disposals": 1
+    }
+  ],
+  "corpus": "../../tests/compatibility/corpus.json",
+  "comparison": "Cases follow corpus order. Each normalized value was compared on all hosts. Scope identities are local to an isolate. Each order ID was checked for UUID version, uniqueness and equality to its Location suffix before normalization. Cookies are the two sample fields. No provider cookies or identity metadata are retained.",
+  "cases": [
+    {
+      "index": 0,
+      "method": "POST",
+      "path": "/api/reverse/valid",
+      "status": {
+        "kestrel": 405,
+        "workerd": 405,
+        "nodeCompat": 405,
+        "sites": 405
+      },
+      "normalized": {
+        "status": 405,
+        "type": null,
+        "allow": "GET",
+        "body": null
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 1,
+      "method": "GET",
+      "path": "/api/reverse/Mixed42",
+      "status": {
+        "kestrel": 200,
+        "workerd": 200,
+        "nodeCompat": 200,
+        "sites": 200
+      },
+      "normalized": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "input": "Mixed42",
+          "output": "24DEXIM"
+        }
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 2,
+      "method": "GET",
+      "path": "/api/reverse/abcd",
+      "status": {
+        "kestrel": 200,
+        "workerd": 200,
+        "nodeCompat": 200,
+        "sites": 200
+      },
+      "normalized": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "input": "abcd",
+          "output": "DCBA"
+        }
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 3,
+      "method": "GET",
+      "path": "/api/alive",
+      "status": {
+        "kestrel": 204,
+        "workerd": 204,
+        "nodeCompat": 204,
+        "sites": 204
+      },
+      "normalized": {
+        "status": 204,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 4,
+      "method": "GET",
+      "path": "/api/reverse/not-valid",
+      "status": {
+        "kestrel": 400,
+        "workerd": 400,
+        "nodeCompat": 400,
+        "sites": 400
+      },
+      "normalized": {
+        "status": 400,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "error": "invalid input"
+        }
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 5,
+      "method": "GET",
+      "path": "/api/missing",
+      "status": {
+        "kestrel": 404,
+        "workerd": 404,
+        "nodeCompat": 404,
+        "sites": 404
+      },
+      "normalized": {
+        "status": 404,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 6,
+      "method": "POST",
+      "path": "/api/reverse/valid",
+      "status": {
+        "kestrel": 405,
+        "workerd": 405,
+        "nodeCompat": 405,
+        "sites": 405
+      },
+      "normalized": {
+        "status": 405,
+        "type": null,
+        "allow": "GET",
+        "body": null
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 7,
+      "method": "GET",
+      "path": "/api/fault",
+      "status": {
+        "kestrel": 500,
+        "workerd": 500,
+        "nodeCompat": 500,
+        "sites": 500
+      },
+      "normalized": {
+        "status": 500,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "error": "handled"
+        }
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 8,
+      "method": "GET",
+      "path": "/api/reverse/Recovery1",
+      "status": {
+        "kestrel": 200,
+        "workerd": 200,
+        "nodeCompat": 200,
+        "sites": 200
+      },
+      "normalized": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "input": "Recovery1",
+          "output": "1YREVOCER"
+        }
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 9,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 201,
+        "workerd": 201,
+        "nodeCompat": 201,
+        "sites": 201
+      },
+      "normalized": {
+        "status": 201,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": "/api/orders/{id}",
+        "cookies": [],
+        "body": {
+          "product": "München | 東京",
+          "quantity": 2
+        }
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 10,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 400,
+        "workerd": 400,
+        "nodeCompat": 400,
+        "sites": 400
+      },
+      "normalized": {
+        "status": 400,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [],
+        "body": {
+          "error": "invalid order"
+        }
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 11,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 400,
+        "workerd": 400,
+        "nodeCompat": 400,
+        "sites": 400
+      },
+      "normalized": {
+        "status": 400,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 12,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 400,
+        "workerd": 400,
+        "nodeCompat": 400,
+        "sites": 400
+      },
+      "normalized": {
+        "status": 400,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 13,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 415,
+        "workerd": 415,
+        "nodeCompat": 415,
+        "sites": 415
+      },
+      "normalized": {
+        "status": 415,
+        "type": null,
+        "allow": null,
+        "body": null
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 14,
+      "method": "POST",
+      "path": "/api/orders",
+      "status": {
+        "kestrel": 201,
+        "workerd": 201,
+        "nodeCompat": 201,
+        "sites": 201
+      },
+      "normalized": {
+        "status": 201,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": "/api/orders/{id}",
+        "cookies": [],
+        "body": {
+          "product": "Recovery",
+          "quantity": 1
+        }
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 15,
+      "method": "GET",
+      "path": "/api/inspect?tag=one&tag=%E6%9D%B1%E4%BA%AC%7C2",
+      "status": {
+        "kestrel": 200,
+        "workerd": 200,
+        "nodeCompat": 200,
+        "sites": 200
+      },
+      "normalized": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "allow": null,
+        "location": null,
+        "cookies": [
+          "first=one; path=/",
+          "second=two; path=/"
+        ],
+        "body": {
+          "rawTarget": "/api/inspect?tag=one&tag=%E6%9D%B1%E4%BA%AC%7C2",
+          "pathBase": "",
+          "path": "/api/inspect",
+          "tags": [
+            "one",
+            "東京|2"
+          ],
+          "values": [
+            "alpha",
+            "beta"
+          ]
+        }
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 16,
+      "method": "POST",
+      "path": "/api/bytes",
+      "status": {
+        "kestrel": 200,
+        "workerd": 200,
+        "nodeCompat": 200,
+        "sites": 200
+      },
+      "normalized": {
+        "status": 200,
+        "type": "application/octet-stream",
+        "headLength": null,
+        "body": [
+          0,
+          255,
+          124,
+          13,
+          10,
+          128,
+          0
+        ]
+      },
+      "sitesDisposals": 1
+    },
+    {
+      "index": 17,
+      "method": "HEAD",
+      "path": "/api/bytes",
+      "status": {
+        "kestrel": 200,
+        "workerd": 200,
+        "nodeCompat": 200,
+        "sites": 200
+      },
+      "normalized": {
+        "status": 200,
+        "type": "application/octet-stream",
+        "headLength": "3",
+        "body": []
+      },
+      "sitesDisposals": 1
+    }
+  ],
+  "additionalSitesChecks": {
+    "explicitLengthZero": {
+      "status": 405,
+      "allow": "GET"
+    },
+    "byteEchoAt65536": {
+      "status": 200,
+      "length": 65536
+    },
+    "bytes65537": {
+      "status": 413,
+      "enteredManagedScope": false
+    },
+    "concurrentSyntheticOrders": {
+      "count": 4,
+      "distinctReceipts": 4,
+      "status": 201,
+      "sameIsolateClaim": false
+    }
+  },
+  "limits": [
+    "Ephemeral test receipts. No database or lookup endpoint.",
+    "No independent direct Workers deployment, hosted disconnect or performance claim."
+  ]
+}

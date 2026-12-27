@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EdgeBridge.Samples;
@@ -17,6 +18,9 @@ public static class SampleApi
     {
         services.AddRouting();
         services.AddScoped<RequestScope>();
+        services.AddScoped<IOrderService, OrderService>();
+        services.ConfigureHttpJsonOptions(options =>
+            options.SerializerOptions.TypeInfoResolverChain.Insert(0, ApiJson.Default));
     }
 
     public static void MapSampleApi(this WebApplication app)
@@ -36,6 +40,11 @@ public static class SampleApi
                 Console.WriteLine($"SAMPLE_CANCELED={scope.Id}");
                 http.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
             }
+            catch (InvalidOrderException)
+            {
+                http.Response.StatusCode = StatusCodes.Status400BadRequest;
+                await http.Response.WriteAsJsonAsync(new Issue("invalid order"), ApiJson.Default.Issue);
+            }
             catch (SampleException)
             {
                 http.Response.StatusCode = StatusCodes.Status500InternalServerError;
@@ -48,6 +57,27 @@ public static class SampleApi
             }
         });
 
+        app.MapPost("/api/orders", async (
+            CreateOrder request,
+            IOrderService orders,
+            CancellationToken cancellationToken) =>
+        {
+            var order = await orders.CreateAsync(request, cancellationToken);
+            return Results.Created($"/api/orders/{order.Id}", order);
+        });
+
+        app.MapGet("/api/inspect", (HttpContext http) => InspectAsync(http));
+        app.MapMethods("/api/bytes", ["POST", "HEAD"], async (HttpContext http) =>
+        {
+            http.Response.ContentType = "application/octet-stream";
+            if (HttpMethods.IsHead(http.Request.Method))
+            {
+                http.Response.ContentLength = 3;
+                await http.Response.Body.WriteAsync(new byte[] { 0, 124, 255 }, http.RequestAborted);
+                return;
+            }
+            await http.Request.Body.CopyToAsync(http.Response.Body, http.RequestAborted);
+        });
         app.MapGet("/api/reverse/{value}", (HttpContext http) => ReverseAsync(http));
         app.MapGet("/api/io/{value}", (HttpContext http) => IoAsync(http));
         app.MapGet("/api/completion-fault", (HttpContext http) =>
@@ -61,6 +91,17 @@ public static class SampleApi
             return Task.CompletedTask;
         });
         app.MapGet("/api/fault", (HttpContext _) => Task.FromException(new SampleException()));
+    }
+
+    private static Task InspectAsync(HttpContext http)
+    {
+        var request = http.Request;
+        var details = new Inspection(http.Features.Get<IHttpRequestFeature>()!.RawTarget,
+            request.PathBase.ToString(), request.Path.ToString(), request.Query["tag"].ToArray(),
+            request.Headers.GetCommaSeparatedValues("X-Sample-Value"));
+        http.Response.Cookies.Append("first", "one");
+        http.Response.Cookies.Append("second", "two");
+        return http.Response.WriteAsJsonAsync(details, ApiJson.Default.Inspection);
     }
 
     private static async Task IoAsync(HttpContext http)
@@ -126,6 +167,10 @@ internal sealed class RequestScope : IDisposable
 
 internal sealed record Reply(string Input, string Output, int Scope);
 internal sealed record Issue(string Error);
+internal sealed record Inspection(string RawTarget, string PathBase, string Path, string?[] Tags, string[] Values);
+[JsonSerializable(typeof(Inspection))]
+[JsonSerializable(typeof(CreateOrder))]
+[JsonSerializable(typeof(Order))]
 [JsonSerializable(typeof(Reply))]
 [JsonSerializable(typeof(Issue))]
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

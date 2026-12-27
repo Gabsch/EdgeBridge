@@ -1,24 +1,29 @@
-import { createDispatcher } from './dispatch.mjs';
+import { createHttpCodec, HttpError } from './http.mjs';
 
-export function createFetchHost(initialize, createOperations, options) {
-  const dispatch = createDispatcher(initialize, options);
+const dispatcherErrors = new Set([499, 500, 503, 504]);
+
+export function createFetchHost(dispatch, createOperations, options = {}) {
+  const codec = createHttpCodec(options);
   return {
     async fetch(request, env, ctx) {
-      const url = new URL(request.url);
-      if (request.body !== null || url.search) return new Response(null, { status: 501 });
       const keepAlive = promise => ctx.waitUntil(promise);
+      // Admit the request before buffering it. The owner's deadline and abort
+      // signal cover the upload, managed invocation and outstanding host I/O.
       const pending = dispatch({
-        method: request.method, path: url.pathname, signal: request.signal,
-        execute: createOperations(env), keepAlive
+        signal: request.signal, keepAlive, execute: createOperations(env),
+        readRequest: signal => codec.read(request, signal)
       });
       // Keep cancellation and managed scope disposal alive after disconnect.
-      keepAlive(pending.then(() => {}));
-      const { status, headers: fields = {}, body } = await pending;
-      const headers = new Headers();
-      for (const [name, values] of Object.entries(fields)) {
-        for (const value of values) headers.append(name, value);
+      keepAlive(pending.then(() => {}, () => {}));
+      try {
+        const reply = await pending;
+        // Only the dispatcher can return a bare status (timeout, capacity, etc.).
+        if (dispatcherErrors.has(reply.status) && Object.hasOwn(reply, 'status') && Object.keys(reply).length === 1)
+          return new Response(null, {status:reply.status});
+        return codec.write(reply, request.method);
+      } catch (error) {
+        return new Response(null, {status:error instanceof HttpError ? error.status : 500});
       }
-      return new Response(request.method === 'HEAD' || !body ? null : body, { status, headers });
     }
   };
 }

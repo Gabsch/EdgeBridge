@@ -22,8 +22,8 @@ async function runKestrel() {
     ]);
     const match = /^SAMPLE_LISTENING=(http:\/\/127\.0\.0\.1:\d+)$/.exec(line);
     assert.ok(match, 'Expected a loopback Kestrel endpoint: ' + line);
-    rows = await collect(corpus, (method, path) => fetch(match[1] + path, {
-      method, signal: AbortSignal.timeout(10000), redirect: 'manual'
+    rows = await collect(corpus, (path, init) => fetch(match[1] + path, {
+      ...init, signal: AbortSignal.timeout(10000), redirect: 'manual'
     }));
   } finally {
     child.stdin.end('\n');
@@ -33,8 +33,8 @@ async function runKestrel() {
   return { rows, logs: lines.join('\n') };
 }
 
-function runWorker() {
-  const proc = spawnSync(process.env.WORKERD ?? 'workerd', ['test', 'parity.capnp'],
+function runWorker(config) {
+  const proc = spawnSync(process.env.WORKERD ?? 'workerd', ['test', config],
     { encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL' });
   if (proc.error) throw proc.error;
   const logs = proc.stdout + '\n' + proc.stderr;
@@ -53,13 +53,22 @@ function validate(name, { rows, logs }) {
   const numeric = (a, b) => a - b;
   assert.deepEqual(disposals.sort(numeric), [...scopes].sort(numeric), name + ' disposal mismatch: ' + logs);
   console.log(name, 'distinct scopes with one disposal each:', disposals.length);
-  return rows.map(({ method, path, status, type, allow, body }, i) => {
+  const ids = new Set();
+  return rows.map(({ method, path, status, type, allow, cookies, headLength, location, body }, i) => {
     const expected = corpus[i];
     const label = name + ' ' + method + ' ' + path;
     assert.equal(method, expected.method, label);
     assert.equal(path, expected.path, label);
     assert.equal(status, expected.status, label);
     assert.equal(allow, expected.allow ?? null, label);
+    assert.deepEqual(cookies, expected.cookies ?? [], label);
+    assert.equal(headLength, expected.headLength ?? null, label);
+    if (status !== 201) assert.equal(location, null, label);
+    if (Array.isArray(expected.body)) {
+      assert.equal(type, 'application/octet-stream', label);
+      assert.deepEqual(body, expected.body, label);
+      return { status, type, headLength, body };
+    }
     if (expected.body === null) {
       assert.equal(body, '', label);
       assert.equal(type, null, label);
@@ -67,27 +76,39 @@ function validate(name, { rows, logs }) {
     }
     assert.equal(type, 'application/json; charset=utf-8', label);
     const json = JSON.parse(body);
-    if (status === 200) {
+    if (status === 201) {
+      // The service issues a different receipt for each request. Compare the
+      // identifier to Location before normalizing it across independent hosts.
+      assert.match(json.id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/, label);
+      assert.ok(!ids.has(json.id), label + ' reused an order ID');
+      ids.add(json.id);
+      assert.equal(location, '/api/orders/' + json.id, label);
+      location = '/api/orders/{id}';
+      delete json.id;
+    }
+    if (status === 200 && path.startsWith('/api/reverse/')) {
       assert.equal(json.scope, scopes[i], label + ' middleware and endpoint scope');
       delete json.scope; // Identity is local to each server.
     }
     assert.deepEqual(json, expected.body, label);
-    return { status, type, allow, body: json };
+    return { status, type, allow, location, cookies, body: json };
   });
 }
 
 const kestrel = validate('Kestrel', await runKestrel());
-const worker = validate('workerd', runWorker());
+const worker = validate('workerd', runWorker('parity.capnp'));
+const nodeCompat = validate('workerd/nodejs_compat', runWorker('parity-node.capnp'));
 assert.deepEqual(worker, kestrel);
+assert.deepEqual(nodeCompat, kestrel);
 for (const { method, path, status } of corpus) console.log('PASS', status, method, path);
 console.log('PASS', corpus.length, 'Kestrel/workerd parity cases');
 
 // Emit one machine-readable line only after both hosts and all lifecycle checks pass.
 console.log('PARITY_MATRIX=' + JSON.stringify({
-  schema: 1,
+  schema: 2,
   environment: 'local',
   cases: corpus.map(({method, path}, index) => ({
-    method, path, kestrel: kestrel[index], workerd: worker[index], match: true
+    method, path, kestrel: kestrel[index], workerd: worker[index], nodeCompat: nodeCompat[index], match: true
   })),
-  unsupported: ['request bodies', 'query strings', 'client disconnects', 'streaming']
+  unsupported: ['streaming responses', 'upgrades', 'trailers']
 }));

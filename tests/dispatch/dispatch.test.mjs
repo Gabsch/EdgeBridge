@@ -10,8 +10,8 @@ function fixture(overrides, options = {}) {
     boots++;
     imports = methods;
     return {
-      begin(id, method, path) {
-        const response = overrides.dispatch?.(id, method, path) ?? Promise.resolve({ status: 204 });
+      begin(id, request) {
+        const response = overrides.dispatch?.(id, request) ?? Promise.resolve({ status: 204 });
         return { response, pump() {} };
       },
       activeCount() { return 0; },
@@ -28,7 +28,7 @@ function fixture(overrides, options = {}) {
     get imports() { return imports; },
     get boots() { return boots; },
     run(signal = new AbortController().signal, execute = () => { throw Error('Unexpected origin I/O'); }) {
-      return dispatch({ method: 'GET', path: '/', signal, execute });
+      return dispatch({ signal, execute });
     }
   };
 }

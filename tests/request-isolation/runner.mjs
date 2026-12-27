@@ -87,7 +87,11 @@ export default {
     check(dispatched.length === count && starts.every(e => dispatched.some(s => s.id === e.id)),
       'Startup failed before the scheduler test');
     check(new Set(starts.map(e => e.id)).size === count, 'Reused invocation ID');
-    check(env.SCHEDULER !== 'public' || pumps === 0, 'Public mode called the internal pump');
+    if (env.SCHEDULER === 'public') {
+      check(pumps === 0, 'Public mode called the internal pump');
+      const reads = trace.filter(e => e.type === 'enqueue' && e.op === 'read');
+      check(reads.every(e => e.pump === null), 'Public read attributed to a manual pump');
+    }
     if (complete) {
       check(count === 12 && scopes.size === 11 && !retired && timings.length === 0, 'Unexpected success totals');
       check(finishes.length === count && starts.every(e => finishes.some(f => f.id === e.id)), 'Missing finish event');
@@ -114,9 +118,9 @@ export default {
       path: requests[starts.findIndex(event => event.id === id)],
       trace: trace.filter(event => event.id === id).map(e => e.op ? e.type + '/' + e.op : e.type)
     }));
-    if (env.SCHEDULER === 'public') {
+    if (env.SCHEDULER === 'public' && !complete) {
       const entries = await (await env.ORIGIN.fetch(url + '/counts')).json();
-      check(!complete && count === 2 && scopes.size === 1 && retired && timings.length === 1,
+      check(count === 2 && scopes.size === 1 && retired && timings.length === 1,
         'Public scheduling changed. Reassess the diagnostic control.');
       check(entries.Warm === 1 && Object.keys(entries).length === 1 && timeoutsAt[0].path === '/api/io/SlowA',
         'Unexpected origin progress during public scheduling');

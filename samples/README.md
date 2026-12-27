@@ -34,6 +34,24 @@ The Worker test runs via a local workerd service binding. For a manual native
 run, use `dotnet run --project samples/Kestrel` and request
 `/api/reverse/Mixed42` on the printed URL.
 
+## Try a JSON order
+
+With Kestrel running, substitute its printed loopback address for the value of BASE_URL.
+The same route works on the Worker.
+
+```bash
+curl -i "$BASE_URL/api/orders" -H 'Content-Type: application/json' --data '{"product":"München | 東京","quantity":2}'
+```
+
+[SampleApi.cs](SharedApi/SampleApi.cs) registers a single MapPost handler.
+ASP.NET binds CreateOrder from JSON, injects a scoped IOrderService and supplies
+the request cancellation token. The [service](SharedApi/Orders.cs) yields,
+checks cancellation, validates the product and quantity, and returns a fresh
+receipt. Expect 201, an ID in the JSON body and the same ID in the Location
+header. The example creates no durable data. There is no order lookup route.
+The project enables request delegate generation and uses generated JSON
+metadata so both launchers can share the same application after trimming.
+
 ## Worker I/O and cancellation
 
 The same build also runs the [ownership comparisons](../tests/request-isolation/README.md)
@@ -42,23 +60,20 @@ scoped `ISampleIo` backed by its `ORIGIN` service. `GET /api/io/{value}` awaits
 the origin headers, yields in managed code, then reads the response body.
 The Kestrel launcher has no such binding and returns 501 on this route.
 `GET /api/completion-fault` deliberately throws from a completion callback.
-These routes are outside the eight-case comparison.
+These routes are outside the 18-case comparison.
 
 ## What counts as a match
 
 A successful comparison emits a `PARITY_MATRIX=` JSON line with the normalized results for each host and explicit unsupported areas. The machine-readable case list is `tests/compatibility/corpus.json`. Both
 runners use the same collector. The comparison checks the expected status,
 JSON content or empty body, Content-Type and Allow header on each host,
-then compares each normalized result directly. The successful JSON responses
-include a scope ID. It must match the middleware header on that host. IDs are
-local, so the cross-host comparison excludes only that identity. Each service
-instance logs its own disposal. The runner matches those events to all response
-scope IDs, including the 404, 405 and handled exception.
+then compares each normalized result directly. Reverse responses include a scope ID that must match the middleware header.
+Order IDs must be unique and match Location. The comparison normalizes these
+process-local values after validation. It also checks repeated query values,
+two separate cookies, binary round trips and HEAD metadata. Each scoped
+service logs its own disposal. The runner matches all disposal records to
+response scope IDs, including the 404, 405 and handled exception.
 
-The sample intentionally covers only bodyless requests, simple ASCII paths
-and buffered UTF-8 responses. The POST case checks method rejection. It does
-not test reading a POST body. The Worker currently rejects query strings and
-request bodies, and synthesizes scheme and protocol. It lacks general header
-and request-target mapping, full response lifecycle callbacks,
-streaming, backpressure and production limits. The sample is a local parity
-test. Hosted parity and deployment of this sample are separate experiments.
+See [HTTP v1](../docs/decisions/0004-bounded-http.md) for wire semantics, limits,
+failure behavior, cancellation, lifecycle and the remaining unsupported features.
+The [hosted comparison](../docs/results/http-v1.json) is a separate observation.

@@ -23,7 +23,7 @@ This keeps the unit of reuse small enough to test. Two launchers can share appli
 
 - A single isolate can share a runtime. Each simultaneous request needs its own context, service scope and owner for host I/O. ASP.NET Core scope identity alone cannot establish that the Worker accepted the I/O in the right invocation.
 - A side-effect-free preflight can retry once. After entering runtime creation, a failure retires that startup instance. Further calls fail predictably until the host supplies a fresh isolate. The helper does not force the provider to recycle an isolate. The shared sample includes managed application startup in the same readiness decision.
-- Only a deliberately small, bodyless HTTP subset is implemented in the shared sample. The Worker buffers UTF-8 output. It does not emulate arbitrary streaming, sockets, forwarded metadata, full response lifecycle or shutdown.
+- The sample implements [bounded HTTP v1](0004-bounded-http.md). The Worker buffers request and response bytes. Streaming, sockets, transport metadata and general host shutdown remain outside this subset.
 - The lab relies on loader edits and an internal Mono background executor. The execution loop bound is a diagnostic limit, not a cancellation mechanism. The Worker SDK and server adapter should evolve independently of those workarounds.
 
 ## Upstream strategy

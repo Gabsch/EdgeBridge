@@ -38,10 +38,19 @@ function createObservedWorker(mode) {
   // The legacy asynchronous export and private pump exist for comparison only.
   const driver = ({ runtime, SampleWorker }) => {
     legacyDriver = true;
+    if (mode === 'mono') {
+      // This comparison needs the private executor as its only pump. The
+      // SDK can also queue a zero-delay background tick during warm-up.
+      // Test at delivery so an already queued tick cannot advance B.
+      const schedule = runtime.Module.safeSetTimeout.bind(runtime.Module);
+      runtime.Module.safeSetTimeout = (callback, delay) => schedule(() => {
+        if (!warmed || delay !== 0) callback();
+      }, delay);
+    }
     return {
-      begin(id, method, path) {
+      begin(id, request) {
         return {
-          response: SampleWorker.Dispatch(id, method, path).then(JSON.parse),
+          response: SampleWorker.Dispatch(id, JSON.stringify(request)).then(JSON.parse),
           pump: mode === 'mono' ? () => runtime.Module._mono_background_exec() : null
         };
       },
