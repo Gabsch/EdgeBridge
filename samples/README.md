@@ -12,6 +12,10 @@ then trims the assembly and packages it as WebCIL.
 | `Kestrel` | Uses the .NET shared framework and listens on a loopback port selected by the OS. |
 | `Worker` | Starts a WebApplication with the reusable `FetchServer`, exposes a managed Dispatch method and bridges Fetch to that method. |
 
+## Build the solution
+
+Run `dotnet build EdgeBridge.slnx -c Release` at the repository root. The sample uses the SDK’s in-process WebAssembly tasks by default to support build environments that restrict local IPC. After NuGet restores the tool packages, MSBuild can load the task overrides. To use the ordinary out-of-process task host on a machine that supports it, pass `-p:InProcessWasm=false`. The comparison script accepts `IN_PROCESS_WASM=0` for the same option.
+
 ## Run both
 
 From the repository root, install the prerequisites from the top-level README

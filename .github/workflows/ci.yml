@@ -35,5 +35,7 @@ jobs:
           global-json-file: global.json
       - name: Install pinned workerd
         run: npm ci --prefix eng --ignore-scripts --no-audit --no-fund
+      - name: Build the shared solution from a clean checkout
+        run: dotnet build EdgeBridge.slnx -c Release -m:1 -p:UseSharedCompilation=false
       - name: Verify the prototype and v0.1 experiments
         run: bash eng/verify.sh

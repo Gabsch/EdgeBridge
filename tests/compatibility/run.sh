@@ -30,7 +30,7 @@ node --version
 dotnet build samples/Kestrel/Kestrel.csproj -c Release -p:UseSharedCompilation=false -m:1
 cd samples/Worker
 opts=(-c Release --no-restore -p:UseSharedCompilation=false -m:1)
-if [[ "${IN_PROCESS_WASM:-1}" == 1 ]]; then opts+=(-p:InProcessWasm=true); fi
+if [[ "${IN_PROCESS_WASM:-1}" == 0 ]]; then opts+=(-p:InProcessWasm=false); fi
 dotnet restore Worker.csproj -p:Configuration=Release -m:1
 dotnet publish Worker.csproj "${opts[@]}"
 node "$root/src/EdgeBridge.Sdk/validate.mjs" bin/Release/net10.0/publish/wwwroot/_framework "$(dotnet --version)"

@@ -17,6 +17,7 @@
     <PublishTrimmed>true</PublishTrimmed>
     <WasmEnableThreads>false</WasmEnableThreads>
     <WasmBuildNative>false</WasmBuildNative>
+    <InProcessWasm Condition="'$(InProcessWasm)' == ''">true</InProcessWasm>
     <RunAOTCompilation>false</RunAOTCompilation>
   </PropertyGroup>
   <ItemGroup>
@@ -26,5 +27,7 @@
     <ProjectReference Include="../SharedApi/SharedApi.csproj" />
     <ProjectReference Include="../../src/EdgeBridge.AspNetCore/EdgeBridge.AspNetCore.csproj" />
   </ItemGroup>
-  <Import Project="../../runtime/InProcessWasm.targets" Condition="'$(InProcessWasm)' == 'true'" />
+  <!-- During a first implicit restore the SDK task packages do not exist yet. -->
+  <Import Project="../../runtime/InProcessWasm.targets"
+          Condition="'$(InProcessWasm)' == 'true' and Exists('$(MSBuildProjectExtensionsPath)$(MSBuildProjectFile).nuget.g.targets')" />
 </Project>

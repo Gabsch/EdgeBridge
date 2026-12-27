@@ -1,6 +1,6 @@
 # EdgeBridge roadmap
 
-**Decision, 27 December 2026.** Start v0.1 by testing whether two overlapping ASP.NET Core requests can safely perform host I/O inside one Mono isolate. Keep a portable application as the product test. Maintain a separate path for direct Cloudflare reproduction. All versions below describe scope. A row is not a release announcement.
+**Decision, 27 December 2026.** Start v0.1 by testing whether two overlapping ASP.NET Core requests can safely perform host I/O inside one Mono isolate. Keep a portable application as the product test. Maintain a separate path for direct Cloudflare reproduction. All versions below describe scope. Release decisions are separate from planning milestones.
 
 ## Product goal
 
@@ -14,16 +14,22 @@ The [initial prototype](https://github.com/Gabsch/EdgeBridge/tree/082ba076320aa8
 
 The original evidence includes one owner-observed Sites request and 512 local workerd burst requests. The latter used short scheduler waits. Neither run tested an ASP.NET Core continuation reading an outstanding host stream under contention. See the [product brief](docs/EdgeBridge-brief.md), [experiment protocol](docs/experiments.md) and [runtime decision](docs/decisions/0001-fetch-host.md).
 
+## Initial v0.1 findings
+
+The [Kestrel and workerd run](docs/results/first-parity.json) compared eight HTTP cases. The [isolation fixture](tests/isolation/README.md) separately exposed a failure that the parity corpus could not detect. A request can have the correct managed scope even when its continuation runs inside another invocation. A queued read passed under the same scheduling conditions. That result applies to the fixture only.
+
+The next decision is whether a request-owned execution model can cover all I/O with bounded cleanup on a disconnect or cancellation. Keep #4 open while those conditions remain untested.
+
 ## Milestones and exit criteria
 
 | Target | Issues | Evidence required to advance |
 | --- | --- | --- |
 | v0.0.1 · Feasibility | Baseline | Completed. Mono and an ASP.NET Core route ran through a custom server. The owner observed the integrated deployment on a private ChatGPT Site. |
-| v0.1 · Runtime foundation | [#4](https://github.com/Gabsch/EdgeBridge/issues/4), [#2](https://github.com/Gabsch/EdgeBridge/issues/2), [#1](https://github.com/Gabsch/EdgeBridge/issues/1) | Demonstrate request ownership with real host I/O, failure, cancellation, recovery and no leaked work. Validate toolchain changes before packaging. Reproduce independently on direct Workers and retain a second Sites challenge. |
-| v0.2 · HTTP compatibility | [#3](https://github.com/Gabsch/EdgeBridge/issues/3) | Specify bounded request and response bytes, raw targets, headers, cookies, status, cancellation, response callbacks and exception cleanup. Reject unsupported features explicitly. |
-| v0.3 · Application portability | [#5](https://github.com/Gabsch/EdgeBridge/issues/5) | Use the same application assembly in both launchers. Compare status, media type, headers, body and lifecycle. Extend the initial local corpus with JSON bodies and cancellation. Publish a machine-readable compatibility matrix with documented gaps and a hosted comparison. |
-| v0.4 · Developer experience | SDK work after the contracts stabilize | Build a versioned server adapter, provider integration, MSBuild targets, publish profile and minimal template. Validate a fresh consumer restore, dependency diagnostics and SDK upgrades. Review notices before distributing binaries. |
-| v0.5 · Public preview | [#6](https://github.com/Gabsch/EdgeBridge/issues/6) | Publish the reproducible benchmark harness, latency distributions, available memory and CPU telemetry, error rates, supported HTTP subset, upgrade policy and release decision. Include an independent reproduction. |
+| [v0.1 · Runtime foundation](https://github.com/Gabsch/EdgeBridge/milestone/1) | [#4](https://github.com/Gabsch/EdgeBridge/issues/4), [#2](https://github.com/Gabsch/EdgeBridge/issues/2), [#1](https://github.com/Gabsch/EdgeBridge/issues/1) | Demonstrate request ownership with real host I/O, failure, cancellation, recovery and no leaked work. Validate toolchain changes before packaging. Reproduce independently on direct Workers and retain a second Sites challenge. |
+| [v0.2 · HTTP compatibility](https://github.com/Gabsch/EdgeBridge/milestone/2) | [#3](https://github.com/Gabsch/EdgeBridge/issues/3) | Specify bounded request and response bytes, raw targets, headers, cookies, status, cancellation, response callbacks and exception cleanup. Reject unsupported features explicitly. |
+| [v0.3 · Application portability](https://github.com/Gabsch/EdgeBridge/milestone/3) | [#5](https://github.com/Gabsch/EdgeBridge/issues/5) | Use the same application assembly in both launchers. Compare status, media type, headers, body and lifecycle. Extend the initial local corpus with JSON bodies and cancellation. Publish a machine-readable compatibility matrix with documented gaps and a hosted comparison. |
+| [v0.4 · Developer experience](https://github.com/Gabsch/EdgeBridge/milestone/4) | [#8](https://github.com/Gabsch/EdgeBridge/issues/8) | Build a versioned server adapter, provider integration, MSBuild targets, publish profile and minimal template. Validate a fresh consumer restore, dependency diagnostics and SDK upgrades. Review notices before distributing binaries. |
+| [v0.5 · Public preview](https://github.com/Gabsch/EdgeBridge/milestone/5) | [#6](https://github.com/Gabsch/EdgeBridge/issues/6) | Publish the reproducible benchmark harness, latency distributions, available memory and CPU telemetry, error rates, supported HTTP subset, upgrade policy and release decision. Include an independent reproduction. |
 
 ## Three parallel workstreams for v0.1
 

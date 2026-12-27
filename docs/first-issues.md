@@ -25,3 +25,7 @@ Use a shared endpoint assembly and two minimal launchers. Maintain one request c
 ### [#6](https://github.com/Gabsch/EdgeBridge/issues/6) Measure and release independently
 
 Define a small stateless workload and a direct JavaScript baseline. Report raw size, provider startup time, first and subsequent requests, CPU and peak memory under overlapping load, with versions and measurement conditions. Rebuild on a clean machine. Check provenance, redistribution notices and upgrade behavior before tagging a preview. State which HTTP features and runtime versions have passed the compatibility suite.
+
+### [#8](https://github.com/Gabsch/EdgeBridge/issues/8) Build a developer-facing SDK
+
+Package the server, runtime and provider integration around a documented MSBuild publish profile. Test clean installation and upgrades from a local feed. Preserve upstream notices and keep artifact generation separate from deployment.

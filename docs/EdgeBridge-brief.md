@@ -139,7 +139,9 @@ The lab defers initialization to the first relevant Fetch invocation. That moves
 
 **The product opportunity is measurable application portability.** A demo that boots Mono is useful evidence. The first persuasive user story will be an existing small API that can be deployed either way and passes the same tests without edits to its handlers. Validate demand by asking early adopters for representative APIs and measuring the changes required. A broad market or a commercial support business has yet to be demonstrated.
 
-## From experiment to open-source project
+## Initial sequencing proposal
+
+The table below records the original feasibility plan. The [adopted roadmap](../ROADMAP.md) now puts the runtime and HTTP work ahead of the full portability milestone. The small shared sample runs alongside it.
 
 | Milestone | Work and exit criterion |
 | --- | --- |

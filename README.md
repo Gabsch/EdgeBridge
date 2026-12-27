@@ -18,7 +18,7 @@ npm ci --prefix eng --ignore-scripts --no-audit --no-fund
 bash eng/verify.sh
 ```
 
-The same command runs in GitHub Actions. It checks startup behavior, the original experiments, the SDK and deployment inputs, overlapping service-bound requests, the failing control and the two launchers. It leaves local rehearsal output in the ignored `deploy/cloudflare/dist/` directory. For just the application comparison, set `WORKERD="$PWD/eng/node_modules/@cloudflare/workerd-linux-64/bin/workerd"` in the environment when invoking `bash tests/compatibility/run.sh`.
+GitHub Actions also builds `EdgeBridge.slnx` before it runs this script. It checks startup behavior, the original experiments, the SDK and deployment inputs, overlapping service-bound requests, the failing control and the two launchers. It leaves local rehearsal output in the ignored `deploy/cloudflare/dist/` directory. For just the application comparison, set `WORKERD="$PWD/eng/node_modules/@cloudflare/workerd-linux-64/bin/workerd"` in the environment when invoking `bash tests/compatibility/run.sh`.
 
 ## Original hosted experiment
 
