@@ -44,6 +44,18 @@ async function run(flags) {
       assert.match(result,/^x-sample-scope: [1-9]\d*\r?$/im);
       console.log('PASS empty POST',framing,flags.join(','));
     }
+    // A leading U+FEFF is part of the JSON string, not an encoding marker
+    // for the hex-encoded inventory key. Only the exact SKU is limited.
+    for (const [product,status] of [['Limited',409],['\uFEFFLimited',201]]) {
+      const result = await fetch('http://127.0.0.1:' + port + '/api/orders', {
+        method:'POST', headers:{'content-type':'application/json'},
+        body:JSON.stringify({product,quantity:3}), signal:AbortSignal.timeout(8000)
+      });
+      assert.equal(result.status,status,'Inventory key must preserve a leading U+FEFF');
+      const data = await result.json();
+      if (status===201) assert.equal(data.product,product);
+    }
+    console.log('PASS distinct inventory keys with and without U+FEFF');
     // Refuse the known length without waiting for the upload. For an unknown
     // length, the first chunk fits exactly and the next byte crosses the cap.
     for (const [framing,fields,body] of [
