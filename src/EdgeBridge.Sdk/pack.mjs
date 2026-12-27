@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
@@ -18,15 +18,22 @@ function adapt(loader) {
   return output;
 }
 
-export function buildBundle(read, sdk, mode) {
-  requireCheck(['sample', 'mono', 'integrated'].includes(mode), 'Unknown bundle mode ' + mode);
+export function buildBundle(read, sdk, mode, consumer) {
+  requireCheck(['sample', 'mono', 'integrated', 'consumer'].includes(mode), 'Unknown bundle mode ' + mode);
   const { main, resources: r, assets, loader } = inspect(read, sdk);
+  const app = mode === 'consumer';
   const sample = mode === 'sample';
-  requireCheck(main === (sample ? 'EdgeBridge.Sample.Worker' : 'MonoLab'), 'Wrong entry assembly for ' + mode);
+  const expected = app ? consumer?.assembly : sample ? 'EdgeBridge.Sample.Worker' : 'MonoLab';
+  requireCheck(main === expected, 'Wrong entry assembly for ' + mode + '. Expected ' + expected + ', got ' + main);
+  if (app) requireCheck(consumer.runtime && consumer.provider && consumer.packageVersion,
+    'Missing runtime, provider or version. Restore matching EdgeBridge packages.');
   const managed = [...r.coreAssembly, ...r.assembly];
   const aspNet = managed.some(item => item.virtualPath === 'Microsoft.AspNetCore.Hosting.Server.Abstractions.wasm');
   requireCheck(aspNet === (mode !== 'mono'), 'Wrong ASP.NET Core assembly set for ' + mode);
-  requireCheck(!managed.some(item => /kestrel/i.test(item.virtualPath)), 'Worker retained Kestrel');
+  requireCheck(!managed.some(item => /^Microsoft\.AspNetCore\.Server\.Kestrel\./i.test(item.virtualPath)),
+    'Worker retained Kestrel');
+  if (app) requireCheck(managed.some(item => item.virtualPath === 'EdgeBridge.AspNetCore.wasm'),
+    'Missing EdgeBridge.AspNetCore. Check the launcher package Publish metadata and WorkerHost.Configure registration.');
   const native = r.wasmNative[0].name;
   const encoded = Object.fromEntries(managed.map(({ name }) => [name, assets.get(name).toString('base64')]));
   const modules = new Map();
@@ -34,26 +41,33 @@ export function buildBundle(read, sdk, mode) {
     requireCheck(!modules.has(name), 'Duplicate Worker module ' + name);
     modules.set(name, bytes);
   }
-  const source = path => readFileSync(join(root, path));
-  add('index.js', source(sample ? 'samples/Worker/worker.mjs' : 'tests/loader-modes/probe.mjs'));
+  const runtime = app ? consumer.runtime : join(root, 'src/EdgeBridge.Runtime.Mono');
+  const provider = app ? consumer.provider : join(root, 'src/EdgeBridge.Cloudflare');
+  const entry = app ? join(provider, 'index.js') :
+    join(root, sample ? 'samples/Worker/worker.mjs' : 'tests/loader-modes/probe.mjs');
+  add('index.js', readFileSync(entry));
   add('dotnet.js', adapt(loader));
   for (const { name } of [...r.jsModuleRuntime, ...r.jsModuleNative]) add(name, assets.get(name));
   add('mono.wasm', assets.get(native));
   add('assemblies.js', Buffer.from('export const version = ' + JSON.stringify(version) +
+    (app ? ';\nexport const mainAssembly = ' + JSON.stringify(main) : '') +
     ';\nexport const nativeName = ' + JSON.stringify(native) +
     ';\nexport default ' + JSON.stringify(encoded) + ';\n'));
-  for (const name of ['load.mjs', 'precompiled.mjs', ...(sample ? ['dispatch.mjs', 'startup.mjs'] : [])]) {
-    add(name, source('src/EdgeBridge.Runtime.Mono/' + name));
+  for (const name of ['load.mjs', 'precompiled.mjs', ...(sample || app ? ['dispatch.mjs', 'startup.mjs'] : [])]) {
+    add(name, readFileSync(join(runtime, name)));
   }
-  if (sample) {
-    for (const name of ['http.mjs', 'worker-host.mjs']) add(name, source('src/EdgeBridge.Cloudflare/' + name));
+  if (sample || app) {
+    for (const name of ['http.mjs', 'worker-host.mjs']) add(name, readFileSync(join(provider, name)));
   }
 
   const files = [...modules].map(([name, data]) => ({
     name, bytes: data.length, gzip: gzipSync(data).length, sha256: sha256(data)
   }));
   const manifest = {
-    version, mode, main, native, assemblies: Object.keys(encoded),
+    version, mode, main, native,
+    ...(app ? { packageVersion: consumer.packageVersion, entry: 'index.js',
+      compatibilityDate: '2026-01-01', compatibilityFlags: ['new_module_registry', 'enable_request_signal'] } : {}),
+    assemblies: Object.keys(encoded),
     loader: { originalSha256: sha256(loader), prefixBytes: prefix.length, importsAdded: 1, replacements: 0 },
     raw: files.reduce((total, f) => total + f.bytes, 0),
     gzipSum: files.reduce((total, f) => total + f.gzip, 0), files
@@ -61,29 +75,70 @@ export function buildBundle(read, sdk, mode) {
   return { manifest, modules };
 }
 
-// Use a fresh destination. Never erase a known-good bundle on a failed build.
-export function pack(framework, sdk, mode, destination) {
-  const { modules, manifest } = buildBundle(name => readFileSync(join(framework, name)), sdk, mode);
+// The CLI may replace its own unmodified consumer bundle. Keep the fixture
+// modes create-only and refuse to remove user additions or modified modules.
+function checkPrevious(dir, main) {
+  const clean = ok => requireCheck(ok,
+    'Output is not an unmodified EdgeBridge bundle for this assembly. Set EdgeBridgeOutput to a fresh directory.');
+  const directory = path => clean(lstatSync(path).isDirectory());
+  const file = path => {
+    clean(lstatSync(path).isFile());
+    return readFileSync(path);
+  };
+  directory(dir);
+  const top = readdirSync(dir).sort();
+  clean(top.length === 2 && top[0] === 'manifest.json' && top[1] === 'server');
+  const previous = JSON.parse(file(join(dir, 'manifest.json')));
+  clean(previous.mode === 'consumer' && previous.main === main &&
+    previous.packageVersion && Array.isArray(previous.files) && previous.files.length > 0);
+  const server = join(dir, 'server');
+  directory(server);
+  const entries = new Map(previous.files.map(f => [f.name, f.sha256]));
+  const names = readdirSync(server);
+  clean(names.length === entries.size && entries.has('index.js') && entries.has('mono.wasm'));
+  for (const name of names) clean(sha256(file(join(server, name))) === entries.get(name));
+}
+
+export function pack(framework, sdk, mode, destination, consumer) {
+  const { modules, manifest } = buildBundle(name => readFileSync(join(framework, name)), sdk, mode, consumer);
   const output = resolve(destination);
-  requireCheck(!existsSync(output), 'Bundle destination already exists. Choose a fresh directory.');
+  const replace = existsSync(output);
+  if (replace) {
+    requireCheck(mode === 'consumer', 'Bundle destination already exists. Choose a fresh directory.');
+    checkPrevious(output, manifest.main);
+  }
   const parent = dirname(output);
   mkdirSync(parent, { recursive: true });
   const stage = mkdtempSync(join(parent, '.' + basename(output) + '-'));
+  const next = join(stage, 'next'), previous = join(stage, 'previous');
+  let saved = false;
   try {
-    mkdirSync(join(stage, 'server'));
-    for (const [name, data] of modules) writeFileSync(join(stage, 'server', name), data);
-    writeFileSync(join(stage, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-    renameSync(stage, output);
+    mkdirSync(join(next, 'server'), {recursive:true});
+    for (const [name, data] of modules) writeFileSync(join(next, 'server', name), data);
+    writeFileSync(join(next, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+    if (replace) {
+      renameSync(output, previous);
+      saved = true;
+    }
+    try {
+      if (saved) checkPrevious(previous, manifest.main);
+      renameSync(next, output);
+    } catch (error) {
+      if (saved) renameSync(previous, output);
+      throw error;
+    }
+    saved = false;
     return manifest;
   } finally {
-    rmSync(stage, { recursive: true, force: true });
+    // Preserve the backup if a concurrent publish prevented rollback.
+    if (!saved || !existsSync(previous)) rmSync(stage, { recursive: true, force: true });
   }
 }
 
 if (import.meta.main) {
-  const [framework, sdk, mode, output] = process.argv.slice(2);
-  if (!output) throw Error('Usage: node pack.mjs <_framework> <sdk> <sample|mono|integrated> <fresh-directory>');
-  const manifest = pack(framework, sdk, mode, output);
+  const [framework, sdk, mode, output, assembly, runtime, provider, packageVersion] = process.argv.slice(2);
+  if (!output) throw Error('Usage: node pack.mjs <_framework> <sdk> <mode> <directory> [assembly runtime provider version]');
+  const manifest = pack(framework, sdk, mode, output, {assembly, runtime, provider, packageVersion});
   console.log('Verified ' + version + ', packaged ' + manifest.main + ' (' + mode + '), ' +
     manifest.files.length + ' modules, one local import and zero replacements.');
 }

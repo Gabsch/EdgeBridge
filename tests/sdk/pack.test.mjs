@@ -56,6 +56,17 @@ test('wrong target mode or SDK fails before packaging', () => {
   rejected(() => buildBundle(read, '10.0.406', 'integrated'), /Unexpected dotnet version/);
 });
 
+test('reject the ASP.NET Core Kestrel server and its transports', () => {
+  const asset = r.assembly[0];
+  for (const suffix of ['', '.Core', '.Transport.Sockets']) {
+    const id = 'Microsoft.AspNetCore.Server.Kestrel' + suffix;
+    const name = id + '.abc.wasm';
+    const reader = changeConfig(c => c.resources.assembly.push({...asset, name, virtualPath:id + '.wasm'}));
+    rejected(() => buildBundle(file => reader(file === name ? asset.name : file), sdk, 'integrated'),
+      /Worker retained Kestrel/);
+  }
+});
+
 test('one scoped loader import, zero internal rewrites, all three original payloads identical', () => {
   const seen = new Set();
   const { modules, manifest } = buildBundle(name => {

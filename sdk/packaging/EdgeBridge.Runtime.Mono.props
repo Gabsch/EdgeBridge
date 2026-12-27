@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <_EdgeBridgeMono>$(MSBuildThisFileDirectory)..</_EdgeBridgeMono>
+  </PropertyGroup>
+</Project>

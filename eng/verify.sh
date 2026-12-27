@@ -17,4 +17,5 @@ dotnet run --project tests/http-server/HttpServer.csproj -c Release -p:UseShared
 node --test tests/http/*.test.mjs tests/dispatch/*.test.mjs tests/startup/*.test.mjs deploy/cloudflare/*.test.mjs
 bash test.sh --foundation
 bash tests/compatibility/run.sh
-echo 'EdgeBridge foundation checks passed.'
+bash tests/sdk/run.sh
+echo 'EdgeBridge foundation and SDK checks passed.'

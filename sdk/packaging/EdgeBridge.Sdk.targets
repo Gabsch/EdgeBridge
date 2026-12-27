@@ -1,0 +1,70 @@
+<Project>
+  <!-- The launcher supplies SDK, TFM, RID and RuntimeFrameworkVersion before restore. -->
+  <PropertyGroup>
+    <_EdgeBridgeTools>$(MSBuildThisFileDirectory)../tools</_EdgeBridgeTools>
+    <AspNetShared Condition="'$(AspNetShared)' == ''">$(MSBuildSDKsPath)/../../../shared/Microsoft.AspNetCore.App/10.0.16</AspNetShared>
+    <WasmMainJSPath>$(_EdgeBridgeTools)/main.js</WasmMainJSPath>
+    <DisableBuildCompression>true</DisableBuildCompression>
+    <BlazorWebAssemblyJiterpreter>false</BlazorWebAssemblyJiterpreter>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishTrimmed>true</PublishTrimmed>
+    <WasmEnableThreads Condition="'$(WasmEnableThreads)' == ''">false</WasmEnableThreads>
+    <WasmBuildNative Condition="'$(WasmBuildNative)' == ''">false</WasmBuildNative>
+    <RunAOTCompilation Condition="'$(RunAOTCompilation)' == ''">false</RunAOTCompilation>
+    <InProcessWasm Condition="'$(InProcessWasm)' == ''">true</InProcessWasm>
+  </PropertyGroup>
+  <ItemGroup>
+    <TrimmerRootAssembly Include="$(AssemblyName)" />
+    <!-- The SDK has no ASP.NET Core runtime pack for browser-wasm. -->
+    <Reference Include="$(AspNetShared)/*.dll" Private="true" />
+    <Compile Include="$(_EdgeBridgeMono)/src/RequestScheduler.cs" Link="EdgeBridge/RequestScheduler.cs" />
+    <Compile Include="$(_EdgeBridgeMono)/src/WorkerHost.cs" Link="EdgeBridge/WorkerHost.cs" />
+  </ItemGroup>
+  <Import Project="$(_EdgeBridgeTools)/InProcessWasm.targets"
+          Condition="'$(InProcessWasm)' == 'true' and '$(ExcludeRestorePackageImports)' != 'true'
+                     and Exists('$(MSBuildProjectExtensionsPath)$(MSBuildProjectFile).nuget.g.targets')" />
+
+  <Target Name="EdgeBridgeValidate" BeforeTargets="PrepareForBuild;PrepareForPublish">
+    <Error Code="EB001" Condition="'$(NETCoreSdkVersion)' != '10.0.405'"
+           Text="EdgeBridge requires .NET SDK 10.0.405. Found $(NETCoreSdkVersion)." />
+    <Error Code="EB002" Condition="'$(UsingMicrosoftNETSdkWebAssembly)' != 'true' or '$(TargetFramework)' != 'net10.0'
+             or '$(RuntimeIdentifier)' != 'browser-wasm' or '$(RuntimeFrameworkVersion)' != '10.0.16'"
+           Text="Use Microsoft.NET.Sdk.WebAssembly with net10.0, browser-wasm and RuntimeFrameworkVersion 10.0.16." />
+    <Error Code="EB003" Condition="!Exists('$(AspNetShared)/Microsoft.AspNetCore.Hosting.Server.Abstractions.dll')"
+           Text="EdgeBridge requires the ASP.NET Core 10.0.16 shared framework at $(AspNetShared)." />
+    <Error Code="EB004" Condition="'$(PublishProfile)' == 'Cloudflare' and '$(EdgeBridgePublish)' != 'true'"
+           Text="Set EdgeBridgePublish=true in Properties/PublishProfiles/Cloudflare.pubxml." />
+    <!-- The SDK excludes private packages and their dependencies from publish by default. -->
+    <Error Code="EB006" Condition="'%(PackageReference.Identity)' == 'EdgeBridge.Sdk'
+             and '%(PackageReference.PrivateAssets)' == 'all' and '%(PackageReference.Publish)' != 'true'"
+           Text="Set Publish=true on the EdgeBridge.Sdk PackageReference when using PrivateAssets=all. Otherwise the server DLL is excluded from publish." />
+  </Target>
+
+  <Target Name="EdgeBridgeCheckNativeDependencies" AfterTargets="ResolvePackageAssets">
+    <Error Code="EB005" Condition="'@(NativeFileReference)' != '' or '@(NativeCopyLocalItems)' != ''
+             or '$(WasmBuildNative)' == 'true' or '$(RunAOTCompilation)' == 'true' or '$(WasmEnableThreads)' == 'true'"
+           Text="EdgeBridge requires single-threaded Mono without native dependencies or AOT. @(NativeFileReference) @(NativeCopyLocalItems)" />
+  </Target>
+
+  <Target Name="EdgeBridgePublishWorker" AfterTargets="Publish" DependsOnTargets="ResolveFrameworkReferences"
+          Condition="'$(EdgeBridgePublish)' == 'true'">
+    <PropertyGroup>
+      <_EdgeBridgePublishDir>$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))</_EdgeBridgePublishDir>
+      <EdgeBridgeOutput Condition="'$(EdgeBridgeOutput)' == ''">$(_EdgeBridgePublishDir)edgebridge</EdgeBridgeOutput>
+      <_EdgeBridgeDest>$([System.IO.Path]::TrimEndingDirectorySeparator('$(EdgeBridgeOutput)'))</_EdgeBridgeDest>
+      <_EdgeBridgeNotices>$(_EdgeBridgePublishDir)edgebridge-notices</_EdgeBridgeNotices>
+      <_EdgeBridgeRuntimePack>@(ResolvedRuntimePack->WithMetadataValue('NuGetPackageId', 'Microsoft.NETCore.App.Runtime.Mono.browser-wasm')->'%(PackageDirectory)')</_EdgeBridgeRuntimePack>
+    </PropertyGroup>
+    <!-- These are distribution notices, not Worker modules. Retain the exact upstream files. -->
+    <Copy SourceFiles="$(_EdgeBridgeTools)/../LICENSE;$(_EdgeBridgeTools)/../THIRD-PARTY-NOTICES.md"
+          DestinationFolder="$(_EdgeBridgeNotices)/EdgeBridge" />
+    <Copy SourceFiles="$(NetCoreRoot)LICENSE.txt;$(NetCoreRoot)ThirdPartyNotices.txt"
+          DestinationFolder="$(_EdgeBridgeNotices)/dotnet" />
+    <Copy SourceFiles="$(_EdgeBridgeRuntimePack)/LICENSE.TXT;$(_EdgeBridgeRuntimePack)/THIRD-PARTY-NOTICES.TXT"
+          DestinationFolder="$(_EdgeBridgeNotices)/mono" />
+    <Copy SourceFiles="$(PkgMicrosoft_NET_Sdk_WebAssembly_Pack)/THIRD-PARTY-NOTICES.TXT"
+          DestinationFolder="$(_EdgeBridgeNotices)/wasm-sdk" />
+    <Exec Command="node &quot;$(_EdgeBridgeTools)/pack.mjs&quot; &quot;$(_EdgeBridgePublishDir)wwwroot/_framework&quot; &quot;$(NETCoreSdkVersion)&quot; consumer &quot;$(_EdgeBridgeDest)&quot; &quot;$(AssemblyName)&quot; &quot;$(_EdgeBridgeMono)/modules&quot; &quot;$(_EdgeBridgeCloudflare)/modules&quot; &quot;@VERSION@&quot;" />
+    <Message Importance="high" Text="EdgeBridge Worker -> $(EdgeBridgeOutput)" />
+  </Target>
+</Project>

@@ -2,6 +2,19 @@
 
 EdgeBridge distributes source, test fixtures and redacted observations. Its MIT license covers original contributions. The repository excludes generated runtime bundles, downloaded packages and provider configuration.
 
+## Local SDK packaging
+
+The four local NuGet packages include the project license and these notices.
+The server package includes the original EdgeBridge server assembly. The
+other packages supply source, build targets and JavaScript. The packages do
+not bundle Microsoft framework assemblies or a Mono binary.
+
+A consumer publish builds a separate Worker that contains upstream code.
+Keep the adjacent `edgebridge-notices` directory with distributed outputs.
+It contains the project license and notices, .NET SDK license and notices,
+Mono runtime pack license and notices, and WebAssembly SDK pack notices.
+Check each application's own dependencies separately before distribution.
+
 ## Microsoft .NET
 
 The main lab uses the .NET SDK 10.0.405, Mono browser-wasm 10.0.16 and the matching ASP.NET Core shared framework. The build adjusts a local copy of the generated JavaScript loader, stages the native module unchanged and embeds trimmed WebCIL data. The SDK and runtime packs supply their own license and third-party notices. Review those for the exact build and preserve applicable notices when distributing generated output. The following is the SDK license.

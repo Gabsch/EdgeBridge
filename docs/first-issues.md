@@ -8,7 +8,7 @@ The first owner-observed challenge is in `evidence/hosted-verification.json`. Ru
 
 ### [#2](https://github.com/Gabsch/EdgeBridge/issues/2) Make runtime startup diagnosable
 
-The [loader and startup checks](decisions/0003-loader-and-startup.md) cover the pinned SDK, exact input assets, application identity, a single import and concurrent initialization. The foundation suite gates both original builds before running their packer. Keep the stock comparison when evaluating new SDK versions and preserve Microsoft and third-party notices when distributing output. MSBuild integration belongs to #8.
+The [loader and startup checks](decisions/0003-loader-and-startup.md) cover the pinned SDK, exact input assets, application identity, a single import and concurrent initialization. The foundation suite gates both original builds before running their packer. Keep the stock comparison when evaluating new SDK versions and preserve Microsoft and third-party notices when distributing output. See the [local SDK profile](../sdk/README.md) for MSBuild integration.
 
 ### [#3](https://github.com/Gabsch/EdgeBridge/issues/3) Replace the test transport
 
@@ -28,4 +28,4 @@ Define a small stateless workload and a direct JavaScript baseline. Report raw s
 
 ### [#8](https://github.com/Gabsch/EdgeBridge/issues/8) Build a developer-facing SDK
 
-Package the server, runtime and provider integration around a documented MSBuild publish profile. Test clean installation and upgrades from a local feed. Preserve upstream notices and keep artifact generation separate from deployment.
+See the [Cloudflare publish profile](../sdk/README.md) and [clean consumer tests](../tests/sdk/run.sh). Test clean installation and upgrades from a local feed. Preserve upstream notices and keep artifact generation separate from deployment.

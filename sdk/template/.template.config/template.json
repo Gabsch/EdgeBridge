@@ -1,0 +1,19 @@
+{
+  "author": "EdgeBridge contributors",
+  "identity": "EdgeBridge.Templates.Cloudflare",
+  "name": "EdgeBridge shared HTTP API for Kestrel and Cloudflare Workers",
+  "shortName": "edgebridge",
+  "sourceName": "EdgeBridgeStarter",
+  "preferNameDirectory": true,
+  "classifications": ["Web", "WebAssembly"],
+  "tags": { "language": "C#", "type": "project" },
+  "symbols": {
+    "edgebridgeVersion": {
+      "type": "parameter",
+      "datatype": "string",
+      "description": "EdgeBridge version in your local NuGet feed",
+      "defaultValue": "0.4.0-alpha.1",
+      "replaces": "0.4.0-alpha.1"
+    }
+  }
+}

@@ -1,0 +1,149 @@
+# Publish a Worker from an ASP.NET Core application
+
+This experimental profile builds a directory of Worker modules locally.
+It needs no Cloudflare account, token or deployment configuration. The demo
+packages are built from this checkout and have no public release.
+
+## Try it
+
+Use Linux x64, .NET SDK 10.0.405 with its ASP.NET Core 10.0.16 shared framework,
+and Node 24.24.0. Start at the repository root. The feed below is temporary.
+The template installation uses an isolated .NET CLI home. Keep this shell
+open for the remaining commands.
+
+```bash
+repo="$PWD"
+lab="$(mktemp -d)"
+export DOTNET_CLI_HOME="$lab/cli"
+cp global.json "$lab/"
+bash sdk/pack.sh 0.4.0-alpha.1 "$lab/feed"
+dotnet new install "$repo/sdk/template"
+cd "$lab"
+cat > NuGet.Config <<'CONFIG'
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="local" value="feed" />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+  </packageSources>
+  <packageSourceMapping>
+    <packageSource key="local"><package pattern="EdgeBridge.*" /></packageSource>
+    <packageSource key="nuget.org"><package pattern="Microsoft.*" /></packageSource>
+  </packageSourceMapping>
+</configuration>
+CONFIG
+dotnet new edgebridge --name CornerStore
+cd CornerStore/Worker
+dotnet publish -c Release -p:PublishProfile=Cloudflare
+```
+
+Look in `bin/Release/net10.0/publish/edgebridge/`. The directory contains
+`manifest.json` and `server/`. The latter holds the entry module, loader,
+runtime assets, precompiled Mono and managed WebCIL payload. The manifest
+lists module hashes, byte sizes, package version, assembly names, compatibility
+date and flags. `edgebridge-notices/` beside it contains upstream notices.
+
+Run the same handler on Kestrel from the Worker directory.
+
+```bash
+dotnet run --project ../Kestrel -- --urls http://127.0.0.1:5080
+```
+
+Request `GET /hello/EdgeBridge` on that listener. The expected JSON is
+`{"message":"Hello EdgeBridge"}`. Stop the listener with Ctrl+C. To check the
+published Worker locally, install the pinned workerd and run the smoke test.
+
+```bash
+npm ci --prefix "$repo/eng" --ignore-scripts --no-audit --no-fund
+export WORKERD="$repo/eng/node_modules/@cloudflare/workerd-linux-64/bin/workerd"
+node "$repo/tests/sdk/smoke.mjs" bin/Release/net10.0/publish/edgebridge minimal
+```
+
+## Bring an existing endpoint assembly
+
+The two launchers reference a plain application project. The [generated
+application](template/App/HelloApi.cs) shares the same registrations and
+handlers. The [orders launcher](orders/Program.cs) also supplies a scoped
+adapter to the host's ORIGIN binding. Its application is the exact
+[shared orders API](../samples/SharedApi/SampleApi.cs) that Kestrel runs.
+
+1. Keep application registrations, middleware, DTOs and endpoints in a net10.0
+   class library. The template uses a private ASP.NET framework reference,
+   generated request delegates and source-generated JSON metadata.
+2. Reference that project from a WebAssembly executable, following
+   [Worker.csproj](template/Worker/Worker.csproj). Place the
+   [profile](template/Worker/Properties/PublishProfiles/Cloudflare.pubxml)
+   under the launcher's Properties/PublishProfiles directory. The launcher
+   selects the SDK and RuntimeIdentifier early enough for package restore.
+3. Call `WorkerHost.Configure` once from the launcher. Pass one delegate for
+   service registration and a second to map the pipeline. The host owns
+   `StartAsync` and the Fetch server. Do not start a socket listener here.
+4. Publish locally, verify under workerd, and review the manifest and notices.
+   Keep the ESM files separate. Register `mono.wasm` as a WebAssembly module.
+   Use the compatibility settings in the manifest when rehearsing the build.
+
+Only applications needing the text exchange require an ORIGIN binding.
+The consumer entry does not include fixture inventory. It sends a GET to the
+service binding for `/io/{key}` with 1 to 1,024 alphanumeric characters and
+accepts at most 1,024 bytes of UTF-8. Requests are sequential within an
+invocation. The host request token drives cancellation. The sample reports
+502 for a missing binding. This is a narrow adapter for demonstrating
+request ownership. It does not implement a general HttpClient transport.
+
+## Packages and upgrades
+
+| Package | Contents |
+| --- | --- |
+| EdgeBridge.AspNetCore | The versioned Fetch server assembly |
+| EdgeBridge.Runtime.Mono | Managed entry and scheduler sources, runtime JS modules |
+| EdgeBridge.Cloudflare | Provider entry, Fetch conversion and request dispatch integration |
+| EdgeBridge.Sdk | Exact dependencies on the other three, MSBuild targets, validator and packer |
+
+Reference only EdgeBridge.Sdk in the executable. JS exports are generated in
+the launcher's assembly. The worker resolves that assembly from validated
+boot data and runs its entry point once. The sample-specific comparison
+drivers and demo origin are excluded. Microsoft runtime binaries come from
+the installed toolchain and restored runtime pack.
+
+Use a new local feed version on each change. Run `bash sdk/pack.sh
+0.4.0-alpha.2 "$lab/feed"` at the repository root and update the
+EdgeBridge.Sdk reference in Worker.csproj. Publish again. To scaffold
+directly against another build, pass `--edgebridgeVersion 0.4.0-alpha.2`
+to the template. The test upgrade changes package versions within the same
+pinned Microsoft SDK. Any new .NET toolchain needs a separate compatibility
+review against [the loader checks](../docs/decisions/0003-loader-and-startup.md).
+
+## Diagnostics and recovery
+
+| Diagnostic | Action |
+| --- | --- |
+| EB001 | Select .NET SDK 10.0.405. A missing SDK may stop the CLI before target evaluation. |
+| EB002 | Check the WebAssembly SDK, net10.0, browser-wasm and runtime 10.0.16. |
+| EB003 | Install the matching ASP.NET Core shared framework or set AspNetShared to its implementation directory. |
+| EB004 | Restore the Cloudflare profile and its EdgeBridgePublish property. |
+| EB005 | Remove the native dependency, thread or AOT requirement. |
+| EB006 | Omit PrivateAssets on the SDK reference or explicitly allow Publish when it is private. |
+| Changed SDK input | Compare the pinned loader, runtime and boot data before updating the adapter. |
+| Modified output | Keep your changes and choose a fresh directory with `-p:EdgeBridgeOutput=...`. |
+
+A repeat publish can replace a generated bundle for the same assembly only
+if its module inventory and hashes match its old manifest. The packer stages
+the replacement beside the destination and retains the old directory if
+rollback fails. Use separate destinations for simultaneous builds. Package
+checks identify known incompatible inputs. They cannot establish that an
+arbitrary NuGet dependency is safe after trimming or supports WebAssembly.
+
+## Reproducible checks
+
+Run `bash tests/sdk/run.sh` from the repository root with WORKERD set as
+above. The harness stages two local versions and the pinned Microsoft tool
+packages. The consumer restores with a fresh cache from only that local feed.
+It runs Kestrel, publishes twice, upgrades in place and runs both workerd
+modes. It also checks diagnostic controls, preserved output, the orders
+assembly, a missing binding, upstream failures, TCP resets and recovery.
+The full `bash eng/verify.sh` includes this suite.
+
+Publishing a package, deploying a Worker or tagging a release is separate.
+Review [the HTTP subset](../docs/decisions/0004-bounded-http.md),
+[request ownership](../docs/decisions/0002-request-ownership.md) and
+[redistribution notes](../THIRD-PARTY-NOTICES.md) before sharing output.
