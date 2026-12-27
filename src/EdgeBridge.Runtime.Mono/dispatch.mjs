@@ -60,7 +60,7 @@ export function createDispatcher(initialize, {
       error => finish(job.reject, error));
   }
 
-  return async function dispatch({ method, path, signal, execute, keepAlive }) {
+  return async function dispatch({ readRequest, signal, execute, keepAlive }) {
     if (signal.aborted) return { status: 499 };
     if (retired || owners.size >= maxActive) return { status: 503 };
     const id = crypto.randomUUID();
@@ -70,7 +70,7 @@ export function createDispatcher(initialize, {
     const io = new AbortController();
     const interrupted = Promise.withResolvers();
     let status, cancelAt;
-    let started = false, settled = false;
+    let reading = false, started = false, settled = false;
     let reply, failure;
 
     function stop(code) {
@@ -102,12 +102,18 @@ export function createDispatcher(initialize, {
     const timer = setTimeout(() => stop(504), timeoutMs);
     try {
       observe('start', id);
+      reading = true;
+      const request = readRequest
+        ? await Promise.race([readRequest(io.signal), interrupted.promise])
+        : undefined;
+      reading = false;
+      if (box.closed) return { status };
       const host = await Promise.race([acquire(keepAlive), interrupted.promise]);
       if (!host || box.closed) return { status };
       managed = host;
       started = true;
       observe('dispatch', id);
-      const invocation = host.begin(id, method, path);
+      const invocation = host.begin(id, request);
       invocation.response.then(
         result => { settled = true; reply = result; },
         error => { settled = true; failure = error; });
@@ -133,7 +139,10 @@ export function createDispatcher(initialize, {
       if (status) return { status };
       if (failure) throw failure;
       return reply;
-    } catch {
+    } catch (error) {
+      // The transport maps request validation errors. The finally block still
+      // releases the owner, even when the request never starts Mono.
+      if (reading && !status) throw error;
       if (started && !settled) {
         retired = true;
         stop(500);

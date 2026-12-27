@@ -1,4 +1,5 @@
 [
+  { "method": "POST", "path": "/api/reverse/valid", "request": [], "status": 405, "allow": "GET", "body": null },
   { "method": "GET", "path": "/api/reverse/Mixed42", "status": 200, "body": {"input":"Mixed42", "output":"24DEXIM"} },
   { "method": "GET", "path": "/api/reverse/abcd", "status": 200, "body": {"input":"abcd", "output":"DCBA"} },
   { "method": "GET", "path": "/api/alive", "status": 204, "body": null },
@@ -6,5 +7,46 @@
   { "method": "GET", "path": "/api/missing", "status": 404, "body": null },
   { "method": "POST", "path": "/api/reverse/valid", "status": 405, "allow":"GET", "body": null },
   { "method": "GET", "path": "/api/fault", "status": 500, "body": {"error":"handled"} },
-  { "method": "GET", "path": "/api/reverse/Recovery1", "status": 200, "body": {"input":"Recovery1", "output":"1YREVOCER"} }
+  { "method": "GET", "path": "/api/reverse/Recovery1", "status": 200, "body": {"input":"Recovery1", "output":"1YREVOCER"} },
+  {
+    "method": "POST", "path": "/api/orders", "headers": {"content-type":"application/json"},
+    "request": "{\"product\":\"München | 東京\",\"quantity\":2}",
+    "status": 201, "body": {"product":"München | 東京", "quantity":2}
+  },
+  {
+    "method": "POST", "path": "/api/orders", "headers": {"content-type":"application/json"},
+    "request": "{\"product\":\"Demo\",\"quantity\":0}",
+    "status": 400, "body": {"error":"invalid order"}
+  },
+  {
+    "method": "POST", "path": "/api/orders", "headers": {"content-type":"application/json"},
+    "request": "{", "status": 400, "body": null
+  },
+  {
+    "method": "POST", "path": "/api/orders", "headers": {"content-type":"application/json"},
+    "request": [], "status": 400, "body": null
+  },
+  {
+    "method": "POST", "path": "/api/orders", "headers": {"content-type":"text/plain"},
+    "request": "{}", "status": 415, "body": null
+  },
+  {
+    "method": "POST", "path": "/api/orders", "headers": {"content-type":"application/json; charset=utf-8"},
+    "request": "{\"product\":\"Recovery\",\"quantity\":1}",
+    "status": 201, "body": {"product":"Recovery", "quantity":1}
+  },
+  {
+    "method": "GET", "path": "/api/inspect?tag=one&tag=%E6%9D%B1%E4%BA%AC%7C2",
+    "headers": [["X-Sample-Value","alpha"],["X-Sample-Value","beta"]],
+    "status": 200, "cookies": ["first=one; path=/","second=two; path=/"],
+    "body": {
+      "rawTarget": "/api/inspect?tag=one&tag=%E6%9D%B1%E4%BA%AC%7C2",
+      "pathBase": "", "path": "/api/inspect", "tags": ["one","東京|2"], "values": ["alpha","beta"]
+    }
+  },
+  {
+    "method": "POST", "path": "/api/bytes", "headers": {"content-type":"application/octet-stream"},
+    "request": [0,255,124,13,10,128,0], "status": 200, "body": [0,255,124,13,10,128,0]
+  },
+  { "method": "HEAD", "path": "/api/bytes", "status": 200, "headLength": "3", "body": [] }
 ]

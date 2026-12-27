@@ -45,7 +45,9 @@ export function buildBundle(read, sdk, mode) {
   for (const name of ['load.mjs', 'precompiled.mjs', ...(sample ? ['dispatch.mjs', 'startup.mjs'] : [])]) {
     add(name, source('src/EdgeBridge.Runtime.Mono/' + name));
   }
-  if (sample) add('worker-host.mjs', source('src/EdgeBridge.Cloudflare/worker-host.mjs'));
+  if (sample) {
+    for (const name of ['http.mjs', 'worker-host.mjs']) add(name, source('src/EdgeBridge.Cloudflare/' + name));
+  }
 
   const files = [...modules].map(([name, data]) => ({
     name, bytes: data.length, gzip: gzipSync(data).length, sha256: sha256(data)

@@ -1,0 +1,160 @@
+// HTTP v1 is a buffered transport. Only the owning invocation touches the stream.
+// Uint8Array is encoded exactly as System.Text.Json represents a byte[].
+export class HttpError extends Error {
+  constructor(status) {
+    super('HTTP adapter error ' + status);
+    this.status = status;
+  }
+}
+
+const utf8 = new TextEncoder();
+const hop = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
+  'proxy-connection', 'te', 'trailer', 'transfer-encoding', 'upgrade']);
+
+function budget(limit, status) {
+  let count = 0;
+  return (name, value) => {
+    // Count wire delimiters too. Avoid encoding a value already known to be too large.
+    if (++count > 100 || name.length + value.length + 4 > limit) throw new HttpError(status);
+    limit -= utf8.encode(name).length + utf8.encode(value).length + 4;
+    if (limit < 0) throw new HttpError(status);
+  };
+}
+
+function encode(bytes) {
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 8192) {
+    text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  }
+  return btoa(text);
+}
+
+async function readBytes(stream, signal, limit, expected) {
+  if (expected > limit) throw new HttpError(413);
+  if (!stream) {
+    if (expected) throw new HttpError(400);
+    return '';
+  }
+  const reader = stream.getReader();
+  const cancel = () => { reader.cancel().catch(() => {}); };
+  signal.addEventListener('abort', cancel, {once:true});
+  try {
+    let used = 0;
+    let bytes = new Uint8Array(expected ?? Math.min(limit, 4096));
+    for (;;) {
+      const {done, value} = await reader.read();
+      signal.throwIfAborted();
+      if (done) break;
+      const end = used + value.byteLength;
+      if (end > limit) throw new HttpError(413);
+      if (expected !== undefined && end > expected) throw new HttpError(400);
+      if (end > bytes.length) {
+        const next = new Uint8Array(Math.min(limit, Math.max(end, bytes.length * 2)));
+        next.set(bytes);
+        bytes = next;
+      }
+      bytes.set(value, used);
+      used = end;
+    }
+    if (expected !== undefined && expected !== used) throw new HttpError(400);
+    return encode(bytes.subarray(0, used));
+  } catch (error) {
+    signal.throwIfAborted();
+    cancel();
+    throw error instanceof HttpError ? error : new HttpError(400);
+  } finally {
+    signal.removeEventListener('abort', cancel);
+    reader.releaseLock();
+  }
+}
+
+export function createHttpCodec({
+  maxRequestBytes = 65536, maxResponseBytes = 262144, maxHeaderBytes = 16384,
+  maxTargetBytes = 8192, pathBase = ''
+} = {}) {
+  for (const limit of [maxRequestBytes, maxResponseBytes, maxHeaderBytes, maxTargetBytes]) {
+    if (!Number.isSafeInteger(limit) || limit < 0) throw RangeError('Invalid HTTP limit');
+  }
+  if (typeof pathBase !== 'string' || (pathBase && (!pathBase.startsWith('/') || pathBase.endsWith('/'))))
+    throw TypeError('Expected an empty path base or a prefix such as /app');
+
+  async function read(request, signal = request.signal) {
+    signal.throwIfAborted();
+    const {method, headers: source} = request;
+    if (method === 'CONNECT' || source.has('upgrade') || source.has('trailer')) throw new HttpError(501);
+    const url = new URL(request.url);
+    // Keep the origin-form target exposed by Fetch, including a bare trailing '?'.
+    const rawTarget = request.url.replace(/^https?:\/\/[^/?#]*/i, '').split('#', 1)[0] || '/';
+    if (rawTarget.length > maxTargetBytes || utf8.encode(rawTarget).length > maxTargetBytes)
+      throw new HttpError(414);
+    const queryAt = rawTarget.indexOf('?');
+    const queryString = queryAt < 0 ? '' : rawTarget.slice(queryAt);
+    const encoded = queryAt < 0 ? rawTarget : rawTarget.slice(0, queryAt);
+    let path;
+    // A percent-encoded slash is data in a segment, not a routing separator.
+    try { path = decodeURIComponent(encoded.replace(/%2f/ig, s => '%25' + s.slice(1))); }
+    catch { throw new HttpError(400); }
+    if (!path.startsWith('/') || /[\0\r\n]/.test(path)) throw new HttpError(400);
+    if (path !== pathBase && !path.startsWith(pathBase + '/')) throw new HttpError(404);
+
+    const charge = budget(maxHeaderBytes, 431);
+    const headers = Object.create(null);
+    const nominated = source.get('connection') ?? '';
+    if (nominated.length > maxHeaderBytes) throw new HttpError(431);
+    const connection = new Set(nominated.toLowerCase().split(',').map(s => s.trim()));
+    for (const [field, value] of source) {
+      const name = field.toLowerCase();
+      charge(name,value);
+      if (hop.has(name) || connection.has(name)) continue;
+      // Preserve the Fetch field value. Splitting on commas would corrupt quoted strings.
+      (headers[name] ??= []).push(value);
+    }
+    if (!headers.host) {
+      charge('host',url.host);
+      headers.host = [url.host];
+    }
+    const length = source.get('content-length');
+    const transfer = source.get('transfer-encoding');
+    if (length !== null && (!/^\d+$/.test(length) || transfer !== null)) throw new HttpError(400);
+    if (transfer !== null && transfer.toLowerCase() !== 'chunked') throw new HttpError(501);
+    const body = await readBytes(request.body, signal, maxRequestBytes, length === null ? undefined : Number(length));
+    return {version:1, method, scheme:url.protocol.slice(0, -1), rawTarget, pathBase,
+      path:path.slice(pathBase.length), queryString, headers, body, canHaveBody:body.length > 0 || transfer !== null};
+  }
+
+  function buildResponse(reply, method) {
+    const {version, status, headers: fields, body} = reply;
+    if (version !== 1 || !Number.isInteger(status) || status < 200 || status > 599 ||
+        !fields || typeof fields !== 'object' || Array.isArray(fields) ||
+        typeof body !== 'string' || body.length % 4 || body.length > 4 * Math.ceil(maxResponseBytes / 3))
+      throw new HttpError(500);
+    const headers = new Headers();
+    const charge = budget(maxHeaderBytes, 500);
+    for (const [name, values] of Object.entries(fields)) {
+      if (hop.has(name.toLowerCase()) || !Array.isArray(values)) throw new HttpError(500);
+      for (const value of values) {
+        if (typeof value !== 'string') throw new HttpError(500);
+        charge(name, value);
+        headers.append(name, value);
+      }
+    }
+    const text = atob(body);
+    if (text.length > maxResponseBytes || btoa(text) !== body) throw new HttpError(500);
+    const empty = method === 'HEAD' || status === 204 || status === 205 || status === 304;
+    if (status === 204) headers.delete('content-length');
+    if (!empty && headers.has('content-length') && headers.get('content-length') !== String(text.length))
+      throw new HttpError(500);
+    const bytes = empty || !text.length ? null : Uint8Array.from(text, c => c.charCodeAt(0));
+    return new Response(bytes, {status, headers});
+  }
+
+  return {
+    read,
+    write(reply, method) {
+      // Fetch rejects malformed header names, values and base64. Map these to
+      // an adapter failure without exposing the managed payload in the error.
+      try { return buildResponse(reply, method); }
+      catch { throw new HttpError(500); }
+    }
+  };
+}

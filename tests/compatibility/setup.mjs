@@ -19,10 +19,13 @@ const entries = modules.map(name => {
   const mode = name.endsWith('.wasm') ? 'wasm' : 'esModule';
   return `(name = "${name}", ${mode} = embed "dist/server/${name}")`;
 });
-writeFileSync('parity.capnp', `using Workerd = import "/workerd/workerd.capnp";
+for (const compat of [false, true]) {
+  const flags = ['new_module_registry', 'enable_request_signal'];
+  if (compat) flags.push('nodejs_compat');
+  writeFileSync(compat ? 'parity-node.capnp' : 'parity.capnp', `using Workerd = import "/workerd/workerd.capnp";
 const config :Workerd.Config = (
   services = [
-    (name = "sample", worker = (compatibilityDate = "2026-01-01", compatibilityFlags = ["new_module_registry"],
+    (name = "sample", worker = (compatibilityDate = "2026-01-01", compatibilityFlags = ${JSON.stringify(flags)},
       modules = [${entries.join(',\n        ')}])),
     (name = "runner", worker = (compatibilityDate = "2026-01-01",
       modules = [
@@ -34,3 +37,4 @@ const config :Workerd.Config = (
   ]
 );
 `);
+}

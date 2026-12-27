@@ -39,6 +39,7 @@ node "$root/src/EdgeBridge.Sdk/pack.mjs" bin/Release/net10.0/publish/wwwroot/_fr
 node "$root/runtime/verify-modules.mjs" dist/server dist/manifest.json
 cp "$root/tests/compatibility/"{corpus.json,*.mjs} .
 node setup.mjs
+node "$root/tests/http/wire.mjs"
 node compare.mjs
 node "$root/tests/request-isolation/run.mjs"
 node "$root/tests/disconnect/run.mjs"

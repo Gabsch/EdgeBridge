@@ -13,7 +13,8 @@ dotnet --version
 node --version
 "$WORKERD" --version
 dotnet run --project tests/scheduler/Scheduler.csproj -c Release -p:UseSharedCompilation=false
-node --test tests/dispatch/*.test.mjs tests/startup/*.test.mjs deploy/cloudflare/*.test.mjs
+dotnet run --project tests/http-server/HttpServer.csproj -c Release -p:UseSharedCompilation=false
+node --test tests/http/*.test.mjs tests/dispatch/*.test.mjs tests/startup/*.test.mjs deploy/cloudflare/*.test.mjs
 bash test.sh --foundation
 bash tests/compatibility/run.sh
 echo 'EdgeBridge foundation checks passed.'

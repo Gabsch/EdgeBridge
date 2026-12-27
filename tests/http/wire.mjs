@@ -44,6 +44,19 @@ async function run(flags) {
       assert.match(result,/^x-sample-scope: [1-9]\d*\r?$/im);
       console.log('PASS empty POST',framing,flags.join(','));
     }
+    // Refuse the known length without waiting for the upload. For an unknown
+    // length, the first chunk fits exactly and the next byte crosses the cap.
+    for (const [framing,fields,body] of [
+      ['declared',['Content-Length: 65537'],''],
+      ['mid-read',['Transfer-Encoding: chunked'],'10000\r\n'+'x'.repeat(65536)+'\r\n1\r\ny\r\n0\r\n\r\n']
+    ]) {
+      const result = await raw(port,fields,body);
+      assert.match(result,/^HTTP\/1\.1 413 /,framing + ' expected 413, got ' + result.split('\r\n')[0]);
+      assert.doesNotMatch(result,/^x-sample-scope:/im);
+      console.log('PASS oversized POST',framing,flags.join(','));
+    }
+    const next = await raw(port,['Content-Length: 0']);
+    assert.match(next,/^HTTP\/1\.1 405 /);
   } finally {
     child.kill(); await exit; rmSync('http.capnp',{force:true});
   }

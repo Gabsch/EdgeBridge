@@ -39,9 +39,9 @@ function createObservedWorker(mode) {
   const driver = ({ runtime, SampleWorker }) => {
     legacyDriver = true;
     return {
-      begin(id, method, path) {
+      begin(id, request) {
         return {
-          response: SampleWorker.Dispatch(id, method, path).then(JSON.parse),
+          response: SampleWorker.Dispatch(id, JSON.stringify(request)).then(JSON.parse),
           pump: mode === 'mono' ? () => runtime.Module._mono_background_exec() : null
         };
       },

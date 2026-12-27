@@ -8,6 +8,7 @@
     <Project Path="src/EdgeBridge.AspNetCore/EdgeBridge.AspNetCore.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/http-server/HttpServer.csproj" />
     <Project Path="tests/scheduler/Scheduler.csproj" />
   </Folder>
 </Solution>

@@ -63,8 +63,8 @@ public static partial class SampleWorker
     }
 
     [JSExport]
-    public static void Start(string id, string method, string path) =>
-        Requests.Start(id, aborted => DispatchCore(id, method, path, aborted));
+    public static void Start(string id, string wire) =>
+        Requests.Start(id, aborted => DispatchCore(id, wire, aborted));
 
     [JSExport]
     public static string? Tick(string id) => Requests.Tick(id);
@@ -77,15 +77,17 @@ public static partial class SampleWorker
 
     // Comparison only. Exercise the same application without the owner context.
     [JSExport]
-    public static Task<string> Dispatch(string id, string method, string path) =>
-        Requests.DispatchDirectAsync(id, aborted => DispatchCore(id, method, path, aborted));
+    public static Task<string> Dispatch(string id, string wire) =>
+        Requests.DispatchDirectAsync(id, aborted => DispatchCore(id, wire, aborted));
 
-    private static async Task<string> DispatchCore(string id, string method, string path, CancellationToken aborted)
+    private static async Task<string> DispatchCore(string id, string wire, CancellationToken aborted)
     {
         if (!Host.IsValueCreated || !Host.Value.IsCompletedSuccessfully)
             throw new InvalidOperationException("The ASP.NET Core host is not ready.");
         var server = await Host.Value;
-        var response = await server.DispatchAsync(id, method, path, aborted);
+        var request = JsonSerializer.Deserialize(wire, WireJson.Default.FetchRequest)
+            ?? throw new JsonException("Missing HTTP request.");
+        var response = await server.DispatchAsync(id, request, aborted);
         return JsonSerializer.Serialize(response, WireJson.Default.FetchReply);
     }
 
@@ -122,6 +124,7 @@ public static partial class SampleWorker
     }
 }
 
+[JsonSerializable(typeof(FetchRequest))]
 [JsonSerializable(typeof(FetchReply))]
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 internal partial class WireJson : JsonSerializerContext;

@@ -1,3 +1,4 @@
+import { createDispatcher } from './dispatch.mjs';
 import { createFetchHost } from './worker-host.mjs';
 import { loadRuntime } from './load.mjs';
 import { version } from './assemblies.js';
@@ -6,8 +7,8 @@ import { version } from './assemblies.js';
 // synchronously from the same invocation that advances the request context.
 function ownerDriver({ SampleWorker }) {
   return {
-    begin(id, method, path) {
-      SampleWorker.Start(id, method, path);
+    begin(id, request) {
+      SampleWorker.Start(id, JSON.stringify(request));
       const completion = Promise.withResolvers();
       return {
         response: completion.promise,
@@ -75,7 +76,7 @@ export function createWorker({ driver = ownerDriver, hostStarted = () => {}, pre
     stage = 'driver';
     return driver({ runtime, SampleWorker });
   }
-  return createFetchHost(initialize, originOperations, {
+  const dispatch = createDispatcher(initialize, {
     ...options,
     prepare: preflight,
     onStartupFailure({ attempt, retryable, timedOut }) {
@@ -83,6 +84,7 @@ export function createWorker({ driver = ownerDriver, hostStarted = () => {}, pre
       console.error('EDGEBRIDGE_STARTUP=' + JSON.stringify({ version, stage, attempt, retryable, timedOut }));
     }
   });
+  return createFetchHost(dispatch, originOperations, options);
 }
 
 export default createWorker();
