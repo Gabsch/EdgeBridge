@@ -37,7 +37,8 @@ cat > NuGet.Config <<'CONFIG'
 </configuration>
 CONFIG
 dotnet new install "$root/sdk/template"
-dotnet new edgebridge -n CornerStore -o "Fresh project"
+# A consumer name containing Kestrel must not trip the server assembly check.
+dotnet new edgebridge -n KestrelDemo -o "Fresh project"
 cd "Fresh project"
 dotnet build Kestrel -c Release
 node "$root/tests/sdk/native.mjs"
@@ -47,7 +48,7 @@ publish() {
 }
 bundle=bin/Release/net10.0/publish/edgebridge
 publish
-cmp ../Kestrel/bin/Release/net10.0/CornerStore.Api.dll bin/Release/net10.0/CornerStore.Api.dll
+cmp ../Kestrel/bin/Release/net10.0/KestrelDemo.Api.dll bin/Release/net10.0/KestrelDemo.Api.dll
 node "$root/tests/sdk/smoke.mjs" "$bundle" minimal
 node "$root/tests/sdk/output.mjs" "$bundle" "$first"
 publish
@@ -55,6 +56,11 @@ sed -i "s/$first/$second/" Worker.csproj
 publish
 node "$root/tests/sdk/smoke.mjs" "$bundle" minimal
 node "$root/tests/sdk/output.mjs" "$bundle" "$second"
+
+# Exercise the public callback in a separate consumer entry point.
+cp "$root/tests/sdk/RetryProbe.cs" Program.cs
+publish
+node "$root/tests/sdk/smoke.mjs" "$bundle" retry
 
 reject() {
   local expected=$1

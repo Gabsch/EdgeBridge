@@ -38,7 +38,8 @@ export async function demoOrigin(target, {signal}) {
   await scheduler.wait(1, {signal});
   if (!/^Stock(?:[0-9A-F]{2})+$/.test(key)) return new Response('origin-' + key);
   const bytes = Uint8Array.from(key.slice(5).match(/../g), hex => parseInt(hex,16));
-  const product = new TextDecoder().decode(bytes);
+  // The first code point belongs to the product name, even if it is U+FEFF.
+  const product = new TextDecoder('utf-8', {ignoreBOM:true}).decode(bytes);
   if (product === 'Unavailable') return new Response(null, {status:503});
   return new Response(product === 'Limited' ? '2' : product === 'SoldOut' ? '0' :
     product === 'Malformed' ? '?' : '1000');

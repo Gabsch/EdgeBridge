@@ -1,4 +1,4 @@
-// node smoke.mjs <published-bundle> minimal|orders
+// node smoke.mjs <published-bundle> minimal|orders|retry
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -7,12 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const [, , root, mode] = process.argv;
-assert.ok(root && ['minimal', 'orders'].includes(mode), 'Expected a bundle and minimal or orders');
+assert.ok(root && ['minimal', 'orders', 'retry'].includes(mode), 'Expected a bundle and minimal, orders or retry');
 const {files, assemblies} = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
 const server = join(root, 'server');
 assert.deepEqual(readdirSync(server).sort(), files.map(f => f.name).sort());
 assert.ok(files.some(f => f.name === 'index.js') && files.some(f => f.name === 'mono.wasm'));
-assert.ok(!assemblies.some(n => /kestrel/i.test(n)), 'Kestrel in the published bundle');
+assert.ok(!assemblies.some(n => /^Microsoft\.AspNetCore\.Server\.Kestrel\./i.test(n)), 'Kestrel in the published bundle');
 if (mode === 'orders') assert.ok(assemblies.some(n => n.startsWith('SharedApi.')));
 
 // Run the actual published entry with a separate inventory Worker. Custom
@@ -24,6 +24,8 @@ const origin = `export default {fetch(r) {
   const path = new URL(r.url).pathname;
   console.log('STOCK=' + path);
   if (r.method !== 'GET') throw Error('Expected inventory GET');
+  if (path === '/io/Abandon') return new Response('stale');
+  if (path === '/io/Retry') return new Response('fresh');
   if (path === '${key(item)}') return new Response('2');
   if (path === '${key(outage)}') return new Response(null, {status:503});
   throw Error('Unexpected inventory key');
@@ -42,6 +44,11 @@ async function probe(controller, env) {
     method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({product,quantity})
   });
   if (env.MODE === 'minimal') return send('/hello/EdgeBridge');
+  if (env.MODE === 'retry') {
+    const r = await env.APP.fetch('https://sample.invalid/retry');
+    console.log('RESULT=' + JSON.stringify({status:r.status, data:await r.text()}));
+    return;
+  }
   if (env.MODE === 'unbound') {
     await order(env.ITEM, 1);
     return send('/api/reverse/abcd');
@@ -56,10 +63,14 @@ async function probe(controller, env) {
 function check(logs, scenario) {
   assert.doesNotMatch(logs, /unhandled (promise|rejection|exception)|uncaught|EDGEBRIDGE_STARTUP=/i);
   const rows = [...logs.matchAll(/RESULT=(.+)/g)].map(m => JSON.parse(m[1]));
+  const calls = [...logs.matchAll(/STOCK=(\S+)/g)].map(m => m[1]);
+  if (scenario === 'retry') {
+    assert.deepEqual(rows, [{status:200, data:'fresh'}], logs);
+    return assert.deepEqual(calls, ['/io/Abandon','/io/Retry']);
+  }
   const expected = {minimal:[200], orders:[405,201,409,502,201], unbound:[502,200]}[scenario];
   assert.deepEqual(rows.map(r => r.status), expected, logs);
   for (const r of rows) if (r.status !== 405) assert.match(r.type, /^application\/json\b/);
-  const calls = [...logs.matchAll(/STOCK=(\S+)/g)].map(m => m[1]);
   assert.deepEqual(calls, scenario === 'orders' ? [item,item,outage,item].map(key) : []);
   if (scenario === 'minimal') return assert.deepEqual(rows[0].data,{message:'Hello EdgeBridge'});
   const scopes = rows.map(r => r.scope);
@@ -98,7 +109,7 @@ try {
   }
   const modules = names.map(n => `(name="${n}", ${n.endsWith('.wasm')?'wasm':'esModule'}=embed "${n}")`);
   console.log('Verified', files.length, 'module hashes;', assemblies.length, 'assemblies listed without Kestrel');
-  for (const compat of [false,true]) for (const scenario of mode === 'orders' ? ['orders','unbound'] : ['minimal']) {
+  for (const compat of [false,true]) for (const scenario of mode === 'orders' ? ['orders','unbound'] : [mode]) {
     const flags = ['new_module_registry','enable_request_signal'];
     if (compat) flags.push('nodejs_compat');
     const binding = scenario === 'unbound' ? '' : '(name="ORIGIN",service="inventory")';

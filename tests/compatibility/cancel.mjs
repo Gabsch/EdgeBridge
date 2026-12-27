@@ -183,6 +183,23 @@ async function run(name, flags) {
     if (flags) assert.equal(new Set(eventIds('start')).size,6);
     assert.deepEqual(eventIds('retire'),[]);
     assert.deepEqual(eventIds('timeout'),[]);
+    if (!flags) {
+      // ResponseHeadersRead ends HttpClient's own timeout when headers arrive.
+      // Keep the caller connected and leave the last inventory byte outstanding.
+      const stalled = {mode:'body'};
+      stage = new Map([[path('Stalled'), stalled]]);
+      const reply = await fetch(`http://${host}:${port}/api/orders`, {
+        method:'POST', headers:{'content-type':'application/json'}, body:order('Stalled',1),
+        signal:AbortSignal.timeout(16000)
+      });
+      assert.equal(reply.status,502);
+      assert.deepEqual(await reply.json(), {error:'inventory unavailable'});
+      const scope = Number(reply.headers.get('x-sample-scope'));
+      await until('body deadline and disposal', () => stalled.interrupted && scopes('DISPOSED').includes(scope));
+      assert.ok(stalled.flushed && scopes('INVENTORY_READ').includes(scope));
+      assert.ok(!scopes('CANCELED').includes(scope), 'An origin deadline is not a client disconnect');
+      console.log('PASS Kestrel inventory timeout during a stalled partial read');
+    }
     if (fault) throw fault;
     console.log('PASS', name, 'inventory cancellation before headers and during body read');
     return {name, cases};

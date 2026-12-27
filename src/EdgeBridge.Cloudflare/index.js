@@ -61,7 +61,13 @@ function originOperations(env) {
   return async (op, key, signal) => {
     signal.throwIfAborted();
     if (op === 'open') {
-      if (!env.ORIGIN || response || typeof key !== 'string' || !/^[A-Za-z0-9]{1,1024}$/.test(key))
+      // The managed guard serializes exchanges. A previous onReading callback
+      // may have thrown after open, leaving its unread response behind.
+      if (response) {
+        signal.removeEventListener('abort', discard);
+        discard();
+      }
+      if (!env.ORIGIN || typeof key !== 'string' || !/^[A-Za-z0-9]{1,1024}$/.test(key))
         throw Error('Expected ORIGIN binding and an alphanumeric key');
       response = await env.ORIGIN.fetch('https://origin.invalid/io/' + key, {signal});
       if (signal.aborted || response.status !== 200) {

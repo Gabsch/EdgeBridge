@@ -18,7 +18,7 @@ const manifest = () => readFileSync(join(path,'manifest.json'),'utf8');
 const before = manifest();
 const info = JSON.parse(before);
 assert.equal(info.packageVersion,version);
-assert.equal(info.main,'CornerStore.Worker');
+assert.equal(info.main,'KestrelDemo.Worker');
 assert.equal(info.mode,'consumer');
 assert.equal(info.loader.replacements,0);
 assert.ok(!before.includes(dir));

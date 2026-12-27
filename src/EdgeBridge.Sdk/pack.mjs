@@ -30,7 +30,8 @@ export function buildBundle(read, sdk, mode, consumer) {
   const managed = [...r.coreAssembly, ...r.assembly];
   const aspNet = managed.some(item => item.virtualPath === 'Microsoft.AspNetCore.Hosting.Server.Abstractions.wasm');
   requireCheck(aspNet === (mode !== 'mono'), 'Wrong ASP.NET Core assembly set for ' + mode);
-  requireCheck(!managed.some(item => /kestrel/i.test(item.virtualPath)), 'Worker retained Kestrel');
+  requireCheck(!managed.some(item => /^Microsoft\.AspNetCore\.Server\.Kestrel\./i.test(item.virtualPath)),
+    'Worker retained Kestrel');
   if (app) requireCheck(managed.some(item => item.virtualPath === 'EdgeBridge.AspNetCore.wasm'),
     'Missing EdgeBridge.AspNetCore. Check the launcher package Publish metadata and WorkerHost.Configure registration.');
   const native = r.wasmNative[0].name;

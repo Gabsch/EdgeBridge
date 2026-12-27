@@ -56,13 +56,17 @@ internal sealed class LoopbackIo(HttpClient client) : ISampleIo
 {
     public async Task<string> ExchangeAsync(string value, CancellationToken aborted, Action? onReading = null)
     {
+        // With ResponseHeadersRead the client's timeout stops at the headers.
+        // Apply one deadline to both the open and the bounded body read.
+        using var operation = CancellationTokenSource.CreateLinkedTokenSource(aborted);
+        operation.CancelAfter(client.Timeout);
         try
         {
-            using var response = await client.GetAsync("io/" + value, HttpCompletionOption.ResponseHeadersRead, aborted);
+            using var response = await client.GetAsync("io/" + value, HttpCompletionOption.ResponseHeadersRead, operation.Token);
             if (response.StatusCode != HttpStatusCode.OK) throw new IOException("Unexpected origin status.");
             onReading?.Invoke();
-            await response.Content.LoadIntoBufferAsync(1024, aborted);
-            return await response.Content.ReadAsStringAsync(aborted);
+            await response.Content.LoadIntoBufferAsync(1024, operation.Token);
+            return await response.Content.ReadAsStringAsync(operation.Token);
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException)
         {
