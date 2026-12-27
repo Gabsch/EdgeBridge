@@ -18,7 +18,7 @@ Use an invocation-specific [managed scheduler](../../src/EdgeBridge.Runtime.Mono
 4. Either JS import can only enqueue a command. The matching invocation executes the origin fetch or the later body read. The loop can advance other continuations while the origin is blocked. The queue also protects the comparison driver when the old executor advances a foreign continuation.
 5. The host tracks queued and running operations separately. It stops admitting commands on cancellation, signals `HttpContext.RequestAborted`, aborts the origin and drains managed cleanup. A late outcome cannot fulfill a later request. The server runs all completion callbacks in reverse order even if one fails, including the callback that disposes the DI scope.
 
-The default launcher uses public synchronization and JS interop APIs. No EdgeBridge call to the private Mono background executor is needed on this path. The earlier loader adaptations remain. This is a local integration result for a pinned runtime.
+The default launcher uses public synchronization and JS interop APIs. No EdgeBridge call to the private Mono background executor is needed on this path. The [loader decision](0003-loader-and-startup.md) records the remaining precompiled module adapter. This is a local integration result for a pinned runtime.
 
 ## Limits and failure behavior
 
@@ -30,7 +30,7 @@ The default launcher uses public synchronization and JS interop APIs. No EdgeBri
 
 ## Reproduction
 
-Run `bash tests/compatibility/run.sh` after installing the pinned workerd as described in the [README](../../README.md). Run `bash eng/verify.sh` for the older failing control as well. The local environment uses Linux x64, SDK 10.0.405, .NET and ASP.NET Core 10.0.16, Node 24.24.0, workerd 1.20261217.1 and V8 16.0.141.12. The ownership suites set compatibility date 2026-01-01 and explicitly enable `enable_request_signal`, with and without `nodejs_compat`.
+Run `bash tests/compatibility/run.sh` after installing the pinned workerd as described in the [README](../../README.md). Run `bash eng/verify.sh` for the older failing control as well. The local environment uses Linux x64, SDK 10.0.405, .NET and ASP.NET Core 10.0.16, Node 24.24.0, workerd 1.20261217.1 and V8 16.0.141.12. The ownership suites set compatibility date 2026-01-01 and explicitly enable `new_module_registry` and `enable_request_signal`, with and without `nodejs_compat`.
 
 | Per configuration | Required result |
 | --- | --- |

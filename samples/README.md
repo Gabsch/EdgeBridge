@@ -10,7 +10,7 @@ then trims the assembly and packages it as WebCIL.
 | --- | --- |
 | `SharedApi` | None. Registers the API through `AddSampleApi` and `MapSampleApi`. |
 | `Kestrel` | Uses the .NET shared framework and listens on a loopback port selected by the OS. |
-| `Worker` | Starts a WebApplication with the reusable `FetchServer`, exposes a managed Dispatch method and bridges Fetch to that method. |
+| `Worker` | Starts a WebApplication with the reusable `FetchServer`, advances each request through Start and Tick, and connects cancellation to Fetch. |
 
 ## Build the solution
 
@@ -28,8 +28,8 @@ bash tests/compatibility/run.sh
 ```
 
 The runner restores both launchers in a temporary directory, validates the SDK
-outputs, and reuses the original lab packer unchanged. It replaces the lab's
-HTML page module with the startup, dispatcher and Fetch host modules in the **test configuration**.
+outputs and packages the full module graph through the [SDK packer](../docs/decisions/0003-loader-and-startup.md).
+It compares the stock and adapted loaders and tests overlapping cold starts and failure recovery.
 The Worker test runs via a local workerd service binding. For a manual native
 run, use `dotnet run --project samples/Kestrel` and request
 `/api/reverse/Mixed42` on the printed URL.

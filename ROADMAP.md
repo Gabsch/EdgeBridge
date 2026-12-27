@@ -20,6 +20,8 @@ The [Kestrel and workerd run](docs/results/first-parity.json) compared eight HTT
 
 The [owner scheduler](docs/decisions/0002-request-ownership.md) extends the experiment to the actual launcher. The sample now advances each request through synchronous managed exports. Local tests check two service operations, identical inputs, faults and TCP resets. Additional binding types, work outside the synchronization context, the cost of polling and deployed cancellation still need independent evidence.
 
+The [new loader](docs/decisions/0003-loader-and-startup.md) uses the Worker module registry and one local import to consume precompiled Mono. The sample checks SDK inputs before packaging, shares managed startup and retries one transient preflight failure. Independent hosted verification remains open.
+
 ## Milestones and exit criteria
 
 | Target | Issues | Evidence required to advance |

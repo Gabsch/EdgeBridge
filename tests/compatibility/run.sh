@@ -35,15 +35,12 @@ opts=(-c Release --no-restore -p:UseSharedCompilation=false -m:1)
 if [[ "${IN_PROCESS_WASM:-1}" == 0 ]]; then opts+=(-p:InProcessWasm=false); fi
 dotnet restore Worker.csproj -p:Configuration=Release -m:1
 dotnet publish Worker.csproj "${opts[@]}"
-node "$root/src/EdgeBridge.Sdk/validate.mjs" bin/Release/net10.0/publish/wwwroot/_framework "$(dotnet --version)"
-
-# Reuse the pinned lab packer unchanged, then register only our test modules.
-cp "$root/runtime/"{pack.mjs,page.mjs} "$root/samples/Worker/worker.mjs" .
+node "$root/src/EdgeBridge.Sdk/pack.mjs" bin/Release/net10.0/publish/wwwroot/_framework "$(dotnet --version)" sample dist
+node "$root/runtime/verify-modules.mjs" dist/server dist/manifest.json
 cp "$root/tests/compatibility/"{corpus.json,*.mjs} .
-node pack.mjs
-node "$root/runtime/verify-modules.mjs"
-cp "$root/src/EdgeBridge.Runtime.Mono/"*.mjs "$root/src/EdgeBridge.Cloudflare/"*.mjs dist/server/
 node setup.mjs
 node compare.mjs
 node "$root/tests/request-isolation/run.mjs"
 node "$root/tests/disconnect/run.mjs"
+node "$root/tests/worker-startup/run.mjs"
+node "$root/tests/stock-loader/run.mjs"

@@ -1,25 +1,6 @@
 import { createFetchHost } from './worker-host.mjs';
-import { dotnet } from './loader.js';
-import assemblies from './assemblies.js';
-import mono from './mono.wasm';
-
-async function start(imports) {
-  const runtime = await dotnet.withConfig({ disableNoCacheFetch: true })
-    .withResourceLoader((type, name) => {
-      if (type === 'dotnetwasm') return Promise.resolve({ ok: true, compiledModule: mono });
-      if (type === 'dotnetjs') return './' + name;
-      if (!Object.hasOwn(assemblies, name)) throw Error('Unknown managed assembly: ' + name);
-      const data = atob(assemblies[name]);
-      const bytes = new Uint8Array(data.length);
-      for (let i = 0; i < bytes.length; i++) bytes[i] = data.charCodeAt(i);
-      return Promise.resolve(new Response(bytes));
-    })
-    .withRuntimeOptions(['--no-jiterpreter-traces-enabled'])
-    .create();
-  runtime.setModuleImports('edgebridge', imports);
-  const { SampleWorker } = await runtime.getAssemblyExports('EdgeBridge.Sample.Worker');
-  return { runtime, SampleWorker };
-}
+import { loadRuntime } from './load.mjs';
+import { version } from './assemblies.js';
 
 // Keep the awaited task on the managed side. Its result crosses JS interop
 // synchronously from the same invocation that advances the request context.
@@ -70,8 +51,38 @@ function originOperations(env) {
   };
 }
 
-export function createWorker({ driver = ownerDriver, ...options } = {}) {
-  return createFetchHost(async imports => driver(await start(imports)), originOperations, options);
+export function createWorker({ driver = ownerDriver, hostStarted = () => {}, prepare, ...options } = {}) {
+  let stage;
+  async function preflight(signal) {
+    stage = 'module-registry';
+    if (!import.meta.url) throw Error('The Worker needs new_module_registry');
+    stage = 'preflight';
+    if (prepare) await prepare(signal);
+  }
+  async function initialize(imports, signal) {
+    stage = 'mono';
+    const runtime = await loadRuntime({ ...imports, hostStarted });
+    signal.throwIfAborted();
+    stage = 'exports';
+    const { SampleWorker } = await runtime.getAssemblyExports('EdgeBridge.Sample.Worker');
+    signal.throwIfAborted();
+    stage = 'aspnet';
+    SampleWorker.StartHost();
+    while (!SampleWorker.HostReady()) {
+      signal.throwIfAborted();
+      await scheduler.wait(1);
+    }
+    stage = 'driver';
+    return driver({ runtime, SampleWorker });
+  }
+  return createFetchHost(initialize, originOperations, {
+    ...options,
+    prepare: preflight,
+    onStartupFailure({ attempt, retryable, timedOut }) {
+      // One diagnostic per failed attempt. Never echo user input or exception data.
+      console.error('EDGEBRIDGE_STARTUP=' + JSON.stringify({ version, stage, attempt, retryable, timedOut }));
+    }
+  });
 }
 
 export default createWorker();

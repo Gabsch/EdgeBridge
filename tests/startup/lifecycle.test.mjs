@@ -56,3 +56,30 @@ for (const kind of ['sync', 'async']) {
     assert.equal(await createStartup(() => 'fresh instance')(), 'fresh instance');
   });
 }
+
+for (const stage of ['prepare', 'initialize']) {
+  test(stage + ' timeout retires once even after a late rejection', async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const slow = Promise.withResolvers(), entered = Promise.withResolvers();
+    const reports = [];
+    let signal, attempts = 0;
+    function stall(value) {
+      signal = value;
+      attempts++;
+      entered.resolve();
+      return slow.promise;
+    }
+    const acquire = createStartup(stage === 'initialize' ? stall : () => assert.fail('Unexpected initialization'),
+      stage === 'prepare' ? stall : undefined, { timeoutMs: 200, onFailure: e => reports.push(e) });
+    const first = acquire();
+    assert.equal(acquire(), first);
+    await entered.promise;
+    t.mock.timers.tick(200);
+    await assert.rejects(first, /fresh Worker isolate/);
+    assert.ok(signal.aborted);
+    slow.reject(Error('Late completion'));
+    await assert.rejects(acquire(), /fresh Worker isolate/);
+    assert.equal(attempts, 1);
+    assert.deepEqual(reports, [{ attempt: 1, retryable: false, timedOut: true }]);
+  });
+}

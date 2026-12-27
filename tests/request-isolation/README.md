@@ -16,7 +16,7 @@ I/O. The test never opens a listener or calls an external service.
 
 All four modes exercise the same compiled application, ASP.NET Core assemblies
 and Mono binary. The harness runs each with and without `nodejs_compat`, with
-request signals enabled in both configurations.
+the new module registry and request signals enabled in both configurations.
 
 | Mode | Entry and scheduler | Required observation |
 | --- | --- | --- |
@@ -38,7 +38,9 @@ by arrival order, independent of the invocation IDs. A third pair releases A
 with an upstream 503 and expects the API to return 502. A throwing completion
 callback exercises the 500 path. Recovery calls follow each scenario.
 
-Only the `mono` comparison withholds B's pump until B queues its read. The
+Both legacy comparisons complete the first call without a private tick. This
+keeps their warm-up identical. Only the `mono` comparison then enables the
+executor and withholds B's pump until B queues its read. The
 runner asserts the actual identity on that enqueue in both the `owner` and
 `mono` runs. The test requires a correct read, payload, scope and disposal
 even when the comparison deliberately shifts the continuation to A's stack.
