@@ -11,8 +11,8 @@ Cloudflare owns the network connection, TLS and Fetch invocation. EdgeBridge ada
 | Application | `samples/SharedApi/` | Endpoints, middleware, DTOs and scoped dependencies, shared by both hosts |
 | Traditional host | `samples/Kestrel/` | Local loopback server and comparison reference |
 | ASP.NET Core adapter | `src/EdgeBridge.AspNetCore/` | Request features, application dispatch, completion and disposal |
-| Mono hosting | `src/EdgeBridge.Runtime.Mono/` | Per-isolate startup policy. Scheduling experiments currently live in `tests/isolation/` |
-| Provider | `samples/Worker/` and `deploy/cloudflare/` | The sample launcher and the separate deployment rehearsal for the original lab |
+| Mono hosting | `src/EdgeBridge.Runtime.Mono/` | Per-isolate startup policy and [request scheduling](0002-request-ownership.md) |
+| Provider | `src/EdgeBridge.Cloudflare/`, `samples/Worker/` and `deploy/cloudflare/` | The sample launcher and the separate deployment rehearsal for the original lab |
 | SDK | `src/EdgeBridge.Sdk/` | Validate input assets. The original lab packer still performs the transformation. MSBuild integration comes later. |
 
 ## Why

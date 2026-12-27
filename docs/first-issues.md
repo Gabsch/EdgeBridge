@@ -8,7 +8,7 @@ The first owner-observed challenge is in `evidence/hosted-verification.json`. Ru
 
 ### [#2](https://github.com/Gabsch/EdgeBridge/issues/2) Make runtime startup diagnosable
 
-Move the loader transformation into a versioned build task. Validate original resource hashes, names, expected transform count and supported SDK versions. Replace minified JS matching with a documented hook if one becomes available. Reject unknown inputs with an actionable diagnostic. Add tests for an absent assembly, a mismatched runtime pack and a rejected first initialization. Avoid caching a rejected startup promise indefinitely. Preserve Microsoft and third-party notices when distributing generated output.
+Move the loader transformation into a versioned build task. Validate original resource hashes, names, expected transform count and supported SDK versions. Replace minified JS matching with a documented hook if one becomes available. Reject unknown inputs with an actionable diagnostic. Check the exact entry assembly virtual path, including a case where only a longer name with the same prefix exists. The shared sample checks inputs before packaging. The original lab still checks them after execution in the foundation suite. Move that check earlier as part of the SDK work. Add tests for an absent assembly, a mismatched runtime pack and a rejected first initialization. Avoid caching a rejected startup promise indefinitely. Preserve Microsoft and third-party notices when distributing generated output.
 
 ### [#3](https://github.com/Gabsch/EdgeBridge/issues/3) Replace the test transport
 

@@ -17,7 +17,7 @@ assert.ok(!manifest.assemblies.some(path => /kestrel/i.test(path)), 'Worker reta
 const modules = manifest.files
   .filter(file => file.name !== 'page.js') // Only the earlier lab renders HTML.
   .map(file => file.name);
-modules.push('startup.mjs');
+modules.push('startup.mjs', 'dispatch.mjs', 'worker-host.mjs');
 const entries = modules.map(name => {
   const mode = name.endsWith('.wasm') ? 'wasm' : 'esModule';
   return `(name = "${name}", ${mode} = embed "dist/server/${name}")`;

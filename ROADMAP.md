@@ -18,7 +18,7 @@ The original evidence includes one owner-observed Sites request and 512 local wo
 
 The [Kestrel and workerd run](docs/results/first-parity.json) compared eight HTTP cases. The [isolation fixture](tests/isolation/README.md) separately exposed a failure that the parity corpus could not detect. A request can have the correct managed scope even when its continuation runs inside another invocation. A queued read passed under the same scheduling conditions. That result applies to the fixture only.
 
-The next decision is whether a request-owned execution model can cover all I/O with bounded cleanup on a disconnect or cancellation. Keep #4 open while those conditions remain untested.
+The [owner scheduler](docs/decisions/0002-request-ownership.md) extends the experiment to the actual launcher. The sample now advances each request through synchronous managed exports. Local tests check two service operations, identical inputs, faults and TCP resets. Additional binding types, work outside the synchronization context, the cost of polling and deployed cancellation still need independent evidence.
 
 ## Milestones and exit criteria
 
