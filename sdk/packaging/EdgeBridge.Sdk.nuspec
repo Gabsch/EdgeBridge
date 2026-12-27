@@ -1,0 +1,25 @@
+<package>
+  <metadata>
+    <id>EdgeBridge.Sdk</id>
+    <version>$version$</version>
+    <authors>EdgeBridge contributors</authors>
+    <description>Local Cloudflare Worker publishing for .NET 10 WebAssembly launchers.</description>
+    <license type="file">LICENSE</license>
+    <readme>README.md</readme>
+    <dependencies>
+      <dependency id="EdgeBridge.AspNetCore" version="[$version$]" />
+      <dependency id="EdgeBridge.Runtime.Mono" version="[$version$]" />
+      <dependency id="EdgeBridge.Cloudflare" version="[$version$]" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="../../LICENSE" target="LICENSE" />
+    <file src="../../THIRD-PARTY-NOTICES.md" target="THIRD-PARTY-NOTICES.md" />
+    <file src="../../README.md" target="README.md" />
+    <file src="obj/EdgeBridge.Sdk.targets" target="build" />
+    <file src="../../runtime/InProcessWasm.targets" target="tools" />
+    <file src="../../runtime/main.js" target="tools" />
+    <file src="../../src/EdgeBridge.Sdk/pack.mjs" target="tools" />
+    <file src="../../src/EdgeBridge.Sdk/validate.mjs" target="tools" />
+  </files>
+</package>

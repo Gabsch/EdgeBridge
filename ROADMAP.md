@@ -4,7 +4,7 @@
 
 ## Product goal
 
-An application author should be able to keep endpoint registration, middleware, dependency injection, DTOs and business logic together. A launcher selects Kestrel or the Fetch adapter. A future publish profile should select an edge target with a command such as `dotnet publish -c Release -p:PublishProfile=Cloudflare`. This is a design target. The current build uses explicit launchers and scripts.
+An application author should be able to keep endpoint registration, middleware, dependency injection, DTOs and business logic together. A launcher selects Kestrel or the Fetch adapter. The [experimental SDK](sdk/README.md) turns `dotnet publish -c Release -p:PublishProfile=Cloudflare` into a local packaging step from the Worker launcher. The solution still uses separate entry points. Package release and provider deployment are separate decisions.
 
 The first useful workload is a small JSON API with an asynchronous dependency, bounded input and a scoped service. An optional provider interface can expose bindings to code that needs them. Keep provider types out of ordinary endpoint signatures. A later demonstration could use a Blazor client with shared C# contracts. A production workload needs an explicit compatibility and resource budget first.
 

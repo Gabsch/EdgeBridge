@@ -4,6 +4,17 @@
 
 ## Start here
 
+Use the [local SDK quick start](sdk/README.md) to create a project with
+`dotnet new edgebridge`. The two launchers share one ASP.NET Core application.
+In the Worker launcher, run the following command after installing the local packages.
+
+```bash
+dotnet publish -c Release -p:PublishProfile=Cloudflare
+```
+
+This produces an inspectable Worker module directory and manifest. Deployment
+is separate. The SDK is experimental and has no public NuGet release.
+
 - [Roadmap](ROADMAP.md) covers the v0.1 workstreams and the path to a preview. The [architecture decision](docs/decisions/0001-fetch-host.md) explains the hosting and runtime boundaries.
 - [Shared application](samples/README.md) runs one ASP.NET Core API through Kestrel and the Worker. The [25-case comparison](docs/results/portability.json) includes a shared JSON orders endpoint backed by an asynchronous inventory client. The build compares the shared assembly bytes before trimming.
 - [Cancellation evidence](docs/decisions/0005-portable-inventory.md) distinguishes local TCP resets, controlled same-isolate cancellation and observed hosted client disconnects.
@@ -21,7 +32,7 @@ npm ci --prefix eng --ignore-scripts --no-audit --no-fund
 bash eng/verify.sh
 ```
 
-GitHub Actions also builds `EdgeBridge.slnx` before it runs this script. It checks startup behavior, the original experiments, the SDK and deployment inputs, overlapping service-bound requests, the failing control and the two launchers. It leaves local rehearsal output in the ignored `deploy/cloudflare/dist/` directory. For the application comparison, scheduling, disconnect, cold-start and stock loader checks, set `WORKERD="$PWD/eng/node_modules/@cloudflare/workerd-linux-64/bin/workerd"` in the environment when invoking `bash tests/compatibility/run.sh`.
+GitHub Actions also builds `EdgeBridge.slnx` before it runs this script. It installs and upgrades the local SDK in a disposable consumer and checks startup behavior, the original experiments, the SDK and deployment inputs, overlapping service-bound requests, the failing control and the two launchers. It leaves local rehearsal output in the ignored `deploy/cloudflare/dist/` directory. For the application comparison, scheduling, disconnect, cold-start and stock loader checks, set `WORKERD="$PWD/eng/node_modules/@cloudflare/workerd-linux-64/bin/workerd"` in the environment when invoking `bash tests/compatibility/run.sh`.
 
 ## Original hosted experiment
 

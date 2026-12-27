@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Build two local package versions, then leave the checkout for every consumer test.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+export WORKERD="${WORKERD:-$root/eng/node_modules/@cloudflare/workerd-linux-64/bin/workerd}"
+export DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 UseSharedCompilation=false
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+feed="$scratch/local feed"
+first=0.4.0-alpha.1
+second=0.4.0-alpha.2
+cd "$root"
+bash sdk/pack.sh "$first" "$feed"
+bash sdk/pack.sh "$second" "$feed"
+
+# Obtain only Microsoft's three pinned packages from the toolchain restore.
+# Neither the repository's build directories nor its global cache are available
+# through the consumer's NuGet configuration.
+dotnet restore samples/Worker/Worker.csproj -p:InProcessWasm=false -p:Configuration=Release -m:1
+cache=$(dotnet nuget locals global-packages --list | sed -E 's/^[^:]*: //')
+for name in microsoft.net.illink.tasks microsoft.net.sdk.webassembly.pack microsoft.netcore.app.runtime.mono.browser-wasm; do
+  cp "$cache/$name/10.0.16/$name.10.0.16.nupkg" "$feed/"
+done
+cp global.json "$scratch/"
+mkdir -p "$scratch/sdk/orders/Properties/PublishProfiles" "$scratch/samples/"{SharedApi,Kestrel,Worker}
+cp sdk/orders/{Orders.csproj,Program.cs} "$scratch/sdk/orders/"
+cp sdk/orders/Properties/PublishProfiles/Cloudflare.pubxml "$scratch/sdk/orders/Properties/PublishProfiles/"
+for project in Kestrel SharedApi; do
+  cp samples/"$project"/*.{cs,csproj} "$scratch/samples/$project/"
+done
+
+cd "$scratch"
+export DOTNET_CLI_HOME="$scratch/cli" NUGET_PACKAGES="$scratch/fresh packages"
+cat > NuGet.Config <<'CONFIG'
+<configuration>
+  <packageSources><clear/><add key="offline" value="local feed"/></packageSources>
+</configuration>
+CONFIG
+dotnet new install "$root/sdk/template"
+dotnet new edgebridge -n CornerStore -o "Fresh project"
+cd "Fresh project"
+dotnet build Kestrel -c Release
+node "$root/tests/sdk/native.mjs"
+cd Worker
+publish() {
+  dotnet publish -c Release -p:PublishProfile=Cloudflare
+}
+bundle=bin/Release/net10.0/publish/edgebridge
+publish
+cmp ../Kestrel/bin/Release/net10.0/CornerStore.Api.dll bin/Release/net10.0/CornerStore.Api.dll
+node "$root/tests/sdk/smoke.mjs" "$bundle" minimal
+node "$root/tests/sdk/output.mjs" "$bundle" "$first"
+publish
+sed -i "s/$first/$second/" Worker.csproj
+publish
+node "$root/tests/sdk/smoke.mjs" "$bundle" minimal
+node "$root/tests/sdk/output.mjs" "$bundle" "$second"
+
+reject() {
+  local expected=$1
+  shift
+  if dotnet msbuild Worker.csproj -p:Configuration=Release "$@" > "$scratch/diagnostic.log" 2>&1 ||
+     ! grep -Fq "error $expected:" "$scratch/diagnostic.log"; then
+    cat "$scratch/diagnostic.log"
+    echo "Expected specific build diagnostic $expected" >&2
+    exit 1
+  fi
+  echo "PASS $expected"
+}
+reject EB001 -t:EdgeBridgeValidate -p:NETCoreSdkVersion=10.0.404
+reject EB002 -t:EdgeBridgeValidate -p:RuntimeFrameworkVersion=10.0.15
+reject EB003 -t:EdgeBridgeValidate -p:AspNetShared="$scratch/missing"
+mv Properties/PublishProfiles/Cloudflare.pubxml "$scratch/"
+reject EB004 -t:EdgeBridgeValidate -p:PublishProfile=Cloudflare
+mv "$scratch/Cloudflare.pubxml" Properties/PublishProfiles/
+echo '<Project><ItemGroup><NativeFileReference Include="unsupported.a" /></ItemGroup></Project>' > Directory.Build.targets
+reject EB005 -t:Build
+echo '<Project><ItemGroup><PackageReference Update="EdgeBridge.Sdk" PrivateAssets="all" /></ItemGroup></Project>' > Directory.Build.targets
+reject EB006 -t:EdgeBridgeValidate
+
+cd "$scratch/sdk/orders"
+dotnet build ../../samples/Kestrel -c Release
+sed -i "s/$first/$second/" Orders.csproj
+dotnet publish -c Release -p:PublishProfile=Cloudflare -p:EdgeBridgeOutput="$scratch/samples/Worker/dist"
+cmp ../../samples/Kestrel/bin/Release/net10.0/SharedApi.dll bin/Release/net10.0/SharedApi.dll
+cd "$scratch/samples/Worker"
+node "$root/tests/sdk/smoke.mjs" dist orders
+node "$root/tests/compatibility/cancel.mjs"
+node "$root/tests/disconnect/run.mjs"
+echo 'EdgeBridge package and clean consumer checks passed.'

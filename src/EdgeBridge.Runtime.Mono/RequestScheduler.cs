@@ -1,3 +1,9 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+
 namespace EdgeBridge.Runtime.Mono;
 
 // For single-threaded Mono only. Each invocation gets its own continuation
