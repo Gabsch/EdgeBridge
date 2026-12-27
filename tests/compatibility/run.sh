@@ -41,6 +41,7 @@ cp "$root/tests/compatibility/"{corpus.json,*.mjs} .
 node setup.mjs
 node "$root/tests/http/wire.mjs"
 node compare.mjs
+node cancel.mjs
 node "$root/tests/request-isolation/run.mjs"
 node "$root/tests/disconnect/run.mjs"
 node "$root/tests/worker-startup/run.mjs"

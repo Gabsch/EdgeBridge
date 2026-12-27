@@ -48,5 +48,12 @@
     "method": "POST", "path": "/api/bytes", "headers": {"content-type":"application/octet-stream"},
     "request": [0,255,124,13,10,128,0], "status": 200, "body": [0,255,124,13,10,128,0]
   },
-  { "method": "HEAD", "path": "/api/bytes", "status": 200, "headLength": "3", "body": [] }
+  { "method": "HEAD", "path": "/api/bytes", "status": 200, "headLength": "3", "body": [] },
+  {"method": "GET", "path": "/api/io/Order5", "status": 200, "body": {"input": "Order5", "output": "origin-Order5"}},
+  {"method": "POST", "path": "/api/orders", "headers": {"content-type": "application/json"}, "request": "{\"product\":\"Limited\",\"quantity\":2}", "status": 201, "body": {"product": "Limited", "quantity": 2}},
+  {"method": "POST", "path": "/api/orders", "headers": {"content-type": "application/json"}, "request": "{\"product\":\"Limited\",\"quantity\":3}", "status": 409, "body": {"error": "insufficient stock"}},
+  {"method": "POST", "path": "/api/orders", "headers": {"content-type": "application/json"}, "request": "{\"product\":\"SoldOut\",\"quantity\":1}", "status": 409, "body": {"error": "insufficient stock"}},
+  {"method": "POST", "path": "/api/orders", "headers": {"content-type": "application/json"}, "request": "{\"product\":\"Unavailable\",\"quantity\":1}", "status": 502, "body": {"error": "inventory unavailable"}},
+  {"method": "POST", "path": "/api/orders", "headers": {"content-type": "application/json"}, "request": "{\"product\":\"Malformed\",\"quantity\":1}", "status": 502, "body": {"error": "inventory unavailable"}},
+  {"method": "POST", "path": "/api/orders", "headers": {"content-type": "application/json"}, "request": "{\"product\":\"Recovery5\",\"quantity\":10}", "status": 201, "body": {"product": "Recovery5", "quantity": 10}}
 ]

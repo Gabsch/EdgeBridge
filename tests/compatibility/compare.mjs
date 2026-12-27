@@ -53,6 +53,17 @@ function validate(name, { rows, logs }) {
   const numeric = (a, b) => a - b;
   assert.deepEqual(disposals.sort(numeric), [...scopes].sort(numeric), name + ' disposal mismatch: ' + logs);
   console.log(name, 'distinct scopes with one disposal each:', disposals.length);
+  const invocations = corpus.flatMap((c,i) =>
+    c.path === '/api/orders' && [201,409,502].includes(c.status) ? [scopes[i]] : []);
+  const reads = invocations.filter(scope => {
+    const row = corpus[scopes.indexOf(scope)];
+    return JSON.parse(row.request).product !== 'Unavailable';
+  });
+  const inventory = tag => [...logs.matchAll(new RegExp('SAMPLE_INVENTORY_' + tag + '=(\\d+)', 'g'))]
+    .map(match => Number(match[1]));
+  assert.deepEqual(inventory('OPEN'), invocations, name + ' inventory requests');
+  assert.deepEqual(inventory('READ'), reads, name + ' inventory reads');
+  assert.deepEqual(inventory('CANCELED'), []);
   const ids = new Set();
   return rows.map(({ method, path, status, type, allow, cookies, headLength, location, body }, i) => {
     const expected = corpus[i];
@@ -86,7 +97,7 @@ function validate(name, { rows, logs }) {
       location = '/api/orders/{id}';
       delete json.id;
     }
-    if (status === 200 && path.startsWith('/api/reverse/')) {
+    if (status === 200 && (path.startsWith('/api/reverse/') || path.startsWith('/api/io/'))) {
       assert.equal(json.scope, scopes[i], label + ' middleware and endpoint scope');
       delete json.scope; // Identity is local to each server.
     }

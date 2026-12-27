@@ -8,7 +8,7 @@ namespace EdgeBridge.Samples;
 
 public interface ISampleIo
 {
-    Task<string> ExchangeAsync(string value, CancellationToken aborted);
+    Task<string> ExchangeAsync(string value, CancellationToken aborted, Action? onReading = null);
 }
 
 // This assembly has no dependency on either host. Both launchers use it unchanged.
@@ -18,6 +18,7 @@ public static class SampleApi
     {
         services.AddRouting();
         services.AddScoped<RequestScope>();
+        services.AddScoped<InventoryClient>();
         services.AddScoped<IOrderService, OrderService>();
         services.ConfigureHttpJsonOptions(options =>
             options.SerializerOptions.TypeInfoResolverChain.Insert(0, ApiJson.Default));
@@ -39,6 +40,16 @@ public static class SampleApi
             {
                 Console.WriteLine($"SAMPLE_CANCELED={scope.Id}");
                 http.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
+            }
+            catch (OutOfStockException)
+            {
+                http.Response.StatusCode = StatusCodes.Status409Conflict;
+                await http.Response.WriteAsJsonAsync(new Issue("insufficient stock"), ApiJson.Default.Issue);
+            }
+            catch (InventoryUnavailableException)
+            {
+                http.Response.StatusCode = StatusCodes.Status502BadGateway;
+                await http.Response.WriteAsJsonAsync(new Issue("inventory unavailable"), ApiJson.Default.Issue);
             }
             catch (InvalidOrderException)
             {
