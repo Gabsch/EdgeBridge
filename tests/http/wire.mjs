@@ -1,0 +1,52 @@
+// Run from the published Worker directory. Use TCP to control HTTP/1.1 framing exactly.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createInterface } from 'node:readline';
+import { createConnection } from 'node:net';
+import { readFileSync, writeFileSync, rmSync } from 'node:fs';
+
+async function raw(port, fields, body = '') {
+  const socket = createConnection({host:'127.0.0.1', port});
+  socket.setTimeout(8000, () => socket.destroy(Error('HTTP timeout')));
+  try {
+    await once(socket,'connect');
+    socket.write(['POST /api/reverse/valid HTTP/1.1','Host: sample.invalid',
+      ...fields,'Connection: close','',''].join('\r\n') + body);
+    let response = '';
+    for await (const chunk of socket) response += chunk.toString('latin1');
+    return response;
+  } finally { socket.destroy(); }
+}
+
+async function run(flags) {
+  const files = JSON.parse(readFileSync('dist/manifest.json','utf8')).files;
+  const modules = files.map(({name}) => '(name="'+name+'", '+(name.endsWith('.wasm')?'wasm':'esModule')+'=embed "dist/server/'+name+'")');
+  writeFileSync('http.capnp', 'using W = import "/workerd/workerd.capnp";\n'+
+    'const config :W.Config = (services=[(name="sample",worker=(compatibilityDate="2026-01-01",'+
+    'compatibilityFlags='+JSON.stringify(flags)+',modules=['+modules.join(',')+']))],'+
+    'sockets=[(name="http",address="127.0.0.1:0",http=(),service="sample")]);');
+  const child = spawn(process.env.WORKERD ?? 'workerd',['serve','--control-fd=3','http.capnp'],
+    {stdio:['ignore','inherit','inherit','pipe'],timeout:30000,killSignal:'SIGKILL'});
+  const exit = once(child,'close');
+  try {
+    const reader = createInterface({input:child.stdio[3]});
+    const [line] = await Promise.race([once(reader,'line'),exit.then(()=>{throw Error('No HTTP listener');})]);
+    const {port} = JSON.parse(line);
+    for (const [framing,fields,body] of [
+      ['zero length',['Content-Length: 0'],''],
+      ['absent',[],''],
+      ['empty chunked',['Transfer-Encoding: chunked'],'0\r\n\r\n']
+    ]) {
+      const result = await raw(port,fields,body);
+      assert.match(result,/^HTTP\/1\.1 405 /,framing + ' POST expected 405, got ' + result.split('\r\n')[0]);
+      assert.match(result,/^allow: GET\r?$/im);
+      assert.match(result,/^x-sample-scope: [1-9]\d*\r?$/im);
+      console.log('PASS empty POST',framing,flags.join(','));
+    }
+  } finally {
+    child.kill(); await exit; rmSync('http.capnp',{force:true});
+  }
+}
+await run(['new_module_registry','enable_request_signal']);
+await run(['new_module_registry','enable_request_signal','nodejs_compat']);
