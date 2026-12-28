@@ -21,9 +21,13 @@ fixture=tests/compatibility-report/fixture/bin/Release/net10.0/Fixture.dll
 node tools/compatibility/report.mjs --dll "$fixture"
 node tools/compatibility/report.mjs --dll "$fixture" --symbols --root Fixture.RevisionStamp::Create
 node tools/compatibility/report.mjs --dll "$fixture" --symbols --root Fixture.RevisionStamp::WithMetadata
+node tools/compatibility/report.mjs --dll "$fixture" --symbols --root Fixture.Controls::Fresh
+node tools/compatibility/report.mjs --dll "$fixture" --symbols --root Fixture.Controls::Cached
 ```
 
 The first selected method serializes an anonymous revision input with the default options. The second explicitly supplies the generated type information for a named input. The first call should produce one `anonymous-default` finding and the second zero. These controls test detection. They do not prove that the two contracts produce equivalent revisions in a real app.
+
+The last two methods both supply explicit metadata. `Fresh` creates a context in the method. `Cached` reads a shared context initialized once. Compare `analysis.json.setup.contexts` for those roots. Expect one and zero respectively.
 
 For a native build, use `--dll` once per application assembly, including the executable DLL and the application libraries to traverse. Supply up to 64 distinct DLLs, 64 MiB total. For a trimmed Worker, pass the directory containing the SDK's manifest and server modules. For example, from a checkout with the published consumer in `$bundle`, run
 
@@ -43,6 +47,8 @@ Use a fresh destination outside the publish directory. A failed build that produ
 | `analysis.features` | Possible and unlinked call sites for HTTP, JSON, authentication, session and cache, configuration, hosted services and form uploads. One JSON client call also contributes to HTTP usage. Absence of a pattern proves neither compatibility nor absence of the feature. |
 | `analysis.findings` | One-based image index, MethodDef token, IL byte offset, framework category, reachability and optional JSON details. Numeric locations refer only to this build. DLL order follows the command. Selected Worker modules follow manifest assembly order. |
 | `analysis.json` | Counts for possible call paths and the actions for each rule. Review unlinked findings separately in `analysis.findings`. |
+| `analysis.json.contexts` | Per-context inventory of typed getters, object factories and delegate assignments in all selected images. It is independent of the chosen root. |
+| `analysis.json.setup` | Separate construction sites for options and contexts. `options` and `contexts` count sites on possible paths. `unlinked` counts the others. `findings` carries both sets of locations with the same reachability and symbol policy. |
 | `capabilities` | Operator-supplied route controls evaluated by the same SDK policy as publish. The route and evidence indexes point into the private input arrays. An omitted log or profile has `supplied: false`. |
 
 Default output omits application names, paths, credentials, literal strings, source code, diagnostic messages, route names and operational identifiers. **Keep `--symbols` output private.** It adds application type and method names plus one possible chain from a root per linked site. A name can itself be sensitive. Review any report before sharing. Neither mode emits user data from the application.
@@ -67,6 +73,28 @@ A different top-level manifest or deployment rejects the profile. Stale individu
 - **explicit-metadata** means the signature accepts a context or JsonTypeInfo. A directly preceding context property getter is counted separately. Access via a local variable, optional arguments and intervening instructions can obscure this signal.
 
 The report counts JsonSerializerContext subclasses and typed property getters separately from call sites. It cannot infer source generation merely from a type name, prove a non-null metadata value, or predict milliseconds.
+
+### Object contracts
+
+Use `analysis.json.contexts` to compare builds of the same application. Each row identifies a direct context subclass by one-based image index and TypeDef token. Only `--symbols` adds its name. The counts cover object contracts emitted in the selected assemblies, including code with no visible path from the selected root.
+
+| Field | Compiled evidence |
+| --- | --- |
+| `typedAccessors` | Typed JSON metadata getters retained in the image |
+| `objectFactories` | Calls to `JsonMetadataServices.CreateObjectInfo` |
+| `propertyInitializers` | Direct delegate construction for `PropertyMetadataInitializer` |
+| `objectWriters` | Direct delegate construction for `SerializeHandler` |
+| `unresolvedBindings` | Assignments to these two properties where the preceding instruction is neither a recognized delegate construction nor an explicit null |
+
+The pinned generator can supply property metadata and an optimized writer together. A nonzero writer count cannot prove fast-path execution. A zero count can also reflect trimming, a different compiler pattern, collections, indirect assignments or a custom resolver. Calls hidden inside another type are outside this inventory. One context can mix modes across contracts.
+
+If the first write is slow, measure context access, the first typed getter and the write separately. For dedicated synchronous writes, compare [source generation modes](https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/source-generation-modes) under identical options. Serialization-only contracts lack the metadata needed for reading and some fallback paths. Keep metadata wherever needed and test exact output from the trimmed artifact. The inspector never changes the chosen mode.
+
+### Options and context lifetime
+
+The setup check looks for IL `newobj` instructions constructing `JsonSerializerOptions` or a direct subclass of `JsonSerializerContext` visible in the selected images. It skips allocations in static type initializers, including the generated `Default` singleton. It does not count constructor chaining as a new allocation. These sites are independent of JSON overload classifications. One method can use explicit type information and still create both objects on each invocation.
+
+Inspect the caller and measure first and repeat requests before changing lifetimes. An allocation in startup, a lazy cache or a service factory may run only once, even on a linked path. A single site in a loop can run many times. The inspector does not track object identity, mutations, execution frequency, or which call consumes an options instance. Reuse requires equivalent contract settings and converters and resolvers safe for concurrent callers. Check exact serialized bytes when a revision depends on them.
 
 ## Scope and limits
 

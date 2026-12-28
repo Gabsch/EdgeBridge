@@ -22,6 +22,37 @@ internal sealed class Inspector
         internal string Symbol => Target.Owner + "::" + Target.Name;
     }
 
+    // Inventory all selected contexts, independently of call-graph roots.
+    // The .NET 10 generator assigns delegates or null in an object factory.
+    // Never infer that a particular serializer dispatches to a writer at runtime.
+    private sealed class Context(int module, int token, string name)
+    {
+        internal int Accessors;
+        private int factories, properties, writers, unresolved;
+
+        internal void Inspect(Target call, OpCode previous, Target? producer)
+        {
+            const string metadata = "System.Text.Json.Serialization.Metadata.";
+            if (call is { Owner: metadata + "JsonMetadataServices", Name: "CreateObjectInfo" })
+                factories++;
+            if (call.Owner != metadata + "JsonObjectInfoValues`1" || previous == OpCodes.Ldnull ||
+                call.Name is not ("set_PropertyMetadataInitializer" or "set_SerializeHandler")) return;
+            bool writer = call.Name == "set_SerializeHandler";
+            if (previous != OpCodes.Newobj || producer?.Owner != (writer ? "System.Action`2" : "System.Func`2"))
+                unresolved++;
+            else if (writer) writers++;
+            else properties++;
+        }
+
+        internal object Describe(bool symbols) => new
+        {
+            module = module + 1, type = token, symbol = symbols ? name : null, typedAccessors = Accessors,
+            objectFactories = factories, propertyInitializers = properties, objectWriters = writers,
+            unresolvedBindings = unresolved
+        };
+    }
+
+    private readonly Dictionary<(int, TypeDefinitionHandle), Context> inventory = [];
     private readonly Types types = new();
     private readonly List<Method> methods = [];
     private readonly List<Method> roots = [];
@@ -29,7 +60,6 @@ internal sealed class Inspector
     private readonly Dictionary<(string Owner, string Name, int Arity), List<Method>> index = [];
     private readonly Dictionary<string, List<string>> implementations = new(StringComparer.Ordinal);
     private readonly HashSet<string> contexts = new(StringComparer.Ordinal);
-    private int accessorCount;
 
     private void Index(Image image, int module)
     {
@@ -40,7 +70,11 @@ internal sealed class Inspector
             var owner = types.Name(reader, handle);
             var context = !def.BaseType.IsNil && types.Name(reader, def.BaseType) ==
                 "System.Text.Json.Serialization.JsonSerializerContext";
-            if (context) contexts.Add(owner);
+            if (context)
+            {
+                contexts.Add(owner);
+                inventory.Add((module, handle), new(module, MetadataTokens.GetToken(handle), owner));
+            }
             foreach (var impl in def.GetInterfaceImplementations())
             {
                 string implemented = types.Name(reader, reader.GetInterfaceImplementation(impl).Interface);
@@ -52,7 +86,8 @@ internal sealed class Inspector
             {
                 var target = Target.Decode(reader, types, h);
                 if (context && target.Name.StartsWith("get_", StringComparison.Ordinal) &&
-                    Rules.IsTypeInfo(target.Signature.ReturnType)) accessorCount++;
+                    Rules.IsTypeInfo(target.Signature.ReturnType))
+                    inventory[(module, handle)].Accessors++;
                 var method = new Method(module, h, target);
                 methods.Add(method);
                 if (methods.Count > 100_000) throw new InvalidDataException();
@@ -91,6 +126,7 @@ internal sealed class Inspector
         var definition = reader.GetMethodDefinition(method.Handle);
         var il = image.IL(definition);
         if (il is null) return;
+        inventory.TryGetValue((method.Module, definition.GetDeclaringType()), out var context);
         OpCode previous = default;
         Target? producer = null;
         foreach (var instruction in Instruction.Read(il))
@@ -111,7 +147,11 @@ internal sealed class Inspector
                 }
                 // ldnull before ldftn is a delegate receiver, not an options argument.
                 bool capture = instruction.Code == OpCodes.Ldftn || instruction.Code == OpCodes.Ldvirtftn;
-                var match = Rules.Match(call, capture ? default : previous, capture ? null : producer, contexts);
+                if (!capture) context?.Inspect(call, previous, producer);
+                // Constructor chaining does not allocate. The generated Default
+                // singleton and other static fields can be initialized in .cctor.
+                bool allocation = instruction.Code == OpCodes.Newobj && method.Target.Name != ".cctor";
+                var match = Rules.Match(call, capture ? default : previous, capture ? null : producer, contexts, allocation);
                 if (match is not null) method.Sites.Add((instruction.Offset, match));
                 producer = capture ? null : call;
             }
@@ -164,7 +204,8 @@ internal sealed class Inspector
         {
             images = images.Length, roots = roots.Count, methods = methods.Count,
             possibleMethods = methods.Count(m => m.Linked),
-            contextTypes = contexts.Count, typedAccessors = accessorCount, findings
+            contextTypes = inventory.Count, typedAccessors = inventory.Values.Sum(c => c.Accessors), findings,
+            contextInventory = inventory.Values.Select(c => c.Describe(symbols)).ToArray()
         };
     }
 

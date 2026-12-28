@@ -30,7 +30,12 @@ function analyze(input, symbols, root) {
     input:JSON.stringify({images:images.map(b=>b.toString('base64')), symbols, root:root ?? null})
   });
   check(result.status === 0);
-  const {findings, ...summary} = JSON.parse(result.stdout);
+  const {findings:sites, contextInventory, ...summary} = JSON.parse(result.stdout);
+  // Keep construction evidence separate. A site may run once, and its
+  // presence says nothing about the contract of a particular JSON call.
+  const findings = sites.filter(f=>f.feature !== 'jsonSetup');
+  const setup = sites.filter(f=>f.feature === 'jsonSetup');
+  const allocations = setup.filter(f=>f.reachability === 'possible');
   const possible = findings.filter(f=>f.reachability === 'possible');
   const features = Object.entries(actions).map(([feature,action]) => {
     const matches = f => f.feature === feature || (feature === 'http' &&
@@ -48,12 +53,19 @@ function analyze(input, symbols, root) {
   for (const call of calls) call.rule = classify(call, artifact.reflectionDefault);
   const active = calls.filter(c=>c.reachability === 'possible');
   const json = {
+    contexts:contextInventory,
     possibleCalls:active.length, explicitMetadata:active.filter(c=>c.rule === 'explicit-metadata').length,
     directContextAccessors:active.filter(c=>c.directContextAccessor).length,
     review:active.filter(c=>c.rule !== 'explicit-metadata').length,
     anonymousDefaults:active.filter(c=>c.rule === 'anonymous-default').length,
     disabledDefaults:active.filter(c=>c.rule === 'default-disabled').length,
     resolverReview:active.filter(c=>c.rule === 'review-resolver').length,
+    setup:{
+      options:allocations.filter(f=>f.api === 'JsonSerializerOptions').length,
+      contexts:allocations.filter(f=>f.api === 'JsonSerializerContext subclass').length,
+      unlinked:setup.length - allocations.length, findings:setup,
+      action:'Check construction frequency. Reuse compatible settings only when converters and resolvers can safely be shared.'
+    },
     rules:{
       'anonymous-default':'First-use candidate. Measure cold and repeat calls. Compare a named source-generated contract with byte-for-byte regression checks.',
       'default-disabled':'Default JSON reflection is off. Supply explicit metadata and exercise the published call.',

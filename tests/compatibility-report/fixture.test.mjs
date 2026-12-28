@@ -16,7 +16,7 @@ test('compiled application, including an anonymous revision input beside generat
   const r = scan('--symbols');
   const analysis = r.analysis;
   assert.equal(analysis.roots, 1);
-  assert.equal(analysis.contextTypes, 1);
+  assert.equal(analysis.contextTypes, 3);
   assert.equal(analysis.json.possibleCalls, 3);
   assert.equal(analysis.json.directContextAccessors, 2);
   assert.equal(analysis.json.review, 1);
@@ -50,6 +50,26 @@ test('explicit roots, method group captures, closed interfaces, JSON-only HTTP d
   assert.throws(()=>scan('--root','Fixture.Missing::Root'));
 });
 
+test('options and context construction stay distinct from serializer calls and cached metadata', () => {
+  const analysis = scan('--symbols').analysis;
+  const setup = analysis.json.setup;
+  const linked = setup.findings.filter(f => f.reachability === 'possible');
+  assert.deepEqual([setup.options, setup.contexts, setup.unlinked], [1,1,2]);
+  assert.deepEqual(linked.map(f=>f.api), ['JsonSerializerOptions','JsonSerializerContext subclass']);
+  assert.ok(linked.every(f=>f.path[0] === 'Fixture.Program::Main' &&
+    f.symbol.includes('<UploadAsync>') && f.symbol.endsWith('::MoveNext')));
+  assert.notEqual(linked[0].ilOffset, linked[1].ilOffset);
+  assert.ok(json(analysis).some(f=>f.symbol === linked[0].symbol && f.rule === 'explicit-metadata'));
+  assert.ok(setup.findings.every(f=>!f.symbol.endsWith('::.cctor')));
+  const root = name => scan('--root', 'Fixture.Controls::' + name).analysis.json;
+  const fresh = root('Fresh'), cached = root('Cached'), capture = root('Capture');
+  assert.deepEqual([fresh.explicitMetadata, cached.explicitMetadata], [1,1]);
+  assert.deepEqual([fresh.setup.options, fresh.setup.contexts], [0,1]);
+  assert.deepEqual([cached.setup.options, cached.setup.contexts], [0,0]);
+  assert.deepEqual([capture.setup.options, capture.setup.contexts], [1,0]);
+  assert.equal(scan('--root','Fixture.RevisionStamp::WithMetadata').analysis.json.setup.contexts, 0);
+});
+
 test('CLI is redacted by default, including failures, with no executable target needed', () => {
   const dir = mkdtempSync(join(tmpdir(),'eb-private-'));
   try {
@@ -63,6 +83,7 @@ test('CLI is redacted by default, including failures, with no executable target 
     assert.equal(parsed.diagnostics.trimWarnings, 1);
     assert.equal(parsed.analysis.json.review, 1);
     assert.ok(parsed.analysis.findings.every(f=>!f.symbol && !f.path && f.method > 0));
+    assert.ok(parsed.analysis.json.setup.findings.every(f=>!f.symbol && !f.path && f.method > 0));
     const forbidden = /Fixture|RevisionStamp|\.invalid|CANARY|sensitive|eb-private-|\.csproj/;
     assert.doesNotMatch(r.stdout+r.stderr, forbidden);
     assert.equal(report(['--build-log',log]).analysis, null);
@@ -74,4 +95,19 @@ test('CLI is redacted by default, including failures, with no executable target 
       assert.doesNotMatch(result.stderr, forbidden);
     }
   } finally { rmSync(dir,{recursive:true,force:true}); }
+});
+
+test('object contract bindings are assembly evidence independent of invocation or root', () => {
+  const full = scan('--symbols').analysis.json.contexts;
+  const summary = Object.fromEntries(full.map(c=>[c.symbol, [c.objectFactories,
+    c.propertyInitializers, c.objectWriters, c.unresolvedBindings]]));
+  assert.deepEqual(summary, {
+    'Fixture.ReportJson':[2,2,2,0],
+    'Fixture.ReadContext':[1,1,0,1],
+    'Fixture.WriteContext':[1,0,1,0]
+  });
+  const redacted = scan('--root','Fixture.RevisionStamp::Create').analysis.json.contexts;
+  assert.deepEqual(redacted, full.map(({symbol,...row})=>row));
+  assert.ok(redacted.every(c=>c.module===1 && c.type>0 && c.typedAccessors>0));
+  assert.equal(new Set(redacted.map(c=>c.type)).size, 3);
 });

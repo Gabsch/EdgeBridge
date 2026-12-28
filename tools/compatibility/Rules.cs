@@ -9,9 +9,17 @@ internal record Observation(string Feature, string Api, string? Contract = null,
 // an application class tells us nothing about its JSON behavior.
 internal static class Rules
 {
-    internal static Observation? Match(Target call, OpCode previous, Target? producer, HashSet<string> contexts)
+    internal static Observation? Match(Target call, OpCode previous, Target? producer, HashSet<string> contexts,
+        bool allocation)
     {
         var (owner, name, signature, args, _) = call;
+        const string options = "System.Text.Json.JsonSerializerOptions";
+        if (allocation && name == ".ctor")
+        {
+            if (owner == options) return new("jsonSetup", "JsonSerializerOptions");
+            // The context's actual type name can contain application data.
+            if (contexts.Contains(owner)) return new("jsonSetup", "JsonSerializerContext subclass");
+        }
         bool json = owner switch
         {
             "System.Text.Json.JsonSerializer" => name is "Serialize" or "SerializeAsync" or
@@ -30,7 +38,6 @@ internal static class Rules
         if (json)
         {
             var parameters = signature.ParameterTypes;
-            const string options = "System.Text.Json.JsonSerializerOptions";
             var contract = parameters.Any(IsTypeInfo) ? "type-info" :
                 parameters.Contains("System.Text.Json.Serialization.JsonSerializerContext") ? "context" :
                 owner == "System.Text.Json.JsonSerializer" && parameters.Length > 0 && parameters[^1] == options &&

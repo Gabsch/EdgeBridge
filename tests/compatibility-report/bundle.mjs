@@ -19,6 +19,13 @@ try {
   assert.equal(first.artifact.httpTransport,true);
   assert.equal(first.artifact.reflectionDefault,false);
   assert.ok(first.analysis.contextTypes > 0 && first.analysis.json.explicitMetadata > 0);
+  const contexts = first.analysis.json.contexts;
+  assert.equal(contexts.length, first.analysis.contextTypes);
+  assert.equal(contexts.reduce((sum,c)=>sum+c.typedAccessors,0), first.analysis.typedAccessors);
+  assert.ok(contexts.some(c=>c.objectFactories>0 && c.objectWriters>0 && c.propertyInitializers>0));
+  assert.ok(contexts.every(c=>!c.symbol));
+  // The document app's static Wire field and generated Default are cached.
+  assert.equal(first.analysis.json.setup.findings.length,0);
   assert.ok(first.analysis.findings.some(f => f.api.endsWith('.PutAsJsonAsync') &&
     f.rule === 'explicit-metadata' && f.reachability === 'possible'));
   for (const feature of ['uploads','authentication','http','configuration'])

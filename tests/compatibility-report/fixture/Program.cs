@@ -48,7 +48,9 @@ public static class Documents
         var factory = http.RequestServices.GetRequiredService<IHttpClientFactory>();
         var result = await AnalyzeAsync(factory, file.Length, http.RequestAborted);
         http.Session.SetString("last", NonJson.Serialize(file.Length));
-        var payload = JsonSerializer.Serialize(result, ReportJson.Default.UploadResult);
+        // Explicit metadata can still be paired with new setup on each request.
+        var wire = new ReportJson(new JsonSerializerOptions { WriteIndented = true });
+        var payload = JsonSerializer.Serialize(result, wire.UploadResult);
         await http.Response.WriteAsync(payload, http.RequestAborted);
     }
 
@@ -92,6 +94,11 @@ internal static class NonJson
 // Additional explicit roots exercise delegates, closed interfaces and JSON-only clients.
 internal static class Controls
 {
+    private static readonly ReportJson Shared = new(new JsonSerializerOptions());
+    public static string Cached(UploadResult value) => JsonSerializer.Serialize(value, Shared.UploadResult);
+    public static string Fresh(UploadResult value) =>
+        JsonSerializer.Serialize(value, new ReportJson().UploadResult);
+
     public static string Capture()
     {
         Func<int, JsonSerializerOptions?, string> serialize = JsonSerializer.Serialize;
@@ -120,3 +127,17 @@ internal sealed class Lifecycle : IHostedService
     public Task StartAsync(CancellationToken token) => Task.CompletedTask;
     public Task StopAsync(CancellationToken token) => Task.CompletedTask;
 }
+
+// Same record, opposite generation choices. Neither context is reached by Main.
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
+[JsonSerializable(typeof(RevisionInput))]
+internal partial class ReadContext : JsonSerializerContext
+{
+    // An indirect assignment gives no evidence that the writer is non-null.
+    internal static System.Text.Json.Serialization.Metadata.JsonObjectInfoValues<RevisionInput>
+        Indirect(Action<Utf8JsonWriter, RevisionInput>? writer) => new() { SerializeHandler = writer };
+}
+
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Serialization)]
+[JsonSerializable(typeof(RevisionInput))]
+internal partial class WriteContext : JsonSerializerContext;

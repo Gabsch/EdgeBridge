@@ -236,7 +236,9 @@ For a single run, pass the property to the publish command.
 dotnet publish -c Release -p:PublishProfile=Cloudflare -p:EdgeBridgeCompatibilityReport=true
 ```
 
-The packaged inspector runs locally after packaging. It prints JSON call counts
+The packaged inspector runs locally after packaging. It prints JSON call counts,
+flags [options and context construction sites](../tools/compatibility/README.md#options-and-context-lifetime)
+on possible paths, inventories [object contracts](../tools/compatibility/README.md#object-contracts),
 and writes a redacted report to
 `$(IntermediateOutputPath)edgebridge-compatibility.json`, typically
 `obj/Release/net10.0/edgebridge-compatibility.json`. The report and inspector
