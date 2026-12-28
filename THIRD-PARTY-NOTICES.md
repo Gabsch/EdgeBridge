@@ -77,11 +77,11 @@ SOFTWARE.
 
 Cloudflare workerd and Node.js are separately installed tools. The Linux quick start uses the npm package `@cloudflare/workerd-linux-64` version `1.20261217.1`. No test tool binaries are included.
 
-## Optional Microsoft routing fixture
+## Optional Microsoft routing and MVC authorization fixtures
 
 [The upstream experiment](experiments/upstream/README.md) downloads pinned
 ASP.NET Core test sources from the .NET Foundation and contributors under
 the [MIT license](https://github.com/dotnet/aspnetcore/blob/da0018c2d2c9d66ceb4a1e4427b1e786c1554d1b/LICENSE.txt).
 The driver verifies and retains that license with the temporary sources.
-The upstream class, fixture and application are fetched on demand. They are
-not shipped in the SDK. Locked test dependencies retain their own licenses.
+The upstream classes, fixtures and applications are fetched on demand.
+They are excluded from the SDK. Locked test dependencies retain their own licenses.

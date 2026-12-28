@@ -1,5 +1,11 @@
-{"target": "TestServer", "cases": 13, "expected": "Passed", "matched": 13}
-{"target": "NegativeControl", "cases": 13, "expected": "Failed", "matched": 13}
-{"target": "Kestrel", "cases": 13, "expected": "Passed", "matched": 13}
-{"target": "workerd", "cases": 13, "expected": "Passed", "matched": 13}
-{"target": "workerd-node", "cases": 13, "expected": "Passed", "matched": 13}
+{"suite": "routing", "target": "TestServer", "cases": 13, "expected": "Passed", "matched": 13}
+{"suite": "routing", "target": "NegativeControl", "cases": 13, "expected": "Failed", "matched": 13}
+{"suite": "routing", "target": "Kestrel", "cases": 13, "expected": "Passed", "matched": 13}
+{"suite": "routing", "target": "workerd", "cases": 13, "expected": "Passed", "matched": 13}
+{"suite": "routing", "target": "workerd-node", "cases": 13, "expected": "Passed", "matched": 13}
+{"suite": "authorization", "target": "WebApplicationFactory", "cases": 2, "expected": "Passed", "matched": 2}
+{"suite": "authorization", "target": "NegativeControl", "cases": 2, "expected": "Failed", "matched": 2}
+{"suite": "authorization", "target": "MissingMessage", "cases": 2, "expected": "Failed", "matched": 2}
+{"suite": "authorization", "target": "Kestrel", "cases": 2, "expected": "Passed", "matched": 2}
+{"suite": "authorization", "target": "workerd", "cases": 2, "expected": "Passed", "matched": 2}
+{"suite": "authorization", "target": "workerd-node", "cases": 2, "expected": "Passed", "matched": 2}

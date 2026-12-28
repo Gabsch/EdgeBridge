@@ -137,6 +137,56 @@ Check(reply.Version == 1 && reply.Status == 201 && reply.Body.SequenceEqual(requ
 Check(reply.Headers["Set-Cookie"].SequenceEqual(["b=2", "a=1"]), "Separate cookies");
 Check(events.SequenceEqual(["second", "first", "fourth", "third", "async-dispose", "sync-dispose"]), "Callback ordering");
 
+// Microsoft's CustomAuthorizationFailureResponse sample writes the forbidden
+// body from OnStarting, after the authorization handler has selected its status.
+var forbidden = await Run(http =>
+{
+    var response = http.Response;
+    response.StatusCode = 403;
+    response.OnStarting(() =>
+    {
+        Check(!response.HasStarted, "Nested flush committed metadata");
+        response.Headers["X-Result"] = "denied";
+        events.Add("headers");
+        return Task.CompletedTask;
+    });
+    response.OnStarting(async () =>
+    {
+        await Task.Yield();
+        await response.BodyWriter.WriteAsync("denied"u8.ToArray());
+        await Throws<InvalidOperationException>(() => response.StartAsync());
+        events.Add("body");
+    });
+    return Task.CompletedTask;
+});
+Check(forbidden.Status == 403 && forbidden.Headers["X-Result"].Single() == "denied" &&
+    forbidden.Body.SequenceEqual("denied"u8.ToArray()) &&
+    events.SequenceEqual(["body", "headers", "async-dispose", "sync-dispose"]), "OnStarting body write");
+
+await Throws<InvalidOperationException>(() => Run(http =>
+{
+    http.Response.OnStarting(async () =>
+    {
+        await http.Response.BodyWriter.WriteAsync("prefix"u8.ToArray());
+        await Throws<InvalidOperationException>(() => http.Response.BodyWriter.WriteAsync(request.Body).AsTask());
+    });
+    return Task.CompletedTask;
+}));
+await Throws<OperationCanceledException>(() => Run(http =>
+{
+    http.Response.OnStarting(() => http.Response.BodyWriter.FlushAsync(new CancellationToken(true)).AsTask());
+    return Task.CompletedTask;
+}));
+await Throws<IOException>(() => Run(http =>
+{
+    http.Response.OnStarting(async () =>
+    {
+        await http.Response.BodyWriter.WriteAsync(request.Body);
+        throw new IOException("Failed after nested flush");
+    });
+    return Task.CompletedTask;
+}));
+
 var empty = request with { Headers = new(), Body = [], CanHaveBody = false };
 await Run(async http =>
 {

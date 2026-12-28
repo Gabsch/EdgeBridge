@@ -19,9 +19,8 @@ PRs #50, #51 and #52 landed in order at `0e7ffef` after the scheduling and HTTP 
 
 - [Ticket authority](experiments/bound-auth/README.md) compares native Data Protection with both local Worker approaches. Plain workerd can verify a session through an explicit service binding while ASP.NET Core keeps authorization. Saved cookies fail after logout across peers. Hosted trust, custody and rotation remain open.
 - [Shared state](experiments/shared-state/README.md) and its [managed caller](experiments/bound-state/README.md) exercise a SQLite-backed Durable Object, concurrent updates, expiration, shared quotas, credential rollover and recovery across local processes. #45 still needs a deployed binding and protected provisioning.
-
 - [Cloudflare inventory](docs/cloudflare-inventory.md) records 18 capability families and their disqualifying cases. The [first provider comparison](experiments/delegation/README.md) found different empty gzip behavior and workload-dependent allocation costs.
-- [Upstream compatibility harness](experiments/upstream/README.md) runs 13 unchanged Microsoft routing cases on TestServer, Kestrel and both local workerd modes. Its transport control requires 13 deliberate failures.
+- [Upstream compatibility harness](experiments/upstream/README.md) runs 13 unchanged routing and two MVC authorization cases on Microsoft’s original test hosts, Kestrel and both local workerd modes. The forbidden-message case exposed a 500 during OnStarting. The adapter now buffers that callback write without restarting the response. Wrong status and missing message controls require 17 deliberate failures.
 - [Microsoft implementation review](docs/microsoft-js.md) traces the loader, timers, cancellation and borrowed buffers to pinned source. Keep private dependencies isolated and ask upstream for the two smallest missing hooks.
 
 ## Product goal
