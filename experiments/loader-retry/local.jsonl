@@ -1,0 +1,8 @@
+{"compat":false,"retry":"default","absent":false,"calls":1,"boot":true}
+{"compat":false,"retry":"default","absent":true,"calls":1,"boot":false}
+{"compat":false,"retry":"off","absent":false,"calls":1,"boot":true}
+{"compat":false,"retry":"off","absent":true,"calls":1,"boot":false}
+{"compat":true,"retry":"default","absent":false,"calls":1,"boot":true}
+{"compat":true,"retry":"default","absent":true,"calls":1,"boot":false}
+{"compat":true,"retry":"off","absent":false,"calls":1,"boot":true}
+{"compat":true,"retry":"off","absent":true,"calls":1,"boot":false}

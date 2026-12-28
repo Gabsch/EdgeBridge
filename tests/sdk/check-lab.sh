@@ -9,5 +9,6 @@ node "$root/src/EdgeBridge.Sdk/pack.mjs" "$PUBLISHED_FRAMEWORK" "$(dotnet --vers
 node verify-modules.mjs sdk-check/server sdk-check/manifest.json
 if [[ "$mode" == integrated ]]; then node --test "$root"/tests/sdk/*.test.mjs; fi
 node "$root/tests/loader-modes/run.mjs" sdk-check "$mode"
+if [[ "$mode" == mono ]]; then node "$root/experiments/loader-retry/check.mjs" sdk-check; fi
 # Build and test the original seven modules for comparison using the same inputs.
 bash "$root/runtime/check.sh"

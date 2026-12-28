@@ -15,6 +15,12 @@ PRs #39, #40, #41 and #42 landed in order at `d3730c8`. The table below describe
 | 0.9 migration | #34, #46, #48, #49 | Analyze an existing project. Run an authenticated document workflow and pinned upstream tests. Minimize private runtime hooks. |
 | 1.0 preview decision | All above | Repeat the deployment and support checks below with a clean consumer. Record exactly which configurations are supported. |
 
+## Provider investigations
+
+- [Cloudflare inventory](docs/cloudflare-inventory.md) records 18 capability families and their disqualifying cases. The [first provider comparison](experiments/delegation/README.md) found different empty gzip behavior and workload-dependent allocation costs.
+- [Upstream compatibility harness](experiments/upstream/README.md) runs 13 unchanged Microsoft routing cases on TestServer, Kestrel and both local workerd modes. Its transport control requires 13 deliberate failures.
+- [Microsoft implementation review](docs/microsoft-js.md) traces the loader, timers, cancellation and borrowed buffers to pinned source. Keep private dependencies isolated and ask upstream for the two smallest missing hooks.
+
 ## Product goal
 
 An application author should be able to keep endpoint registration, middleware, dependency injection, DTOs and business logic together. A launcher selects Kestrel or the Fetch adapter. The [experimental SDK](sdk/README.md) turns `dotnet publish -c Release -p:PublishProfile=Cloudflare` into a local packaging step from the Worker launcher. The solution still uses separate entry points. Package release and provider deployment are separate decisions.
