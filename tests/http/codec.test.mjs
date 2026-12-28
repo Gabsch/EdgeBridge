@@ -48,7 +48,7 @@ test('bounded binary request and response preserve exact octets, including nulls
   assert.deepEqual(new Uint8Array(await response.arrayBuffer()), payload);
   assert.throws(() => createHttpCodec({maxResponseBytes:1}).write(reply('AP8='), 'GET'), error(500));
   assert.throws(() => codec.write({...reply(),version:2}, 'GET'), error(500));
-  assert.throws(() => codec.write(reply('', {'Connection':['close']}), 'GET'), error(500));
+  assert.throws(() => codec.write(reply('', {'Connection':['Upgrade']}), 'GET'), error(500));
   assert.throws(() => codec.write(reply('!!!!'), 'GET'), error(500));
   assert.throws(() => codec.write(reply('', {'x-test':['bad\ncontinuation']}), 'GET'), error(500));
 });
@@ -118,4 +118,61 @@ test('metadata limits and unavailable features fail explicitly', async () => {
   for (const unsupported of [{Upgrade:'websocket'},{Trailer:'Digest'},{'Transfer-Encoding':'gzip'}]) {
     await assert.rejects(codec.read(post(null,unsupported)), error(501));
   }
+});
+
+test('the host owns close and keep-alive, including response fields named by Connection', () => {
+  // Closing a transport is a host decision. Strip these directives instead of failing the reply.
+  const response = codec.write(reply('AQ==', {
+    'X-First':['secret'], Connection:['close, X-FIRST', 'keep-alive, x-last'],
+    'Keep-Alive':['timeout=5'], cOnNeCtIoN:['x-Other'], 'X-Other':['hidden'],
+    'X-Last':['also hidden'], 'X-End-To-End':['visible']
+  }), 'GET');
+  assert.deepEqual([...response.headers], [['x-end-to-end','visible']]);
+  for (const fields of [
+    {Connection:['upgrade']}, {Upgrade:['websocket']}, {Trailer:['Digest']},
+    {'Transfer-Encoding':['chunked']}, {Connection:['not a field']},
+    {Connection:['x-bad'], 'X-Bad':['bad\ncontinuation']},
+    {Connection:['x-bad'], 'X-Bad':[3]}, {Connection:['x-bad'], 'X-Bad':'bad'}
+  ]) assert.throws(() => codec.write(reply('', fields), 'GET'), error(500));
+});
+
+test('each stripped response field counts toward the byte and field limits', () => {
+  const fields = {X:['é'], Connection:['x']};
+  // X: é + CRLF is 7 bytes. Connection: x + CRLF adds 15.
+  assert.equal(createHttpCodec({maxHeaderBytes:22}).write(reply('',fields),'GET').status,200);
+  assert.throws(() => createHttpCodec({maxHeaderBytes:21}).write(reply('',fields),'GET'),error(500));
+  fields.X = Array(99).fill('a');
+  assert.equal(codec.write(reply('',fields),'GET').status, 200);
+  fields.X.push('b');
+  assert.throws(() => codec.write(reply('',fields),'GET'), error(500));
+});
+
+test('only surviving Content-Encoding describes the returned octets', async () => {
+  const fields = {'Content-Encoding':['gzip'], 'Content-Length':['3']};
+  const encoded = codec.write(reply('H4sI', fields), 'GET');
+  assert.equal(encoded.headers.get('content-encoding'),'gzip');
+  assert.deepEqual(new Uint8Array(await encoded.arrayBuffer()), Uint8Array.of(31,139,8));
+  const removed = codec.write(reply('AQ==', {Connection:['content-encoding'],
+    'CONTENT-Encoding':['gzip']}), 'GET');
+  assert.equal(removed.headers.has('content-encoding'),false);
+  assert.deepEqual(new Uint8Array(await removed.arrayBuffer()), Uint8Array.of(1));
+});
+
+test('HEAD and 304 allow representation lengths independent of body bytes but reject malformed metadata', () => {
+  for (const [method,status] of [['HEAD',200], ['GET',304]]) {
+    for (const length of ['0','1234567','9223372036854775807']) {
+      const result = codec.write(reply('', {'Content-Length':[length]}, status), method);
+      assert.equal(result.headers.get('content-length'),length);
+      assert.equal(result.body,null);
+    }
+    for (const values of [[''], ['-1'], ['1.5'], ['+1'], ['bogus'], ['3','3'], ['3, 3'],
+        ['9223372036854775808']])
+      assert.throws(() => codec.write(reply('', {'Content-Length':values}, status), method), error(500));
+  }
+  for (const status of [204, 205])
+    assert.throws(() => codec.write(reply('', {'Content-Length':['bogus']}, status), 'GET'), error(500));
+  for (const values of [['3'], ['1','1'], ['bogus'], ['01']])
+    assert.throws(() => codec.write(reply('AQ==', {'Content-Length':values}), 'GET'), error(500));
+  assert.throws(() => codec.write(reply('AQ==', {'Content-Length':['2'],
+    Connection:['Content-Length']}), 'GET'), error(500));
 });

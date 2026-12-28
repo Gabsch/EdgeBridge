@@ -11,6 +11,10 @@ const utf8 = new TextEncoder();
 const hop = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
   'proxy-connection', 'te', 'trailer', 'transfer-encoding', 'upgrade']);
 
+function unsupportedResponseField(name) {
+  return hop.has(name) && name !== 'connection' && name !== 'keep-alive';
+}
+
 function budget(limit, status) {
   let count = 0;
   return (name, value) => {
@@ -131,7 +135,8 @@ export function createHttpCodec({
     const headers = new Headers();
     const charge = budget(maxHeaderBytes, 500);
     for (const [name, values] of Object.entries(fields)) {
-      if (hop.has(name.toLowerCase()) || !Array.isArray(values)) throw new HttpError(500);
+      if (unsupportedResponseField(name.toLowerCase()) || !Array.isArray(values) || !values.length)
+        throw new HttpError(500);
       for (const value of values) {
         if (typeof value !== 'string') throw new HttpError(500);
         charge(name, value);
@@ -141,12 +146,34 @@ export function createHttpCodec({
     const text = atob(body);
     if (text.length > maxResponseBytes || btoa(text) !== body) throw new HttpError(500);
     const empty = method === 'HEAD' || status === 204 || status === 205 || status === 304;
-    if (status === 204) headers.delete('content-length');
-    if (status === 205 && headers.has('content-length')) headers.set('content-length', '0');
-    if (!empty && headers.has('content-length') && headers.get('content-length') !== String(text.length))
-      throw new HttpError(500);
+    const length = headers.get('content-length');
+    if (length !== null) {
+      if (empty) {
+        // HEAD and 304 may describe a different representation length.
+        if (!/^(0|[1-9]\d{0,18})$/.test(length) || (length.length === 19 && length > '9223372036854775807'))
+          throw new HttpError(500);
+        if (status === 204) headers.delete('content-length');
+        if (status === 205) headers.set('content-length', '0');
+      } else if (length !== String(text.length)) throw new HttpError(500);
+    }
+
+    // Validate and charge the full record before removing connection-local fields.
+    // Fetch merges repeated Connection values and deletes field names case-insensitively.
+    const connection = headers.get('connection');
+    if (connection !== null) {
+      for (const token of connection.toLowerCase().split(',')) {
+        const name = token.trim();
+        if (!name || unsupportedResponseField(name)) throw new HttpError(500);
+        headers.delete(name);
+      }
+      headers.delete('connection');
+    }
+    headers.delete('keep-alive');
     const bytes = empty || !text.length ? null : Uint8Array.from(text, c => c.charCodeAt(0));
-    return new Response(bytes, {status, headers});
+    const init = {status, headers};
+    // The application supplied encoded bytes. Automatic encoding would compress them twice.
+    if (headers.has('content-encoding')) init.encodeBody = 'manual';
+    return new Response(bytes, init);
   }
 
   return {
