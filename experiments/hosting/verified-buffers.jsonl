@@ -1,0 +1,2 @@
+{"role":"buffers","label":"workerd","socket":"app","completed":15,"small":24,"rejected":24,"live":0,"peak":15729268,"abandoned":0,"body":3932416,"scratch":11796480,"snapshot":262144,"transfer":1660256}
+{"role":"buffers","label":"workerd+node","socket":"app","completed":15,"small":24,"rejected":24,"live":0,"peak":15729268,"abandoned":0,"body":3932416,"scratch":11796480,"snapshot":262144,"transfer":1660256}

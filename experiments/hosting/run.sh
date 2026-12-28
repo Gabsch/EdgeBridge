@@ -4,7 +4,7 @@ set -euo pipefail
 kit="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "${1:?pass EdgeBridge checkout path}" && pwd)"
 mode="${2:-all}"
-case "$mode" in all|inbound|outbound|timers) ;; *) echo "Choose all, inbound, outbound or timers" >&2; exit 1 ;; esac
+case "$mode" in all|inbound|outbound|timers|buffers) ;; *) echo "Choose all, inbound, outbound, timers or buffers" >&2; exit 1 ;; esac
 scratch="$(mktemp -d)"
 trap 'rm -rf -- "$scratch"' EXIT
 root="$scratch/source"
@@ -40,11 +40,18 @@ cat > NuGet.Config <<'CONFIG'
 CONFIG
 dotnet new install "$root/sdk/template"
 bundle=bin/Release/net10.0/publish/edgebridge
-for role in inbound outbound timers; do
+for role in inbound outbound timers buffers; do
   if [[ "$mode" != all && "$role" != "$mode" ]]; then continue; fi
   cd "$scratch"
   dotnet new edgebridge -n TransportCheck -o "$role" --edgebridgeVersion "$version"
   cd "$role"
+  if [[ "$role" == buffers ]]; then
+    cp "$kit/Buffers.cs" Worker/
+    echo 'using EdgeBridge.Hosting; using TransportCheck; WorkerHost.Configure(b => b.Services.AddHelloApi(), Buffers.Map);' > Worker/Program.cs
+    dotnet publish Worker -c Release -p:PublishProfile=Cloudflare
+    node "$kit/launch.mjs" "$role" "Worker/$bundle" >&3 2>&1
+    continue
+  fi
   cp "$kit/${role^}.cs" App/BoundaryProbe.cs
   cat > Kestrel/Program.cs <<'CS'
 using TransportCheck;

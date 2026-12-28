@@ -76,21 +76,26 @@ public static partial class SampleWorker
     public static void Cancel(string id) => Requests.Cancel(id);
 
     [JSExport]
+    public static void ReleaseTransfer(string id, bool retired) =>
+        Host.Value.GetAwaiter().GetResult().ReleaseTransfer(id, retired);
+
+    [JSExport]
     public static int ActiveCount() => Requests.ActiveCount;
 
     // Comparison only. Exercise the same application without the owner context.
     [JSExport]
     public static Task<string> Dispatch(string id, string wire) =>
-        Requests.DispatchDirectAsync(id, aborted => DispatchCore(id, wire, aborted));
+        Requests.DispatchDirectAsync(id, aborted => DispatchCore(id, wire, aborted, direct: true));
 
-    private static async Task<string> DispatchCore(string id, string wire, CancellationToken aborted)
+    private static async Task<string> DispatchCore(string id, string wire, CancellationToken aborted, bool direct = false)
     {
         if (!Host.IsValueCreated || !Host.Value.IsCompletedSuccessfully)
             throw new InvalidOperationException("The ASP.NET Core host is not ready.");
         var server = await Host.Value;
         var request = JsonSerializer.Deserialize(wire, WireJson.Default.FetchRequest)
             ?? throw new JsonException("Missing HTTP request.");
-        var response = await server.DispatchAsync(id, request, aborted);
+        var response = direct ? await server.DispatchAsync(id, request, aborted)
+            : await server.DispatchForTransferAsync(id, request, aborted);
         return JsonSerializer.Serialize(response, WireJson.Default.FetchReply);
     }
 

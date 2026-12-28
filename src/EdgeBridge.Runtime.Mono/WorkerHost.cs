@@ -113,6 +113,10 @@ public static partial class WorkerHost
     public static void Cancel(string id) => Requests.Cancel(id);
 
     [JSExport]
+    public static void ReleaseTransfer(string id, bool retired) =>
+        Host.Value.GetAwaiter().GetResult().ReleaseTransfer(id, retired);
+
+    [JSExport]
     public static int ActiveCount() => Requests.ActiveCount;
 
     private static async Task<string> DispatchAsync(string id, string wire, CancellationToken aborted)
@@ -122,7 +126,7 @@ public static partial class WorkerHost
         var request = JsonSerializer.Deserialize(wire, WorkerWireJson.Default.FetchRequest)
             ?? throw new JsonException("Missing HTTP request.");
         var server = await Host.Value;
-        var response = await server.DispatchAsync(id, request, aborted);
+        var response = await server.DispatchForTransferAsync(id, request, aborted);
         return JsonSerializer.Serialize(response, WorkerWireJson.Default.FetchReply);
     }
 
