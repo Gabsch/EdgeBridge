@@ -144,6 +144,23 @@ intact, including function names. Revalidate this adapter on any runtime
 upgrade. Do not rely on work running after the request or on an idle
 isolate to deliver background callbacks. See the [timer decision](../docs/decisions/0008-managed-wakes.md).
 
+## Configuration, authentication and uploads
+
+The [configuration fixture](../experiments/configuration/README.md) shows how
+to load public defaults explicitly and bind nested options. It uses synthetic
+deployment values and supplies no secret provider. The Worker does not load
+appsettings files automatically.
+
+The [state checks](../experiments/state/README.md) found that the tested ASP.NET
+Core authentication cookie cannot be issued or read on this Worker build.
+The framework Data Protection provider requires AES support unavailable here.
+Keep features that depend on that cookie disabled. The SDK offers no automatic
+authentication fallback. In-process caches and rate limits are per isolate.
+
+The 64 KiB inbound limit applies to the complete multipart request. For gzip,
+set the expanded limit in the application and register the decompression
+middleware explicitly. See [upload and rewind checks](../experiments/hosting/README.md#verify-decompression-multipart-binding-and-rewind).
+
 ## Application policy and JSON
 
 The Worker uses `WebApplication.CreateEmptyBuilder`. Supply configuration
