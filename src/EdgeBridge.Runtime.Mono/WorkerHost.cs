@@ -9,7 +9,9 @@ using System.Threading.Tasks;
 using EdgeBridge.AspNetCore;
 using EdgeBridge.Runtime.Mono;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.HostFiltering;
 using Microsoft.Extensions.DependencyInjection;
 
 [assembly: System.Runtime.Versioning.SupportedOSPlatform("browser")]
@@ -51,6 +53,9 @@ public static partial class WorkerHost
         return true;
     }
 
+    [JSImport("abort", "edgebridge")]
+    internal static partial void Abort(string id);
+
     [JSImport("hostStarted", "edgebridge")]
     internal static partial void HostStarted();
 
@@ -58,11 +63,21 @@ public static partial class WorkerHost
         Action<WebApplication> configureApp)
     {
         var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions { ContentRootPath = "/" });
-        var server = new FetchServer();
+        var server = new FetchServer(maxReservationBytes: 3 * 256 * 1024, onAbort: Abort);
         builder.Services.AddSingleton<IServer>(server);
         builder.Services.AddScoped<RequestOrigin>();
         builder.Services.AddScoped<IWorkerOrigin>(sp => sp.GetRequiredService<RequestOrigin>());
         configureBuilder(builder);
+        // The empty builder has no default host filter. Honor an explicit
+        // startup policy with the framework implementation, ahead of routing.
+        var hosts = builder.Configuration["AllowedHosts"];
+        if (!string.IsNullOrWhiteSpace(hosts))
+        {
+            var allowed = hosts.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (allowed.Length == 0) throw new InvalidOperationException("Empty AllowedHosts policy.");
+            builder.Services.Configure<HostFilteringOptions>(options => options.AllowedHosts = allowed);
+            builder.Services.AddSingleton<IStartupFilter>(new HostPolicy());
+        }
         var app = builder.Build();
         try
         {
@@ -112,6 +127,15 @@ public static partial class WorkerHost
 
     [JSImport("read", "edgebridge")]
     internal static partial Task<string> Read(string requestId);
+
+    private sealed class HostPolicy : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.UseHostFiltering();
+            next(app);
+        };
+    }
 
     private sealed class RequestOrigin : IWorkerOrigin
     {

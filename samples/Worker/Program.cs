@@ -30,13 +30,16 @@ public static partial class SampleWorker
         return true;
     }
 
+    [JSImport("abort", "edgebridge")]
+    internal static partial void Abort(string id);
+
     [JSImport("hostStarted", "edgebridge")]
     internal static partial void HostStarted();
 
     private static async Task<FetchServer> StartAsync()
     {
         var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions { ContentRootPath = "/" });
-        var server = new FetchServer();
+        var server = new FetchServer(maxReservationBytes: 3 * 256 * 1024, onAbort: Abort);
         builder.Services.AddSingleton<IServer>(server);
         builder.Services.AddScoped<WorkerIo>();
         builder.Services.AddScoped<ISampleIo>(services => services.GetRequiredService<WorkerIo>());

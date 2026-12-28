@@ -20,10 +20,21 @@ if (mode === 'orders') assert.ok(assemblies.some(n => n.startsWith('SharedApi.')
 const key = product => '/io/Stock' + Buffer.from(product).toString('hex').toUpperCase();
 const item = 'Lager | 東京';
 const outage = 'Offline8';
-const origin = `export default {fetch(r) {
+const origin = `export default {fetch(r, env) {
   const path = new URL(r.url).pathname;
   console.log('STOCK=' + path);
   if (r.method !== 'GET') throw Error('Expected inventory GET');
+  if (path === '/io/Blocked') {
+    const gate = Promise.withResolvers();
+    return new Response(new ReadableStream({
+      type: 'bytes',
+      async pull() {
+        await env.APP.fetch('https://sample.invalid/signal');
+        await gate.promise;
+      },
+      cancel() { console.log('READ_CANCELLED'); gate.resolve(); }
+    }));
+  }
   if (path === '/io/Abandon') return new Response('stale');
   if (path === '/io/Retry') return new Response('fresh');
   if (path === '${key(item)}') return new Response('2');
@@ -45,8 +56,10 @@ async function probe(controller, env) {
   });
   if (env.MODE === 'minimal') return send('/hello/EdgeBridge');
   if (env.MODE === 'retry') {
-    const r = await env.APP.fetch('https://sample.invalid/retry');
-    console.log('RESULT=' + JSON.stringify({status:r.status, data:await r.text()}));
+    for (const path of ['/abort-read','/retry']) {
+      const r = await env.APP.fetch('https://sample.invalid' + path);
+      console.log('RESULT=' + JSON.stringify({status:r.status, data:await r.text()}));
+    }
     return;
   }
   if (env.MODE === 'unbound') {
@@ -65,8 +78,9 @@ function check(logs, scenario) {
   const rows = [...logs.matchAll(/RESULT=(.+)/g)].map(m => JSON.parse(m[1]));
   const calls = [...logs.matchAll(/STOCK=(\S+)/g)].map(m => m[1]);
   if (scenario === 'retry') {
-    assert.deepEqual(rows, [{status:200, data:'fresh'}], logs);
-    return assert.deepEqual(calls, ['/io/Abandon','/io/Retry']);
+    assert.match(logs, /READ_CANCELLED/);
+    assert.deepEqual(rows, [{status:499, data:''}, {status:200, data:'fresh'}], logs);
+    return assert.deepEqual(calls, ['/io/Blocked','/io/Abandon','/io/Retry']);
   }
   const expected = {minimal:[200], orders:[405,201,409,502,201], unbound:[502,200]}[scenario];
   assert.deepEqual(rows.map(r => r.status), expected, logs);
@@ -113,11 +127,13 @@ try {
     const flags = ['new_module_registry','enable_request_signal'];
     if (compat) flags.push('nodejs_compat');
     const binding = scenario === 'unbound' ? '' : '(name="ORIGIN",service="inventory")';
+    const callback = scenario === 'retry' ? '(name="APP",service="app")' : '';
     const date = 'compatibilityDate="2026-01-01"';
     writeFileSync(join(dir,'test.capnp'), `using W = import "/workerd/workerd.capnp";
       const config :W.Config = (services=[
         (name="app",worker=(${date},compatibilityFlags=${JSON.stringify(flags)},modules=[${modules.join(',')}],bindings=[${binding}])),
-        (name="inventory",worker=(${date},modules=[(name="origin.js",esModule=${JSON.stringify(origin)})])),
+        (name="inventory",worker=(${date},modules=[(name="origin.js",esModule=${JSON.stringify(origin)})],
+          bindings=[${callback}])),
         (name="runner",worker=(${date},modules=[(name="runner.js",esModule=${JSON.stringify('export default {test:'+probe+'};')})],
           bindings=[(name="APP",service="app"),(name="MODE",text="${scenario}"),(name="ITEM",text="${item}"),(name="OUTAGE",text="${outage}")]))
       ]);`);
