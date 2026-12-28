@@ -9,9 +9,34 @@ from unittest.mock import patch
 import hosted
 import report
 import run
+import scheduler
+import timers
 
 
 class Controls(unittest.TestCase):
+    def test_scheduler_input_identity(self):
+        greeting = json.loads((scheduler.results / 'guarded-hello.json').read_text())
+        greeting['stock'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'Different ASP.NET Core input bundle'):
+            scheduler.greeting(greeting)
+        orders = json.loads((scheduler.results / 'orders-scheduling.json').read_text())
+        orders['sha256']['dispatch.mjs'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'Different orders input modules'):
+            scheduler.orders(orders)
+
+    def test_disposable_scheduler_controls(self):
+        source = Path(__file__).resolve().parents[1] / 'src/EdgeBridge.Runtime.Mono'
+        original = (source / 'dispatch.mjs').read_text()
+        with tempfile.TemporaryDirectory() as temp:
+            for name in ('stock', 'checkpoint', 'immediate', 'guarded'):
+                root = Path(temp) / name
+                root.mkdir()
+                code = timers.policy(original, name)
+                self.assertEqual(code == original, name == 'stock')
+                (root / 'dispatch.mjs').write_text(code)
+                (root / 'startup.mjs').write_bytes((source / 'startup.mjs').read_bytes())
+                timers.check_cancellation(root, name)
+
     def test_wire(self):
         async def receive(body):
             reader = asyncio.StreamReader()

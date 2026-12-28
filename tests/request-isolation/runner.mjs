@@ -16,7 +16,10 @@ export default {
       requests.push(path);
       const res = await env.LAB.fetch(url + path);
       const text = await res.text();
-      if (res.status === 504 && env.SCHEDULER === 'public') return false;
+      if (res.status === 504 && env.SCHEDULER === 'public') {
+        check(text === '', 'Unexpected timeout payload');
+        return false;
+      }
       check(res.status === status, path + ' HTTP ' + res.status + ' ' + text.slice(0, 100));
       // A completion exception may discard the entire response, including headers.
       if (key === null) return true;
@@ -120,14 +123,8 @@ export default {
     }));
     if (env.SCHEDULER === 'public' && !complete) {
       const entries = await (await env.ORIGIN.fetch(url + '/counts')).json();
-      check(count === 2 && scopes.size === 1 && retired && timings.length === 1,
-        'Public scheduling changed. Reassess the diagnostic control.');
-      check(entries.Warm === 1 && Object.keys(entries).length === 1 && timeoutsAt[0].path === '/api/io/SlowA',
-        'Unexpected origin progress during public scheduling');
-      check(timeoutsAt[0].trace.join() === 'start,dispatch,timeout,retire,finish',
-        'Unexpected public timeout stage: ' + JSON.stringify(timeoutsAt));
-      check(last.active === 0 && last.queued === 0 && last.running === 0 && last.managed === 1,
-        'Unexpected disposition after public timeout: ' + JSON.stringify(last));
+      check(retired && timings.length === 1, 'Expected exactly one public stall and retirement');
+      checkPublicStall({ requests, trace, entries, scopes, live, blocked });
     }
     const { active, queued, running, managed } = last;
     console.log('ISOLATION=' + JSON.stringify({
@@ -136,3 +133,41 @@ export default {
     }));
   }
 };
+
+// The unpumped legacy export can lose a wake after any drained request.
+// Require the entire prior history and the precise pre-I/O retirement.
+export function checkPublicStall({ requests, trace, entries, scopes, live, blocked }) {
+  const starts = trace.filter(e => e.type === 'start');
+  const previous = requests.slice(0, -1);
+  check(previous[0] === '/api/io/Warm' && starts.length === requests.length, 'Missing completed warm-up');
+  check(scopes.size === previous.filter(p => p !== '/api/completion-fault').length,
+    'Missing prior scope');
+  const expected = new Map();
+  for (const [i, path] of requests.entries()) {
+    const id = starts[i].id;
+    const steps = trace.filter(e => e.id === id).map(e => e.op ? e.type + '/' + e.op : e.type);
+    if (i === previous.length) {
+      check(steps.join() === 'start,dispatch,timeout,retire,finish', 'Unexpected stall stage: ' + steps);
+      continue;
+    }
+    const operations = ['start', 'dispatch'];
+    if (path !== '/api/completion-fault') {
+      const key = path.slice('/api/io/'.length);
+      expected.set(key, (expected.get(key) ?? 0) + 1);
+      operations.push('enqueue/open', 'run/open');
+      if (key !== 'FaultA') operations.push('enqueue/read', 'run/read');
+    }
+    operations.push('finish');
+    check(steps.join() === operations.join(), 'Unexpected prior operations for ' + path);
+  }
+  check(Object.keys(entries).length === expected.size &&
+    [...expected].every(([key, n]) => entries[key] === n), 'Unexpected origin progress');
+  const drained = trace.at(-6);
+  check(drained?.type === 'finish' && drained.active === 0 && drained.queued === 0 &&
+    drained.running === 0 && drained.managed === 0, 'Previous work still pending');
+  const final = trace.slice(-5);
+  check(final.every((e, i) => e.id === starts.at(-1).id && e.active === (i < 4 ? 1 : 0) &&
+    e.queued === 0 && e.running === 0), 'Stall was not isolated');
+  check(live === 0 && blocked === 0 && final.at(-1).managed === 1,
+    'Unexpected disposition after public timeout');
+}

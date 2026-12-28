@@ -28,6 +28,8 @@ The default launcher uses public synchronization and JS interop APIs. No EdgeBri
 - The scheduler covers continuations that capture its context. Thread-pool work, arbitrary `ConfigureAwait(false)` chains, parallel or detached tasks, general outbound clients and streaming to a caller remain outside the tested contract. The sample uses [bounded request and response buffers](0004-bounded-http.md). The separate test-origin response is read as text.
 - The owner loop polls with `scheduler.wait(1)`. The checks establish ownership and cleanup for these paths. CPU cost, fairness, provider limits and throughput need independent measurement.
 
+The [guarded dispatch decision](0007-guarded-dispatch.md) records the opt-in first tick, cancellation control and sustained orders comparison.
+
 ## Reproduction
 
 Run `bash tests/compatibility/run.sh` after installing the pinned workerd as described in the [README](../../README.md). Run `bash eng/verify.sh` for the older failing control as well. The local environment uses Linux x64, SDK 10.0.405, .NET and ASP.NET Core 10.0.16, Node 24.24.0, workerd 1.20261217.1 and V8 16.0.141.12. The ownership suites set compatibility date 2026-01-01 and explicitly enable `new_module_registry` and `enable_request_signal`, with and without `nodejs_compat`.
@@ -37,7 +39,7 @@ Run `bash tests/compatibility/run.sh` after installing the pinned workerd as des
 | [Default export](../../tests/request-isolation/README.md) | Two waves of 16 simultaneous requests and one recovery. 33 distinct scopes and 33 disposals. |
 | Owner scheduler | Three controlled overlaps, including identical inputs and an upstream fault. B enqueues its read on B's turn. A completion callback throws and the next call succeeds. 12 creations, 12 disposals and zero tracked work. |
 | Legacy scheduler with the private call | A advances B. The owner queue handles both operations in the correct invocation. Same 12 successful lifecycle checks. |
-| Legacy asynchronous export with event-loop waits alone | Natural SDK timers can complete a full, drained run without manual ticks. The alternative observed outcome is a second-dispatch stall before the origin call, with two creations, one disposal, retirement and a rejected retry. The fixture checks the exact outcome in a separate process. |
+| Legacy asynchronous export with event-loop waits alone | Natural SDK timers can complete a full, drained run without manual ticks. A later request can also stall before its first origin call after all earlier requests drain. The diagnostic requires exactly one undrained final scope, retirement and a rejected retry. The fixture checks the exact outcome in a separate process. |
 | [Live loopback sockets](../../tests/disconnect/README.md) | TCP resets during shared preflight, before origin headers and during an active response read. The two interrupted handlers observe cancellation. An overlapping origin request survives cancellation of its neighbor. Six distinct scopes are disposed once. Successful recovery and zero tracked work. |
 
 Revisit the scheduler when the runtime, loader, compatibility flags or async workload change. Keep API compatibility, resource budgets and the separately authorized deployment checks independent. The earlier hosted observation used the original lab.

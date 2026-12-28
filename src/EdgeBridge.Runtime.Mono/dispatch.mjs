@@ -5,9 +5,10 @@ import { createStartup } from './startup.mjs';
 // Only the original dispatch loop has access to execute(), its signal and I/O.
 export function createDispatcher(initialize, {
   prepare, onStartupFailure, timeoutMs = 10000, graceMs = 1000,
-  maxActive = 64, allowPump = () => true, onEvent,
+  maxActive = 64, guardedDispatch = false, allowPump = () => true, onEvent,
   wait = () => scheduler.wait(1)
 } = {}) {
+  if (typeof guardedDispatch !== 'boolean') throw TypeError('Expected boolean guardedDispatch');
   const owners = new Map();
   for (const limit of [maxActive, timeoutMs, graceMs]) {
     if (!Number.isSafeInteger(limit) || limit < 1) throw Error('Invalid dispatcher limit');
@@ -124,8 +125,12 @@ export function createDispatcher(initialize, {
         result => { settled = true; reply = result; },
         error => { settled = true; failure = error; });
 
+      // Only a first tick without pending I/O may run immediately. Let
+      // cancellation reach a queued import and yield on every later turn.
+      let first = guardedDispatch;
       while (!settled || box.job) {
-        await wait();
+        if (!first || box.job) await wait();
+        first = false;
         if (box.aborted) stop(499);
         if (box.closed && Date.now() - cancelAt >= graceMs && (!settled || box.job)) {
           // A timeout cannot stop arbitrary managed code. Fail closed instead
@@ -141,6 +146,7 @@ export function createDispatcher(initialize, {
             observe('pump', id);
             invocation.pump();
           } finally { pumping = null; }
+          if (guardedDispatch) await Promise.resolve(); // Observe response.then before scheduling another timer.
           if (box.aborted) stop(499);
         }
       }

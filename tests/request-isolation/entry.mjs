@@ -58,9 +58,9 @@ function createObservedWorker(mode) {
       activeCount: () => SampleWorker.ActiveCount()
     };
   };
-  if (mode === 'public') return createWorker({ driver, onEvent, timeoutMs: 1500 });
+  if (mode === 'public') return createWorker({ driver, onEvent, timeoutMs: 3000 });
   return createWorker({
-    driver, onEvent, timeoutMs: 1500,
+    driver, onEvent, timeoutMs: 3000,
     // Force A to advance B until B queues its own read. B still runs its own I/O.
     allowPump(id) {
       // Warm both legacy drivers on the same natural scheduling path. An

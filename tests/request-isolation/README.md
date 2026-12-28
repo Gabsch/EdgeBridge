@@ -23,7 +23,7 @@ the new module registry and request signals enabled in both configurations.
 | `burst` | Unwrapped default export of the built `index.js` | Two waves of 16 simultaneous requests plus one recovery request. All 33 responses and scope lifetimes match. |
 | `owner` | Factory with observation only. The default driver calls synchronous managed `Start` and `Tick` exports with an invocation-specific synchronization context. | For each pair, B enqueues its read during B's own turn. No scheduling intervention. |
 | `mono` | Test-only driver using asynchronous `Dispatch` and the private Mono background executor. | For each pair, A advances B's continuation until B enqueues a read. B still executes its own I/O. |
-| `public` | Same test-only asynchronous driver, with the private pump disabled. | Either a full pass with no manually pumped reads, or the precise second-dispatch stall below. |
+| `public` | Same test-only asynchronous driver, with the private pump disabled. | Either a full pass with no manually pumped reads, or the precise stall before host I/O described below. |
 
 The default export has no wrapper, hooks or scheduling options. Both burst
 waves reuse the same input keys. Distinct arrival numbers in the origin
@@ -64,12 +64,23 @@ end of warm-up can vary. A full pass requires all 12 dispatches, all scope
 and cleanup checks, zero manual ticks and every read queued outside a
 manual turn. The runner records that outcome as `pass`.
 
-The only accepted `timeout` is the observed second-dispatch stall. Warm-up
-must complete. The second request must stall after managed dispatch, before
-any second origin request or open operation. The 1,500 ms timeout must be
-followed by isolate retirement, a 503 on retry, two scope creations, one
-disposal and one remaining managed request. Any other partial result fails.
-This comparison concerns the older asynchronous export only.
+The only accepted `timeout` follows a fully drained request. This stall
+appeared at dispatch 2 in the original comparison. CI later stopped after
+nine completed requests. Local replays reproduced the same event sequence
+at dispatches 10 and 11. An ordinal cannot identify the failure reliably.
+
+Every previous response must match. Verify all corresponding open and read
+events and exact origin counts, including the duplicate key and failed
+origin. The last completed request must leave zero active, queued, running
+and managed work. The next invocation must be alone and produce exactly
+start, dispatch, timeout, retire and finish, with no I/O. Require one
+remaining managed request, disposal of every earlier scope, an empty 504
+and a rejected 503 retry. Startup failure, a stall after open or a timeout
+while a sibling is active still fails. Neither production mode may time out.
+
+The two legacy drivers allow 3 seconds per request to accommodate cold
+startup. The origin barrier allows 6,000 wait turns to outlast the deadline
+and one-second grace period. No runtime deadline was changed.
 
 Every process has a separate 30-second upper bound. Process duration includes
 launch and fixture overhead and is unsuitable for latency comparisons.
