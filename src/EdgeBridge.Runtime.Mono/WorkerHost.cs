@@ -141,9 +141,11 @@ public static partial class WorkerHost
         };
     }
 
-    private sealed class RequestOrigin : IWorkerOrigin
+    private sealed partial class RequestOrigin : IWorkerOrigin
     {
-        public string? Id { private get; set; }
+        // The host initializes this scoped identity before application middleware
+        // can change the diagnostic TraceIdentifier.
+        public string? Id { get; set; }
         private bool busy;
 
         public async Task<string> ExchangeAsync(string key, CancellationToken cancellationToken,

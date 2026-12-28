@@ -1,6 +1,6 @@
 # EdgeBridge roadmap
 
-**28 December 2026.** The hosting boundary, scheduling experiments, native Base64 and compatibility probes are on main. Keep the existing scheduler as the default. The [timer adapter](docs/decisions/0008-managed-wakes.md) now passes the local request lifetime checks. Next, qualify outbound HTTP under overlap and verify both behaviors on the target host. Continue source trials and hold the public package preview.
+**28 December 2026.** The hosting boundary, scheduling experiments, native Base64 and compatibility probes are on main. Keep the existing scheduler as the default. The [timer adapter](docs/decisions/0008-managed-wakes.md) and [opt-in HTTP handler](docs/decisions/0009-owner-http.md) pass local request lifetime checks. Next, measure aggregate admission and verify the binding and timers on intended deployment hosts. Continue source trials and hold the public package preview.
 
 ## Product goal
 
@@ -63,9 +63,9 @@ The [local experiments](experiments/hosting/README.md) use the same application 
 
 | Order | Work | Evidence needed |
 | --- | --- | --- |
-| First | [#35](https://github.com/Gabsch/EdgeBridge/issues/35) Managed timers | Reproduce lost delays after a completed invocation without outbound I/O. Trace scheduling and cancellation. Check timeouts under overlap, bounded cleanup and owner identity. |
-| Next | [#29](https://github.com/Gabsch/EdgeBridge/issues/29) HttpClient | Preserve named clients and delegating handlers. Check partial responses, concurrent reads, client deadlines, disconnects and neighbor recovery. The existing inventory binding has a narrower contract. |
-| In parallel | [#28](https://github.com/Gabsch/EdgeBridge/issues/28) Aggregate admission | At 64 owners the two response arrays alone could reach 64 MiB. Measure live reservations, snapshots, transport copies and disposal. Reject excess work predictably without letting owners block each other while holding partial reservations. |
+| Local checks pass | [#35](https://github.com/Gabsch/EdgeBridge/issues/35) Managed timers | Preserve the disposed-timer regression, overlap, cancellation and cleanup in CI. Recheck on hosted targets and when upgrading Mono. |
+| Local checks pass | [#29](https://github.com/Gabsch/EdgeBridge/issues/29) HttpClient | The selected factory clients use one service binding. Verify the deployment can provide it. The default browser transport still fails under overlap. |
+| Next | [#28](https://github.com/Gabsch/EdgeBridge/issues/28) Aggregate admission | At 64 owners the two response arrays alone could reach 64 MiB. Measure live reservations, snapshots, transport copies and disposal. Reject excess work predictably without letting owners block each other while holding partial reservations. |
 | In parallel | [#30](https://github.com/Gabsch/EdgeBridge/issues/30) Configuration and [#31](https://github.com/Gabsch/EdgeBridge/issues/31) state | Compare a normal ASP.NET Core builder with the Worker launcher. Check provider precedence, restart behavior, key persistence, cookies and authentication across independent isolates. |
 | Harden | [#32](https://github.com/Gabsch/EdgeBridge/issues/32) Inbound bodies | Turn expanded JSON limits, multipart overhead, rewind and cleanup into repeatable regressions. Extend the synthetic controls to cancellation, malformed input and overlap. |
 | Explore | [#33](https://github.com/Gabsch/EdgeBridge/issues/33) On-demand reads | Compare eager buffering with bounded lazy reads. Preserve body detection, early rejection, rewind, ownership and cancellation. |

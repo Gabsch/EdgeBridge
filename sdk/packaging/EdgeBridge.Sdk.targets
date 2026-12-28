@@ -19,6 +19,9 @@
     <Reference Include="$(AspNetShared)/*.dll" Private="true" />
     <Compile Include="$(_EdgeBridgeMono)/src/RequestScheduler.cs" Link="EdgeBridge/RequestScheduler.cs" />
     <Compile Include="$(_EdgeBridgeMono)/src/WorkerHost.cs" Link="EdgeBridge/WorkerHost.cs" />
+    <!-- The launcher assembly is a linker root. Keep the optional HTTP transport out of other launchers. -->
+    <Compile Include="$(_EdgeBridgeMono)/src/OwnerHttp.cs" Link="EdgeBridge/OwnerHttp.cs"
+             Condition="'$(EdgeBridgeHttpClient)' == 'true'" />
   </ItemGroup>
   <Import Project="$(_EdgeBridgeTools)/InProcessWasm.targets"
           Condition="'$(InProcessWasm)' == 'true' and '$(ExcludeRestorePackageImports)' != 'true'
@@ -64,7 +67,7 @@
           DestinationFolder="$(_EdgeBridgeNotices)/mono" />
     <Copy SourceFiles="$(PkgMicrosoft_NET_Sdk_WebAssembly_Pack)/THIRD-PARTY-NOTICES.TXT"
           DestinationFolder="$(_EdgeBridgeNotices)/wasm-sdk" />
-    <Exec Command="node &quot;$(_EdgeBridgeTools)/pack.mjs&quot; &quot;$(_EdgeBridgePublishDir)wwwroot/_framework&quot; &quot;$(NETCoreSdkVersion)&quot; consumer &quot;$(_EdgeBridgeDest)&quot; &quot;$(AssemblyName)&quot; &quot;$(_EdgeBridgeMono)/modules&quot; &quot;$(_EdgeBridgeCloudflare)/modules&quot; &quot;@VERSION@&quot;" />
+    <Exec Command="node &quot;$(_EdgeBridgeTools)/pack.mjs&quot; &quot;$(_EdgeBridgePublishDir)wwwroot/_framework&quot; &quot;$(NETCoreSdkVersion)&quot; consumer &quot;$(_EdgeBridgeDest)&quot; &quot;$(AssemblyName)&quot; &quot;$(_EdgeBridgeMono)/modules&quot; &quot;$(_EdgeBridgeCloudflare)/modules&quot; &quot;@VERSION@&quot; &quot;$(EdgeBridgeHttpClient)&quot;" />
     <Message Importance="high" Text="EdgeBridge Worker -> $(EdgeBridgeOutput)" />
   </Target>
 </Project>

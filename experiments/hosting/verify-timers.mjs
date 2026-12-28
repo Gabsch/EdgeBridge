@@ -5,12 +5,12 @@ import { setTimeout as pause } from 'node:timers/promises';
 
 const deadline = 4000;
 
-export function verifyWrapper(guardedDispatch) {
+export function verifyWrapper(guardedDispatch, http = false) {
   return `import { createWorker } from './index.js';
     const stats = {start:0,finish:0,cancel:0,timeout:0,retire:0};
     const app = createWorker({timeoutMs:${deadline}, guardedDispatch:${guardedDispatch}, onEvent(e) {
       if (Object.hasOwn(stats, e.type)) stats[e.type]++;
-      if (e.type === 'finish') stats.pending = [e.active,e.queued,e.running,e.managed];
+      if (e.type === 'finish') stats.pending = [e.active,e.queued,e.running,e.managed${http ? ',e.exchanges' : ''}];
     }});
     export default {
       fetch(req, env, ctx) {

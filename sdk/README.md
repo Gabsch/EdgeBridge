@@ -88,7 +88,44 @@ service binding for `/io/{key}` with 1 to 1,024 alphanumeric characters and
 accepts at most 1,024 bytes of UTF-8. Requests are sequential within an
 invocation. The host request token drives cancellation. The sample reports
 502 for a missing binding. This is a narrow adapter for demonstrating
-request ownership. It does not implement a general HttpClient transport.
+request ownership. It is independent of the named HTTP client binding below.
+
+## Send HTTP through a service binding
+
+The Worker launcher can opt in to an asynchronous primary handler for
+specific factory clients. In the Worker project add this property.
+
+```xml
+<PropertyGroup>
+  <EdgeBridgeHttpClient>true</EdgeBridgeHttpClient>
+</PropertyGroup>
+```
+
+In the launcher's registration delegate, keep the application's original
+`AddHttpClient` registrations and add the binding **after** them. For a
+client named `catalog` pointing at `https://catalog.example.org/api/`,
+the additional line is
+
+```csharp
+builder.Services.AddEdgeBridgeHttpClient("catalog", new Uri("https://catalog.example.org/"));
+```
+
+Import `EdgeBridge.Hosting` in the launcher. Bind `HTTP_ORIGIN` to the intended
+service in the Worker deployment. The URI identifies the allowed scheme, host
+and port. The service binding determines the destination. The handler keeps
+an existing base path, timeout, headers and delegating handlers. It replaces
+the primary handler, so review any previous primary-handler configuration.
+Kestrel keeps its normal registration. Unselected clients and direct
+`new HttpClient()` calls still use their original transport and can fail
+under Worker overlap.
+
+Only use selected clients within an active request. Pass the caller token to
+both the send and body reads with `ResponseHeadersRead`. Always dispose the
+response. All selected names share one authority and eight concurrent exchanges
+per inbound request. Uploads are buffered up to 64 KiB. Reads are asynchronous,
+up to 256 KiB per response. No automatic redirects, cookies or decompression.
+See the [contract and local evidence](../docs/decisions/0009-owner-http.md)
+before trying an existing application. Hosted qualification is still open.
 
 ## Request timers
 
