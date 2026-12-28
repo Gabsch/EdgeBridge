@@ -64,7 +64,8 @@ public static class Probe
         using var client = factory.CreateClient(Name);
         using var content = new StringContent(http.Request.Cookies[Cookie]!);
         using var reply = await client.PostAsync("logout", content, http.RequestAborted);
-        if (reply.StatusCode != HttpStatusCode.OK || (await reply.Content.ReadAsByteArrayAsync()).Length != 0)
+        if (reply.StatusCode != HttpStatusCode.OK || reply.Headers.Contains("Set-Cookie") ||
+            (await reply.Content.ReadAsByteArrayAsync(http.RequestAborted)).Length != 0)
             return Results.StatusCode(503);
         http.Response.Cookies.Delete(Cookie, new CookieOptions
         {
@@ -93,13 +94,17 @@ internal sealed class Verifier(IOptionsMonitor<AuthenticationSchemeOptions> opti
         using var client = factory.CreateClient(Probe.Name);
         using var body = new StringContent(value);
         using var reply = await client.PostAsync("verify", body, Context.RequestAborted);
+        if (reply.Headers.Contains("Set-Cookie"))
+            throw new HttpRequestException("Unexpected verifier cookie.");
         if (reply.StatusCode == HttpStatusCode.Unauthorized) return AuthenticateResult.Fail("Ticket refused.");
         if (reply.StatusCode != HttpStatusCode.OK ||
             !reply.Headers.TryGetValues("X-Verified-Issuer", out var issuer) || !issuer.SequenceEqual([Probe.Issuer]) ||
             !reply.Headers.TryGetValues("X-Verified-Audience", out var audience) || !audience.SequenceEqual(["EdgeBridge"]))
             throw new HttpRequestException("Untrusted verifier response.");
-        var subject = await reply.Content.ReadAsStringAsync(Context.RequestAborted);
-        if (subject is not ("reader" or "editor" or "short"))
+        var data = await reply.Content.ReadAsByteArrayAsync(Context.RequestAborted);
+        var subject = data.AsSpan().SequenceEqual("reader"u8) ? "reader" :
+            data.AsSpan().SequenceEqual("editor"u8) ? "editor" :
+            data.AsSpan().SequenceEqual("short"u8) ? "short" :
             throw new HttpRequestException("Unknown test principal.");
         // Fixed synthetic subject mapping. Authorization remains an application decision.
         var identity = new ClaimsIdentity([
