@@ -1,6 +1,6 @@
 # EdgeBridge roadmap
 
-**28 December 2026.** The hosting changes in [#27](https://github.com/Gabsch/EdgeBridge/pull/27) are on main. Keep the existing scheduler as the default. The next compatibility work is to understand why timers can stop firing between requests, then qualify ordinary outbound HTTP under overlap. Continue source trials and hold the public package preview.
+**28 December 2026.** The hosting boundary, scheduling experiments, native Base64 and compatibility probes are on main. Keep the existing scheduler as the default. The [timer adapter](docs/decisions/0008-managed-wakes.md) now passes the local request lifetime checks. Next, qualify outbound HTTP under overlap and verify both behaviors on the target host. Continue source trials and hold the public package preview.
 
 ## Product goal
 

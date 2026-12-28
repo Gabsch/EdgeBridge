@@ -2,7 +2,7 @@ import { existsSync, lstatSync, readdirSync, mkdirSync, mkdtempSync, readFileSyn
 import { basename, dirname, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
-import { inspect, requireCheck, version } from './validate.mjs';
+import { inspect, requireCheck, version, wakeNames } from './validate.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const prefix = Buffer.from("import { WebAssembly } from './precompiled.mjs';\n");
@@ -49,11 +49,13 @@ export function buildBundle(read, sdk, mode, consumer) {
   add('dotnet.js', adapt(loader));
   for (const { name } of [...r.jsModuleRuntime, ...r.jsModuleNative]) add(name, assets.get(name));
   add('mono.wasm', assets.get(native));
+  const wakes = sample || app ? wakeNames(assets.get(r.jsModuleRuntime[0].name).toString()) : null;
   add('assemblies.js', Buffer.from('export const version = ' + JSON.stringify(version) +
     (app ? ';\nexport const mainAssembly = ' + JSON.stringify(main) : '') +
+    (wakes ? ';\nexport const wakeCallbacks = ' + JSON.stringify(wakes) : '') +
     ';\nexport const nativeName = ' + JSON.stringify(native) +
     ';\nexport default ' + JSON.stringify(encoded) + ';\n'));
-  for (const name of ['load.mjs', 'precompiled.mjs', ...(sample || app ? ['dispatch.mjs', 'startup.mjs'] : [])]) {
+  for (const name of ['load.mjs', 'precompiled.mjs', ...(sample || app ? ['dispatch.mjs', 'startup.mjs', 'mono-wakes.mjs'] : [])]) {
     add(name, readFileSync(join(runtime, name)));
   }
   if (sample || app) {

@@ -1,17 +1,20 @@
-import { mainAssembly, version } from './assemblies.js';
+import { installMonoWakes } from './mono-wakes.mjs';
+import { mainAssembly, version, wakeCallbacks } from './assemblies.js';
 import { createDispatcher } from './dispatch.mjs';
 import { createFetchHost } from './worker-host.mjs';
 import { loadRuntime } from './load.mjs';
 
 // Only the current invocation advances its managed continuation queue.
-function ownerDriver(host) {
+function ownerDriver(host, advance) {
   return {
     begin(id, request) {
+      advance();
       host.Start(id, JSON.stringify(request));
       const completion = Promise.withResolvers();
       return {
         response: completion.promise,
         pump() {
+          advance();
           let wire;
           try { wire = host.Tick(id); }
           catch (error) {
@@ -94,12 +97,14 @@ export function createWorker({prepare, hostStarted, ...options} = {}) {
       hostStarted?.();
     }});
     signal.throwIfAborted();
+    stage = 'timers';
+    const { advance, duringStartup } = installMonoWakes(runtime, wakeCallbacks);
     stage = 'entry';
     // runMain executes the consumer's top-level Configure call without exiting Mono.
-    if (await runtime.runMain(mainAssembly, []) !== 0) throw Error('Worker entry point failed');
+    if (await duringStartup(runtime.runMain(mainAssembly, []), signal) !== 0) throw Error('Worker entry point failed');
     signal.throwIfAborted();
     stage = 'exports';
-    const {EdgeBridge} = await runtime.getAssemblyExports(mainAssembly);
+    const {EdgeBridge} = await duringStartup(runtime.getAssemblyExports(mainAssembly), signal);
     const host = EdgeBridge.Hosting.WorkerHost;
     signal.throwIfAborted();
     stage = 'aspnet';
@@ -107,8 +112,10 @@ export function createWorker({prepare, hostStarted, ...options} = {}) {
     while (!host.HostReady()) {
       signal.throwIfAborted();
       await scheduler.wait(1);
+      signal.throwIfAborted();
+      advance();
     }
-    return ownerDriver(host);
+    return ownerDriver(host, advance);
   }
   const dispatch = createDispatcher(initialize, {
     ...options,

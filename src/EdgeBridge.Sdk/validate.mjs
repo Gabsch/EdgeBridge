@@ -16,6 +16,23 @@ export function requireCheck(ok, message) {
   if (!ok) throw new Error('EdgeBridge requires ' + version + '. ' + message);
 }
 
+// Inspect the already hash-checked runtime once during packaging. The
+// background function's local name is minified. Never guess its name at
+// runtime or route every zero-delay operation to the managed scheduler.
+export function wakeNames(source) {
+  const uses = [...source.matchAll(/[.]safeSetTimeout[(]([\w$]+),([\w$]+)[)]/g)];
+  const timer = uses.find(m => m[1] === 'mono_wasm_schedule_timer_tick')?.[1];
+  const background = uses.find(m => m[2] === '0')?.[1];
+  const calls = (name, method) => {
+    const start = source.indexOf('function ' + name + '(){');
+    return start >= 0 && source.slice(start, source.indexOf('}', start)).includes('.' + method + '()');
+  };
+  requireCheck(uses.length === 2 && timer && background && timer !== background &&
+    calls(timer, 'mono_wasm_execute_timer') && calls(background, 'mono_background_exec'),
+    'Unexpected managed timer or background callback. Review the pinned scheduler.');
+  return { timer, background };
+}
+
 export function inspect(read, sdk) {
   requireCheck(sdk === '10.0.405', 'Unexpected dotnet version ' + sdk);
   function checkedRead(name) {

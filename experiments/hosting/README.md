@@ -1,5 +1,11 @@
 # Local compatibility experiments
 
+## Check request timers on the current SDK
+
+From the repository root, run `TIMER_VERIFY=1 bash experiments/hosting/run.sh "$PWD" timers`. This is the strict CI path. It requires successful managed delays and cancellation on Kestrel and both local workerd configurations, including overlap, a real TCP reset, recovery and both scheduler policies. A separate Worker deadline must interrupt the long delay and drain. See the [timer decision](../../docs/decisions/0008-managed-wakes.md).
+
+The diagnostic runs below preserve the original comparison. Once EdgeBridge handles the two Mono callbacks, a successful run can show no matching host timer for the prime. The raw controls still show the independent dispatch deadlines. The strict check uses no artificial request hold.
+
 ## What we observed on the #27 merge
 
 The [ordinary run](local.jsonl) used local loopback, Linux x86-64, .NET SDK 10.0.405, ASP.NET Core and Mono 10.0.16, Node 24.24.0, workerd 2026-12-17 and V8 16.0.141.12. The two Worker modes use compatibility date 2026-01-01, new_module_registry and enable_request_signal, with and without nodejs_compat. No hosted deployment was tested.

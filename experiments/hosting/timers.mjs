@@ -51,7 +51,7 @@ export async function timers(send, { worker, control }) {
     trace = JSON.parse(result.text);
     assert.deepEqual(trace.filter(([kind]) => kind === 'return').map(e => e[1]),
       observations.map(r => r.status));
-    assert.ok(trace.some(([kind]) => kind === 'fired'));
+    assert.ok(trace.some(([kind]) => kind === 'set'));
   }
   return { observations, deadlines: observations.filter(r => r.status === 504).length, trace };
 }
