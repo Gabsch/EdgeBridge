@@ -45,7 +45,11 @@ export function buildBundle(read, sdk, mode, consumer) {
   const provider = app ? consumer.provider : join(root, 'src/EdgeBridge.Cloudflare');
   const entry = app ? join(provider, 'index.js') :
     join(root, sample ? 'samples/Worker/worker.mjs' : 'tests/loader-modes/probe.mjs');
-  add('index.js', readFileSync(entry));
+  if (app && consumer.httpClient) {
+    add('index.js', readFileSync(join(provider, 'http-entry.mjs')));
+    add('app.mjs', readFileSync(entry));
+    add('outbound.mjs', readFileSync(join(provider, 'outbound.mjs')));
+  } else add('index.js', readFileSync(entry));
   add('dotnet.js', adapt(loader));
   for (const { name } of [...r.jsModuleRuntime, ...r.jsModuleNative]) add(name, assets.get(name));
   add('mono.wasm', assets.get(native));
@@ -138,9 +142,9 @@ export function pack(framework, sdk, mode, destination, consumer) {
 }
 
 if (import.meta.main) {
-  const [framework, sdk, mode, output, assembly, runtime, provider, packageVersion] = process.argv.slice(2);
+  const [framework, sdk, mode, output, assembly, runtime, provider, packageVersion, httpClient] = process.argv.slice(2);
   if (!output) throw Error('Usage: node pack.mjs <_framework> <sdk> <mode> <directory> [assembly runtime provider version]');
-  const manifest = pack(framework, sdk, mode, output, {assembly, runtime, provider, packageVersion});
+  const manifest = pack(framework, sdk, mode, output, {assembly, runtime, provider, packageVersion, httpClient: httpClient?.toLowerCase() === 'true'});
   console.log('Verified ' + version + ', packaged ' + manifest.main + ' (' + mode + '), ' +
     manifest.files.length + ' modules, one local import and zero replacements.');
 }

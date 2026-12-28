@@ -45,7 +45,7 @@ def policy(code, name):
     if name == 'checkpoint':
         code = edit(code, 'let first = guardedDispatch;', 'let first = false;')
     elif name == 'immediate':
-        code = edit(code, 'if (!first || box.job) await wait();', 'if (!first) await wait();')
+        code = edit(code, 'if (!first || box.job || box.client) await wait();', 'if (!first) await wait();')
     elif name not in ('stock', 'guarded'):
         raise ValueError(f'Unknown policy {name}')
     return code

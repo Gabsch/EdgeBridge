@@ -27,6 +27,7 @@ function ownerDriver(host, advance) {
         }
       };
     },
+    httpReply: (id, exchange, result) => host.HttpReply(id, exchange, result),
     cancel: id => host.Cancel(id),
     activeCount: () => host.ActiveCount()
   };

@@ -16,10 +16,13 @@ export function createDispatcher(initialize, {
   let pumping = null;
   let retired = false;
   let queued = 0, running = 0;
+  let exchanges = 0;
+  const track = onEvent && (delta => { exchanges += delta; });
   let managed;
   function observe(type, id, op) {
     if (!onEvent) return;
     onEvent({ type, id, op, pump: pumping, active: owners.size, queued, running,
+      ...(type === 'finish' ? { exchanges } : {}),
       managed: type === 'finish' ? managed?.activeCount() ?? 0 : undefined });
   }
 
@@ -38,6 +41,14 @@ export function createDispatcher(initialize, {
   const imports = Object.freeze({
     open: (id, value) => post(id, 'open', value),
     read: id => post(id, 'read'),
+    http(id, key, op, value) {
+      const box = owners.get(id);
+      if (!box || box.closed || !box.createClient) throw Error('Inactive HTTP owner');
+      box.client ??= box.createClient(track);
+      box.replies ??= [];
+      box.client.post(key, op, value, result => box.replies.push({ key, result }));
+    },
+    httpCancel(id, key) { owners.get(id)?.client?.cancel(key); },
     abort(id) {
       // Only signal the mailbox. Cancel I/O back on the owner's turn, never
       // re-enter managed code or another invocation from this import.
@@ -67,18 +78,27 @@ export function createDispatcher(initialize, {
       error => finish(job.reject, error));
   }
 
-  return async function dispatch({ readRequest, signal, execute, keepAlive }) {
+  return async function dispatch({ readRequest, signal, execute, keepAlive, createClient }) {
     if (signal.aborted) return { status: 499 };
     if (retired || owners.size >= maxActive) return { status: 503 };
     const id = crypto.randomUUID();
     if (owners.has(id)) return { status: 503 };
-    const box = { job: null, closed: false, aborted: false };
+    const box = { job: null, closed: false, aborted: false, createClient };
     owners.set(id, box);
     const io = new AbortController();
     const interrupted = Promise.withResolvers();
     let status, cancelAt;
     let reading = false, started = false, settled = false;
     let reply, failure;
+
+    function deliver() {
+      if (!box.replies?.length) return;
+      // Deliver only from this owner's loop. A managed continuation can post
+      // more work, which must wait for the next turn.
+      const ready = box.replies;
+      box.replies = [];
+      for (const { key, result } of ready) managed.httpReply(id, key, box.closed ? null : result);
+    }
 
     function stop(code) {
       if (box.closed) return;
@@ -95,6 +115,7 @@ export function createDispatcher(initialize, {
         }
       }
       io.abort();
+      box.client?.close();
       if (box.job) {
         box.job.reject(Error('Invocation canceled'));
         if (!box.job.started) {
@@ -129,7 +150,7 @@ export function createDispatcher(initialize, {
       // cancellation reach a queued import and yield on every later turn.
       let first = guardedDispatch;
       while (!settled || box.job) {
-        if (!first || box.job) await wait();
+        if (!first || box.job || box.client) await wait();
         first = false;
         if (box.aborted) stop(499);
         if (box.closed && Date.now() - cancelAt >= graceMs && (!settled || box.job)) {
@@ -140,6 +161,10 @@ export function createDispatcher(initialize, {
           break;
         }
         if (!box.closed && box.job && !box.job.started) run(id, box, execute, io.signal);
+        if (box.client) {
+          deliver();
+          if (!box.closed) box.client.advance();
+        }
         if (!settled && invocation.pump && allowPump(id)) {
           pumping = id;
           try {
@@ -168,7 +193,9 @@ export function createDispatcher(initialize, {
       signal.removeEventListener('abort', disconnect);
       box.closed = true;
       io.abort();
+      box.client?.close();
       owners.delete(id);
+      deliver();
       observe('finish', id);
     }
   };

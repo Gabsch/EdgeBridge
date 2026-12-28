@@ -1,5 +1,31 @@
 # Local compatibility experiments
 
+## Verify the opt-in HTTP client binding
+
+Run the strict check from the repository root.
+
+```bash
+HTTP_VERIFY=1 bash experiments/hosting/run.sh "$PWD" outbound
+```
+
+The launcher compares the shared application DLL before trimming. Kestrel uses its normal transport. Only the Worker launcher enables `EdgeBridgeHttpClient` and registers `AddEdgeBridgeHttpClient` after the application's named client registrations. The `HTTP_ORIGIN` service binding reaches one synthetic loopback listener. Ordinary Worker fetches reach a local rejection service. A request to a different port must fail without reaching the listener.
+
+Four waves of eight requests exercise named clients, a delegating handler, binary POST, a 409 response and an application retry after a 503. All handlers set the same `HttpContext.TraceIdentifier` to check that routing remains independent of this mutable diagnostic value. The listener withholds two replies from a single invocation until both calls arrive. Each response segment carries the operation's identity. A separate read pauses after 37 bytes while another request completes. After an unread stream is disposed, the listener waits for that stream to close before answering a buffered follow-up on the same invocation.
+
+The check also requires early origin closure for caller cancellation, `HttpClient.Timeout`, TCP resets before headers and during a body read, and a Worker dispatch deadline. It verifies successful neighboring and recovery requests, scope disposal and empty dispatcher counters. Failed assertions stop the run. The [local results](verified-http.jsonl) cover Kestrel and both pinned workerd configurations, each with guarded dispatch disabled and enabled on the Worker. Timings depend on host load. Hosted behavior remains unverified.
+
+The Worker also opens eight unread responses across two named clients. A ninth attempt must fail before reaching the listener. Disposing one response must allow a different client to reuse the slot immediately.
+
+Run the original comparison separately. The first command records browser failures. Both binding commands require all responses to match, early origin closure at the two-second timeout and recovery after each reset. CI runs the streamed binding comparison and the strict workload above.
+
+```bash
+bash experiments/hosting/run.sh "$PWD" outbound
+HTTP_BINDING=1 bash experiments/hosting/run.sh "$PWD" outbound
+HTTP_BINDING=1 SIMPLE_CLIENT=1 bash experiments/hosting/run.sh "$PWD" outbound
+```
+
+See the [comparison and lifetime model](../../docs/decisions/0009-owner-http.md) for all three result files.
+
 ## Check request timers on the current SDK
 
 From the repository root, run `TIMER_VERIFY=1 bash experiments/hosting/run.sh "$PWD" timers`. This is the strict CI path. It requires successful managed delays and cancellation on Kestrel and both local workerd configurations, including overlap, a real TCP reset, recovery and both scheduler policies. A separate Worker deadline must interrupt the long delay and drain. See the [timer decision](../../docs/decisions/0008-managed-wakes.md).
@@ -17,7 +43,7 @@ The [ordinary run](local.jsonl) used local loopback, Linux x86-64, .NET SDK 10.0
 | TCP reset before headers and mid-body | Both origins closed early | Both closed early | Both closed early |
 | Delay and CancelAfter after a disposed timer | Both returned 200 | Both hit 10 s host deadlines | Both hit 10 s host deadlines |
 
-No successful reply crossed request bodies in this sample. Earlier runs saw 84 ownership errors in each mode. The varying count is a reason to compare outcomes under overlap. The application uses a standard named client and delegating handler. The [inventory sample](../../docs/decisions/0005-portable-inventory.md) routes host I/O through its owner and has a different contract. Do not rely on ordinary HttpClient under overlap or on its timeout until #29 and #35 are resolved.
+No successful reply crossed request bodies in this sample. Earlier runs saw 84 ownership errors in each mode. The varying count is a reason to compare outcomes under overlap. The application uses a standard named client and delegating handler. The [inventory sample](../../docs/decisions/0005-portable-inventory.md) routes host I/O through its owner and has a different contract. The strict check above qualifies the opt-in binding only. This historical comparison used the default browser handler.
 
 All 180 inbound cases matched the expected outcomes across five listeners, including intentional rejections. Gzip JSON at 32,768 expanded bytes reached the handler. One more expanded byte returned 413. In the multipart fixture, 153 bytes of envelope left 65,383 bytes for the file. One extra byte exceeded the Worker's outer limit. Kestrel accepted that upload. The Worker admitted 33 of 36 requests per listener. Every admitted request finished its completion callback and disposed its scope. Explicit rewind spilled above its threshold and the tracked temporary file disappeared after completion. These tests cover synthetic inputs only. See #32 for remaining cases.
 

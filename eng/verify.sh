@@ -22,5 +22,7 @@ bash test.sh --foundation
 bash tests/compatibility/run.sh
 bash tests/sdk/run.sh
 TIMER_VERIFY=1 bash experiments/hosting/run.sh "$PWD" timers
+HTTP_BINDING=1 bash experiments/hosting/run.sh "$PWD" outbound
+HTTP_VERIFY=1 bash experiments/hosting/run.sh "$PWD" outbound
 bash benchmarks/check.sh
 echo 'EdgeBridge foundation and SDK checks passed.'

@@ -14,6 +14,7 @@
     <file src="EdgeBridge.Runtime.Mono.props" target="buildTransitive" />
     <file src="../../src/EdgeBridge.Runtime.Mono/RequestScheduler.cs" target="src" />
     <file src="../../src/EdgeBridge.Runtime.Mono/WorkerHost.cs" target="src" />
+    <file src="../../src/EdgeBridge.Runtime.Mono/OwnerHttp.cs" target="src" />
     <file src="../../src/EdgeBridge.Runtime.Mono/*.mjs" target="modules" />
   </files>
 </package>

@@ -63,6 +63,22 @@ CS
     # Exercise asynchronous Main before the first managed request.
     sed -i '/^WorkerHost.Configure/i await Task.Delay(10);' Worker/Program.cs
   fi
+  if [[ "$role" == outbound && ( "${HTTP_VERIFY:-0}" == 1 || "${HTTP_BINDING:-0}" == 1 ) ]]; then
+    if [[ "${HTTP_VERIFY:-0}" == 1 ]]; then cp "$kit/VerifyHttp.cs" App/BoundaryProbe.cs; fi
+    sed -i '/<TargetFramework>/a\    <EdgeBridgeHttpClient>true</EdgeBridgeHttpClient>' Worker/Worker.csproj
+    cat > Worker/Program.cs <<'CS'
+using EdgeBridge.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using TransportCheck;
+
+WorkerHost.Configure(builder =>
+{
+    BoundaryProbe.Configure(builder);
+    foreach (var name in new[] { "probe", "second", "short" })
+        builder.Services.AddEdgeBridgeHttpClient(name, new Uri("http://127.0.0.1/"));
+}, BoundaryProbe.Map);
+CS
+  fi
   dotnet build Kestrel -c Release
   dotnet publish Worker -c Release -p:PublishProfile=Cloudflare
   cmp Kestrel/bin/Release/net10.0/TransportCheck.Api.dll Worker/bin/Release/net10.0/TransportCheck.Api.dll

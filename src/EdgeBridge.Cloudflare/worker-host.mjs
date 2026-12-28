@@ -11,6 +11,7 @@ export function createFetchHost(dispatch, createOperations, options = {}) {
       // signal cover the upload, managed invocation and outstanding host I/O.
       const pending = dispatch({
         signal: request.signal, keepAlive, execute: createOperations(env),
+        createClient: options.createClient && (track => options.createClient(env, track)),
         readRequest: signal => codec.read(request, signal)
       });
       // Keep cancellation and managed scope disposal alive after disconnect.

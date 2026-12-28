@@ -8,10 +8,13 @@ import { inbound } from './inbound.mjs';
 import { outbound, startOrigin } from './outbound.mjs';
 import { controls, timers, wrapper } from './timers.mjs';
 import { verifyTimers, verifyWrapper } from './verify-timers.mjs';
+import { httpOrigin, verifyHttp } from './verify-http.mjs';
 
 const [role, root] = process.argv.slice(2);
 const verify = role === 'timers' && process.env.TIMER_VERIFY === '1';
-const probes = { inbound, outbound, timers: verify ? verifyTimers : timers };
+const strictHttp = role === 'outbound' && process.env.HTTP_VERIFY === '1';
+const boundHttp = strictHttp || (role === 'outbound' && process.env.HTTP_BINDING === '1');
+const probes = { inbound, outbound: strictHttp ? verifyHttp : outbound, timers: verify ? verifyTimers : timers };
 const address = '127.0.0.1';
 
 function client(port) {
@@ -42,9 +45,11 @@ function configure(flags, control, origin) {
     return `(name="${name}", ${type}=embed "${root}/server/${name}")`;
   });
   const settings = `compatibilityDate="${manifest.compatibilityDate}", compatibilityFlags=${JSON.stringify(flags)}`;
-  const target = origin ? 'globalOutbound="origin",' : '';
-  if (verify) {
-    modules.unshift(`(name="verify.mjs", esModule=${JSON.stringify(verifyWrapper(control.guardedDispatch))})`);
+  const target = boundHttp
+    ? 'globalOutbound="blocked", bindings=[(name="HTTP_ORIGIN", service="origin")],'
+    : origin ? 'globalOutbound="origin",' : '';
+  if (verify || strictHttp) {
+    modules.unshift(`(name="verify.mjs", esModule=${JSON.stringify(verifyWrapper(control?.guardedDispatch ?? false, strictHttp))})`);
   } else if (control) {
     const trace = readFileSync(new URL('./trace.mjs', import.meta.url), 'utf8');
     modules.unshift(`(name="control.mjs", esModule=${JSON.stringify(wrapper(control))})`,
@@ -52,6 +57,12 @@ function configure(flags, control, origin) {
   }
   const services = [`(name="app", worker=(${settings}, ${target} modules=[${modules.join(',')}]))`];
   const listeners = ['app'];
+  if (boundHttp) {
+    // Only the explicit binding reaches loopback. A default fetch cannot pass.
+    const blocked = 'export default {fetch(){return new Response(null,{status:502})}}';
+    services.push(`(name="blocked", worker=(${settings},
+      modules=[(name="blocked.mjs", esModule=${JSON.stringify(blocked)})]))`);
+  }
   if (origin)
     services.push(`(name="origin", external=(address="${address}:${origin.port}", http=()))`);
   if (role === 'inbound') {
@@ -67,7 +78,7 @@ function configure(flags, control, origin) {
 }
 
 async function run(flags, control) {
-  const origin = role === 'outbound' ? await startOrigin() : null;
+  const origin = strictHttp ? await httpOrigin() : role === 'outbound' ? await startOrigin() : null;
   let child;
   try {
     const options = { timeout: 95000, killSignal: 'SIGKILL', stdio: ['ignore', 'pipe', 'ignore', 'pipe'] };
@@ -108,7 +119,7 @@ async function main() {
   const control = role === 'timers' && process.env.TIMER_CONTROL === '1';
   assert.ok(!(verify && control), 'Choose one timer mode');
   if (!control) await run();
-  const modes = verify ? [{ guardedDispatch: false }, { guardedDispatch: true }] : [undefined];
+  const modes = verify || strictHttp ? [{ guardedDispatch: false }, { guardedDispatch: true }] : [undefined];
   for (const variant of control ? controls : modes) {
     await run(compatibilityFlags, variant);
     await run([...compatibilityFlags, 'nodejs_compat'], variant);

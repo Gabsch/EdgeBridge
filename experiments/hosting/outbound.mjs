@@ -72,6 +72,8 @@ export async function outbound(send, { port, worker, origin }) {
     }));
   }
   assert.equal(Object.values(counts).reduce((a, b) => a + b), waves * 8);
+  const binding = process.env.HTTP_BINDING === '1';
+  if (binding) assert.equal(counts.correct, waves * 8, 'A bound client failed under overlap');
   const stats = { mode, waves, counts };
   const health = await send('/last');
   if (worker && health.status === 503) return { ...stats, retired: true, cancellation: 'skipped' };
@@ -80,7 +82,7 @@ export async function outbound(send, { port, worker, origin }) {
   const gate = origin.gate('Timeout');
   const timeout = await send(path('Timeout'));
   stats.timeout = await bounded(gate.closed.promise);
-  if (worker && timeout.status === 200) {
+  if (!binding && worker && timeout.status === 200) {
     assert.equal(timeout.text, 'late');
     assert.equal(stats.timeout.natural, true);
   } else {
