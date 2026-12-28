@@ -35,12 +35,12 @@ An authenticated confidential channel to the intended service, isolated credenti
 
 ## Local timing and results
 
-[One completed run](local.jsonl) used Linux x64, .NET SDK 10.0.405, ASP.NET Core and Mono 10.0.16, Node 24.24.0, workerd 2026-12-17 and V8 16.0.141.12. All three consumers accepted the same reader and editor sessions, kept concurrent identities separate and agreed on challenge, permission denial, expiry and logout. The test rejected duplicates, false identity headers, a different application, wrong credentials and a valid response for a different audience. A deliberately broken verifier sent wrong and missing issuers, an unknown principal and a redirect. The native and plain Worker consumers both returned 503 without following the redirect.
+[One completed run](local.jsonl) used Linux x64, .NET SDK 10.0.405, ASP.NET Core and Mono 10.0.16, Node 24.24.0, workerd 2026-12-17 and V8 16.0.141.12. All three consumers accepted the same reader and editor sessions, kept concurrent identities separate and agreed on challenge, permission denial, expiry and logout. The test rejected duplicates, false identity headers, a different application, wrong credentials and a valid response for a different audience. A deliberately broken verifier sent wrong and missing issuers, an unknown principal, a redirect and an unexpected Set-Cookie header. The native and plain Worker consumers both returned 503 without following the redirect.
 
 | Consumer | Process to listen | First authenticated response after listen | Median warm | p95 warm |
 | --- | ---: | ---: | ---: | ---: |
-| Kestrel | 818 ms | 484 ms | 4.69 ms | 15.64 ms |
-| workerd | 361 ms | 3,831 ms | 40.34 ms | 69.49 ms |
-| workerd with Node compatibility | 229 ms | 3,256 ms | 58.73 ms | 100.82 ms |
+| Kestrel | 393 ms | 274 ms | 7.94 ms | 23.81 ms |
+| workerd | 183 ms | 4,372 ms | 63.90 ms | 199.78 ms |
+| workerd with Node compatibility | 374 ms | 4,047 ms | 38.29 ms | 55.48 ms |
 
 The authority was already running. Each row has 24 serial warm requests on new loopback connections. The first request includes consumer initialization. Machines and builds shared resources, order was fixed, and the fixture checks each result. The sample describes end-to-end costs here. It cannot isolate verification overhead or predict provider latency. Each ticket-bearing request incurs a network hop and an uncached session lookup. A logout incurs two calls in total. The driver enforces correctness without a latency threshold.

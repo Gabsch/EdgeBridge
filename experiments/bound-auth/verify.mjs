@@ -51,6 +51,7 @@ function consumer({port}) {
   return native([kestrel],{VERIFIER_TOKEN:env.AUTH_CLIENT,VERIFIER_PORT:String(port)});
 }
 async function worker({port}, node = false, credential = env.AUTH_CLIENT) {
+  assert.ok(credential !== env.AUTH_ISSUER_CLIENT);
   const token = credential === null ? '' : ',(name="TOKEN",text=' + JSON.stringify(credential) + ')';
   const services = '(name="verifier",external=(address="127.0.0.1:' + port + '",http=())),' +
     '(name="gateway",worker=(compatibilityDate="2026-01-01",compatibilityFlags=["new_module_registry"],' +
@@ -119,6 +120,7 @@ async function malformedService(ticket) {
       return response.end();
     }
     response.setHeader('x-verified-audience','EdgeBridge');
+    if (mode === 'cookie') response.setHeader('set-cookie','unexpected=1');
     if (mode !== 'missing') response.setHeader('x-verified-issuer',
       mode === 'wrong' ? 'Other' : 'EdgeBridge.Loopback');
     response.end(mode === 'unknown' ? 'unrecognized' : 'editor');
@@ -127,7 +129,7 @@ async function malformedService(ticket) {
   await once(server,'listening');
   try {
     for (const app of [await consumer(server.address()),await worker(server.address())]) {
-      for (mode of ['wrong','missing','unknown','redirect']) {
+      for (mode of ['wrong','missing','unknown','redirect','cookie']) {
         const before = calls;
         await check(app,ticket,503,'','/private',{'x-user':'editor'});
         assert.equal(calls,before+1);
@@ -185,7 +187,7 @@ try {
   await check(replacement,reader,200,'reader');
   await replacement.stop();
   stage = 'missing and rejected credentials';
-  for (const bad of [null,credential(),env.AUTH_ISSUER_CLIENT]) {
+  for (const bad of [null,credential(),'invalid']) {
     const app = await worker(first,false,bad);
     await check(app,reader,503);
     await app.stop();
@@ -228,7 +230,7 @@ try {
   }
   console.log(JSON.stringify({authority:'native AddCookie', consumers:3, anonymous:401, editor:200, readerEdit:403,
     expiry:401, savedCopyAfterLogout:401, replacement:true, rejectedCredentials:3,
-    wrongApplication:401, wrongAudience:503, invalidResponses:8, outage:503, overlap:true, revoked:401, fresh:200}));
+    wrongApplication:401, wrongAudience:503, invalidResponses:10, outage:503, overlap:true, revoked:401, fresh:200}));
 } catch (error) {
   const code = error?.actual;
   console.error('Bound identity check failed at ' + stage +
