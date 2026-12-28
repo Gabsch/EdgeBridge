@@ -1,0 +1,10 @@
+{"version":"SDK 10.0.405 / Mono 10.0.16","sharedModules":13,"firstRequestMs":[784.607,666.015,535.847],"clockTicksPerSec":100,"emptyMemberBytes":[0,20,20],"emptyPolicy":204,"nonemptyControls":"passed"}
+{"fixture":"small","input":256,"implementation":"GZipStream","n":120,"medianMs":8.914,"p95Ms":24.896,"medianManagedBytes":720,"bytes":27,"workerCpuMs":1090,"blocks":[8.804,7.929,8.972,9.052,8.579,10.821]}
+{"fixture":"small","input":256,"implementation":"node:zlib","n":120,"medianMs":8.837,"p95Ms":16.029,"medianManagedBytes":320,"bytes":27,"workerCpuMs":650,"blocks":[8.667,8.054,9.353,7.587,9.742,11.113]}
+{"fixture":"small","input":256,"implementation":"node:zlib+MemoryView","n":120,"medianMs":8.197,"p95Ms":11.601,"medianManagedBytes":400,"bytes":27,"workerCpuMs":480,"blocks":[8.164,7.801,8.329,8.197,7.829,8.461]}
+{"fixture":"text","input":65536,"implementation":"GZipStream","n":120,"medianMs":15.913,"p95Ms":23.936,"medianManagedBytes":1448,"bytes":452,"workerCpuMs":2110,"blocks":[16.371,15.759,17.692,16.633,13.033,15.491]}
+{"fixture":"text","input":65536,"implementation":"node:zlib","n":120,"medianMs":15.542,"p95Ms":25.42,"medianManagedBytes":520,"bytes":226,"workerCpuMs":1810,"blocks":[15.356,17.31,15.317,14.789,14.07,15.985]}
+{"fixture":"text","input":65536,"implementation":"node:zlib+MemoryView","n":120,"medianMs":15.204,"p95Ms":24.667,"medianManagedBytes":65680,"bytes":226,"workerCpuMs":1480,"blocks":[15.008,16.793,14.882,14.618,14.928,18.16]}
+{"fixture":"noise","input":65536,"implementation":"GZipStream","n":120,"medianMs":24.23,"p95Ms":44.008,"medianManagedBytes":319800,"bytes":65576,"workerCpuMs":2720,"blocks":[22.793,23.286,29.255,24.23,23.627,23.849]}
+{"fixture":"noise","input":65536,"implementation":"node:zlib","n":120,"medianMs":22.517,"p95Ms":40.139,"medianManagedBytes":131184,"bytes":65576,"workerCpuMs":2540,"blocks":[21.044,20.873,20.603,23.132,24.027,25.298]}
+{"fixture":"noise","input":65536,"implementation":"node:zlib+MemoryView","n":120,"medianMs":23.603,"p95Ms":43.593,"medianManagedBytes":65680,"bytes":65576,"workerCpuMs":2540,"blocks":[21.584,23.603,21.836,21.616,26.485,25.485]}
