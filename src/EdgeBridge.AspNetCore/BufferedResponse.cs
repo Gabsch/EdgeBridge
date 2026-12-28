@@ -19,7 +19,7 @@ internal sealed class BufferedResponse : IHttpResponseFeature, IHttpResponseBody
 
     public BufferedResponse(ResponseBufferBudget.Lease lease, int maxBytes, int? maxReservationBytes = null)
     {
-        writer = new BufferedWriter(lease, maxBytes, StartAsync, maxReservationBytes);
+        writer = new BufferedWriter(lease, maxBytes, StartForFlushAsync, maxReservationBytes);
         Stream = writer.AsStream(leaveOpen: true);
     }
 
@@ -65,6 +65,15 @@ internal sealed class BufferedResponse : IHttpResponseFeature, IHttpResponseBody
 
     public void OnCompleted(Func<object, Task> callback, object state) =>
         completed.Push(() => callback(state));
+
+    // A callback may supply the response body. Its flush is local to the
+    // buffer. Only the outer start runs callbacks and freezes the metadata.
+    private Task StartForFlushAsync(CancellationToken token)
+    {
+        if (!inCallback) return StartAsync(token);
+        token.ThrowIfCancellationRequested();
+        return Task.CompletedTask;
+    }
 
     public Task StartAsync(CancellationToken token = default)
     {
