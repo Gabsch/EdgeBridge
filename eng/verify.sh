@@ -14,6 +14,9 @@ node --version
 "$WORKERD" --version
 dotnet run --project tests/scheduler/Scheduler.csproj -c Release -p:UseSharedCompilation=false
 dotnet run --project tests/http-server/HttpServer.csproj -c Release -p:UseSharedCompilation=false
+bash -n experiments/hosting/run.sh
+for probe in experiments/hosting/*.mjs; do node --check "$probe"; done
+node experiments/hosting/report.mjs
 node --test tests/http/*.test.mjs tests/dispatch/*.test.mjs tests/startup/*.test.mjs deploy/cloudflare/*.test.mjs
 bash test.sh --foundation
 bash tests/compatibility/run.sh
