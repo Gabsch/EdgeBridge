@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Pipelines;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
@@ -16,9 +17,9 @@ internal sealed class BufferedResponse : IHttpResponseFeature, IHttpResponseBody
     private Task? start;
     private bool inCallback;
 
-    public BufferedResponse(int maxBytes)
+    public BufferedResponse(int maxBytes, int? maxReservationBytes = null)
     {
-        writer = new BufferedWriter(maxBytes, StartAsync);
+        writer = new BufferedWriter(maxBytes, StartAsync, maxReservationBytes);
         Stream = writer.AsStream(leaveOpen: true);
     }
 
@@ -97,13 +98,34 @@ internal sealed class BufferedResponse : IHttpResponseFeature, IHttpResponseBody
         writer.ThrowIfFaulted(); // OnStarting may itself have faulted the writer.
     }
 
-    public FetchReply Snapshot(bool head)
+    public FetchReply Snapshot(bool head, HeaderBudget budget)
     {
         var suppress = head || status is 204 or 205 or 304;
-        if (!suppress && headers.ContentLength is long length && length != writer.Length)
-            throw new InvalidOperationException("Response Content-Length mismatch.");
-        var fields = headers.ToDictionary(pair => pair.Key,
-            pair => pair.Value.Select(value => value ?? string.Empty).ToArray());
+        var fields = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, values) in headers)
+        {
+            if (!budget.TryReserve(name, values.Count))
+                throw new InvalidOperationException("Response headers exceed limit.");
+            var copy = new string[values.Count];
+            if (!fields.TryAdd(name, copy))
+                throw new InvalidOperationException("Duplicate response header name.");
+            for (int i = 0; i < copy.Length; i++)
+            {
+                copy[i] = values[i] ?? string.Empty;
+                if (!budget.TryCharge(copy[i]))
+                    throw new InvalidOperationException("Response headers exceed limit.");
+            }
+            if (name.Equals("Content-Length", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!FetchServer.TryParseContentLength(copy, out long length))
+                    throw new InvalidOperationException("Invalid response Content-Length.");
+                if (status == 204) continue;
+                if (!suppress && length != writer.Length)
+                    throw new InvalidOperationException("Response Content-Length mismatch.");
+                copy[0] = status == 205 ? "0" : length.ToString(CultureInfo.InvariantCulture);
+            }
+        }
+        if (status == 204) fields.Remove("Content-Length");
         return new(1, status, fields, suppress ? [] : writer.ToArray());
     }
 
