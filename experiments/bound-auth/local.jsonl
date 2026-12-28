@@ -1,0 +1,4 @@
+{"label":"Kestrel","listenMs":393.3,"firstVerifiedMs":273.7,"warm":24,"medianMs":7.94,"p95Ms":23.81}
+{"label":"workerd","listenMs":182.93,"firstVerifiedMs":4371.91,"warm":24,"medianMs":63.9,"p95Ms":199.78}
+{"label":"workerd+node","listenMs":373.87,"firstVerifiedMs":4047.05,"warm":24,"medianMs":38.29,"p95Ms":55.48}
+{"authority":"native AddCookie","consumers":3,"anonymous":401,"editor":200,"readerEdit":403,"expiry":401,"savedCopyAfterLogout":401,"replacement":true,"rejectedCredentials":3,"wrongApplication":401,"wrongAudience":503,"invalidResponses":10,"outage":503,"overlap":true,"revoked":401,"fresh":200}
