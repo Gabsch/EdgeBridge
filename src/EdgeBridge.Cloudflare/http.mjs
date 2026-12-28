@@ -26,11 +26,24 @@ function budget(limit, status) {
 }
 
 function encode(bytes) {
+  if (typeof bytes.toBase64 === 'function') return bytes.toBase64();
   let text = '';
   for (let i = 0; i < bytes.length; i += 8192) {
     text += String.fromCharCode(...bytes.subarray(i, i + 8192));
   }
   return btoa(text);
+}
+
+function decode(body) {
+  if (typeof Uint8Array.fromBase64 === 'function') {
+    // Even strict decoding ignores ASCII whitespace. The envelope permits
+    // only canonical Base64, including zero unused bits in the last quartet.
+    if (/\s/.test(body)) throw new HttpError(500);
+    return Uint8Array.fromBase64(body, {lastChunkHandling:'strict'});
+  }
+  const text = atob(body);
+  if (btoa(text) !== body) throw new HttpError(500);
+  return Uint8Array.from(text, c => c.charCodeAt(0));
 }
 
 async function readBytes(stream, signal, limit, expected) {
@@ -143,8 +156,8 @@ export function createHttpCodec({
         headers.append(name, value);
       }
     }
-    const text = atob(body);
-    if (text.length > maxResponseBytes || btoa(text) !== body) throw new HttpError(500);
+    const bytes = decode(body);
+    if (bytes.length > maxResponseBytes) throw new HttpError(500);
     const empty = method === 'HEAD' || status === 204 || status === 205 || status === 304;
     const length = headers.get('content-length');
     if (length !== null) {
@@ -154,7 +167,7 @@ export function createHttpCodec({
           throw new HttpError(500);
         if (status === 204) headers.delete('content-length');
         if (status === 205) headers.set('content-length', '0');
-      } else if (length !== String(text.length)) throw new HttpError(500);
+      } else if (length !== String(bytes.length)) throw new HttpError(500);
     }
 
     // Validate and charge the full record before removing connection-local fields.
@@ -171,11 +184,10 @@ export function createHttpCodec({
       headers.delete('connection');
     }
     headers.delete('keep-alive');
-    const bytes = empty || !text.length ? null : Uint8Array.from(text, c => c.charCodeAt(0));
     const init = {status, headers};
     // The application supplied encoded bytes. Automatic encoding would compress them twice.
     if (headers.has('content-encoding')) init.encodeBody = 'manual';
-    return new Response(bytes, init);
+    return new Response(empty || !bytes.length ? null : bytes, init);
   }
 
   return {
