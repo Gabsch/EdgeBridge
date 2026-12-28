@@ -1,0 +1,3 @@
+{"host":"Kestrel","warm":200,"shared":200,"restart":200,"separate":401,"otherApplication":401,"missing":"refused","protectedRing":true,"localState":"reset","gracefulStop":true}
+{"host":"workerd","provider":"AES unsupported","issued":0,"anonymous":503,"fresh":503,"warm":503,"peer":503,"restart":503,"localState":"reset"}
+{"host":"workerd+node","provider":"AES unsupported","issued":0,"anonymous":503,"fresh":503,"warm":503,"peer":503,"restart":503,"localState":"reset"}
