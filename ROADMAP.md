@@ -1,6 +1,19 @@
 # EdgeBridge roadmap
 
-**28 December 2026.** The hosting boundary, scheduling experiments, native Base64 and compatibility probes are on main. Keep the existing scheduler as the default. The [timer adapter](docs/decisions/0008-managed-wakes.md) and [opt-in HTTP handler](docs/decisions/0009-owner-http.md) pass local request lifetime checks. The [response budget](docs/decisions/0010-response-admission.md) also passes local pressure checks. Verify combined resource use, the binding and timers on intended deployment hosts. Continue source trials and hold the public package preview.
+**28 December 2026.** The hosting boundary, scheduling experiments, native Base64 and compatibility probes are on main. Keep the existing scheduler as the default. The [timer adapter](docs/decisions/0008-managed-wakes.md) and [opt-in HTTP handler](docs/decisions/0009-owner-http.md) pass local request lifetime checks. The [response budget](docs/decisions/0010-response-admission.md) also passes local pressure checks. [Private Sites observations](docs/hosted-qualification.md) cover timers and a synthetic HTTP responder. Verify combined resource use and a real deployed service binding separately. Continue source trials and hold the public package preview.
+
+## Delivery sequence
+
+PRs #39, #40, #41 and #42 landed in order at `d3730c8`. The table below describes engineering targets. Existing GitHub milestones remain the historical record. Packaging, release tags, deployment and making a demo public remain independent decisions.
+
+| Target | Work | Evidence to advance |
+| --- | --- | --- |
+| 0.5 hosting qualification | #1, #28, #29, #35 | Replay a single pinned build, including independent service bindings and pressure. Distinguish Sites fixtures from direct Workers. |
+| 0.6 authentication | #31, #43 | Keep the unsupported default control. Require ordinary authorization, cross-instance cookies, rotation and a qualified production key lifecycle before claiming support. |
+| 0.7 providers and state | #22, #44, #45 | [Provider contracts](docs/decisions/0011-providers.md), trusted configuration, shared state and documented consistency per route. |
+| 0.8 transport costs | #25, #26, #33, #47 | Compare direct bytes, on-demand reads and provider-backed operations after behavioral parity. Report cold and warm outcomes separately. |
+| 0.9 migration | #34, #46, #48, #49 | Analyze an existing project. Run an authenticated document workflow and pinned upstream tests. Minimize private runtime hooks. |
+| 1.0 preview decision | All above | Repeat the deployment and support checks below with a clean consumer. Record exactly which configurations are supported. |
 
 ## Product goal
 
@@ -33,7 +46,7 @@ The [new loader](docs/decisions/0003-loader-and-startup.md) uses the Worker modu
 | [v0.4 · Developer experience](https://github.com/Gabsch/EdgeBridge/milestone/4) | [#8](https://github.com/Gabsch/EdgeBridge/issues/8) | Build a versioned server adapter, provider integration, MSBuild targets, publish profile and minimal template. Validate a fresh consumer restore, dependency diagnostics and SDK upgrades. Review notices before distributing binaries. |
 | [v0.5 · Public preview](https://github.com/Gabsch/EdgeBridge/milestone/5) | [#6](https://github.com/Gabsch/EdgeBridge/issues/6), [#15](https://github.com/Gabsch/EdgeBridge/issues/15) through [#21](https://github.com/Gabsch/EdgeBridge/issues/21), [#23](https://github.com/Gabsch/EdgeBridge/issues/23) | Record the baseline, verify the hosting boundary with a clean consumer, qualify the scheduler, resolve or explicitly bound timer behavior ([#35](https://github.com/Gabsch/EdgeBridge/issues/35)) and complete the release checks below. |
 
-## Path to the v0.5 preview
+## Hosting qualification and preview gates
 
 The [first comparison](benchmarks/README.md) closed [#6](https://github.com/Gabsch/EdgeBridge/issues/6) with a decision to continue local trials. It compared JavaScript, direct Mono and the SDK template on one JSON route in local workerd. The separate Sites observation used an earlier build. Repeat the baseline after each change. A lower median alone cannot establish equivalence.
 
