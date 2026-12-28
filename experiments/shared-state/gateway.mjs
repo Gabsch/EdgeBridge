@@ -7,14 +7,14 @@ export default {
         !/^[a-z0-9-]{1,48}$/.test(env.TENANT ?? '')) return empty(503);
     const url = new URL(request.url);
     if (url.origin !== 'https://state.test' || url.search || url.hash ||
-        !/^\/v1\/(state|quota)\/[a-z0-9-]{1,48}$/.test(url.pathname)) return empty(400);
+        !/^\/v1\/(state|refresh|quota)\/[a-z0-9-]{1,48}$/.test(url.pathname)) return empty(400);
     if (request.headers.has('authorization') || request.headers.has('x-state-tenant')) return empty(403);
     const headers = new Headers({
       'authorization':'Bearer ' + env.TOKEN,
       'x-state-tenant':env.TENANT,
       'accept-encoding':'identity'
     });
-    for (const name of ['content-type', 'if-match']) {
+    for (const name of ['content-type', 'if-match', 'x-state-ttl-ms']) {
       if (request.headers.has(name)) headers.set(name, request.headers.get(name));
     }
     try {
