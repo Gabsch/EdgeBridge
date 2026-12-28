@@ -1,6 +1,6 @@
 # Publish a Worker from an ASP.NET Core application
 
-For optional deployment checks, see [route capabilities](capabilities.md). A required capability with missing evidence stops packaging. The check never changes application middleware.
+For offline inspection of compiled applications, use the [compatibility report](../tools/compatibility/README.md). For optional deployment checks, see [route capabilities](capabilities.md). A required capability with missing evidence stops packaging. The check never changes application middleware.
 
 This experimental profile builds a directory of Worker modules locally.
 It needs no Cloudflare account, token or deployment configuration. The demo

@@ -34,7 +34,8 @@ bash experiments/state/run.sh "$PWD"
 bash experiments/cookies/run.sh "$PWD"
 bash experiments/bound-auth/run.sh
 bash experiments/stored-cookies/run.sh
-bash experiments/documents/run.sh
+bash tests/compatibility-report/run.sh
+CHECK_REPORT=1 bash experiments/documents/run.sh
 bash tests/providers/run.sh "$PWD"
 INBOUND_VERIFY=1 bash experiments/hosting/run.sh "$PWD" inbound
 bash benchmarks/check.sh
