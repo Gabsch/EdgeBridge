@@ -38,29 +38,28 @@ def check_cancellation(worker, name):
         raise RuntimeError(f'Dispatch tests failed for {name}')
 
 
+def policy(code, name):
+    """Run the shipping default plus disposable #14 policy comparisons."""
+    if name != 'stock':
+        code = edit(code, 'guardedDispatch = false', 'guardedDispatch = true')
+    if name == 'checkpoint':
+        code = edit(code, 'let first = guardedDispatch;', 'let first = false;')
+    elif name == 'immediate':
+        code = edit(code, 'if (!first || box.job) await wait();', 'if (!first) await wait();')
+    elif name not in ('stock', 'guarded'):
+        raise ValueError(f'Unknown policy {name}')
+    return code
+
+
 def configure(root, bundle, variants):
     for name in variants:
         worker = root / name
         worker.mkdir()
         info = prepare(bundle, 'aspnet', worker)
-        if name == 'stock':
-            check_cancellation(worker, name)
-            continue
         path = worker / 'dispatch.mjs'
-        # Give the already registered response.then handler a turn after pump.
-        code = edit(path.read_text(), '} finally { pumping = null; }',
-                    '} finally { pumping = null; }\n          await Promise.resolve();')
-        if name in ('immediate', 'guarded'):
-            # Allow ONE immediate first iteration. Keep the timer on any retry.
-            code = edit(code, 'while (!settled || box.job) {\n        await wait();',
-                        '''let first = true;
-      while (!settled || box.job) {
-        if (!first) await wait();
-        first = false;''')
-            if name == 'guarded':
-                code = edit(code, 'if (!first) await wait();', 'if (!first || box.job) await wait();')
-        path.write_text(code)
+        path.write_text(policy(path.read_text(), name))
         check_cancellation(worker, name)
+    # This field identifies the unedited bundle, as in the original result files.
     return info['digest']
 
 

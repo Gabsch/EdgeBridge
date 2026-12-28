@@ -28,6 +28,8 @@ The default launcher uses public synchronization and JS interop APIs. No EdgeBri
 - The scheduler covers continuations that capture its context. Thread-pool work, arbitrary `ConfigureAwait(false)` chains, parallel or detached tasks, general outbound clients and streaming to a caller remain outside the tested contract. The sample uses [bounded request and response buffers](0004-bounded-http.md). The separate test-origin response is read as text.
 - The owner loop polls with `scheduler.wait(1)`. The checks establish ownership and cleanup for these paths. CPU cost, fairness, provider limits and throughput need independent measurement.
 
+The [guarded dispatch decision](0007-guarded-dispatch.md) records the opt-in first tick, cancellation control and sustained orders comparison.
+
 ## Reproduction
 
 Run `bash tests/compatibility/run.sh` after installing the pinned workerd as described in the [README](../../README.md). Run `bash eng/verify.sh` for the older failing control as well. The local environment uses Linux x64, SDK 10.0.405, .NET and ASP.NET Core 10.0.16, Node 24.24.0, workerd 1.20261217.1 and V8 16.0.141.12. The ownership suites set compatibility date 2026-01-01 and explicitly enable `new_module_registry` and `enable_request_signal`, with and without `nodejs_compat`.

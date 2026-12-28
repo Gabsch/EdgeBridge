@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "environment": "local",
+  "platform": "Linux x86_64",
+  "sdk": "10.0.405",
+  "mono": "10.0.16",
+  "workerd": "2026-12-17",
+  "nodeVersion": "24.24.0",
+  "cpuAffinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "clockTicksPerSecond": 100,
+  "fields": [
+    "p50",
+    "p95",
+    "p99",
+    "max"
+  ],
+  "sha256": {
+    "dispatch.mjs": "8aa9ba9d3df05adc5d196d0751a03c7108a99b35dfb979f400f260a56d9966d8",
+    "http.mjs": "cea2550848b23ee51fea65c537eca1af66cd6c9a7a4f950785333c3c091f62d0",
+    "mono.wasm": "27d20b204f83228937660f3c9339246dccd5fedcd2ccdc807bba00ccd985bc18"
+  },
+  "trials": [
+    {"round":1,"node":false,"guarded":true,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":5469,"latencyMs":[40.019,58.243,65.18,67.002],"laneRangeMs":[645.44,653.899],"ticks":[7,8,8,8],"firstTurnMs":[1,4,6,6],"queueMs":[2,10,19,25],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":1,"node":false,"guarded":false,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":4531,"latencyMs":[31.618,52.957,54.745,55.909],"laneRangeMs":[539.752,543.707],"ticks":[6,7,8,8],"firstTurnMs":[5,11,15,21],"queueMs":[2,6,8,11],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":1,"node":true,"guarded":false,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":4375,"latencyMs":[32.711,38.645,47.188,47.813],"laneRangeMs":[518.767,524.304],"ticks":[6,7,8,8],"firstTurnMs":[4,9,10,11],"queueMs":[2,5,8,10],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":1,"node":true,"guarded":true,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":5156,"latencyMs":[33.874,63.91,66.732,69.24],"laneRangeMs":[611.734,624.753],"ticks":[6,8,8,8],"firstTurnMs":[1,4,7,9],"queueMs":[3,12,22,31],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":2,"node":false,"guarded":false,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":4297,"latencyMs":[29.076,45.982,48.304,48.789],"laneRangeMs":[497.954,504.558],"ticks":[6,7,8,8],"firstTurnMs":[5,11,13,15],"queueMs":[2,5,9,11],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":2,"node":false,"guarded":true,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":5703,"latencyMs":[34.542,95.353,120.53,120.689],"laneRangeMs":[656.909,684.592],"ticks":[7,10,18,18],"firstTurnMs":[1,4,13,21],"queueMs":[3,14,50,53],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":2,"node":true,"guarded":true,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":5000,"latencyMs":[36.749,49.431,54.935,55.01],"laneRangeMs":[576.993,601.888],"ticks":[6,7,8,8],"firstTurnMs":[1,5,7,12],"queueMs":[3,11,22,29],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":2,"node":true,"guarded":false,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":4063,"latencyMs":[29.843,43.594,49.293,55.667],"laneRangeMs":[482.856,490.737],"ticks":[6,7,7,7],"firstTurnMs":[4,9,12,15],"queueMs":[2,5,9,10],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":3,"node":false,"guarded":true,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":4844,"latencyMs":[36.221,45.82,52.733,55.727],"laneRangeMs":[544.513,582.945],"ticks":[6,8,8,8],"firstTurnMs":[1,4,5,7],"queueMs":[2,9,17,22],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":3,"node":false,"guarded":false,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":4219,"latencyMs":[28.097,60.792,68.435,71.689],"laneRangeMs":[494.262,500.167],"ticks":[6,7,7,7],"firstTurnMs":[4,10,16,37],"queueMs":[2,5,7,29],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":3,"node":true,"guarded":false,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":4297,"latencyMs":[30.518,45.104,47.526,49.681],"laneRangeMs":[501.568,514.562],"ticks":[6,8,8,8],"firstTurnMs":[4,12,16,17],"queueMs":[2,5,9,10],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":3,"node":true,"guarded":true,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":7344,"latencyMs":[37.559,167.333,250.069,250.804],"laneRangeMs":[808.733,847.867],"ticks":[6,8,9,9],"firstTurnMs":[1,5,8,11],"queueMs":[3,11,40,200],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":4,"node":false,"guarded":false,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":6016,"latencyMs":[36.795,105.291,124.983,137.919],"laneRangeMs":[716.458,722.823],"ticks":[6,8,8,9],"firstTurnMs":[5,13,17,29],"queueMs":[2,6,11,12],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":4,"node":false,"guarded":true,"lanes":8,"count":128,"peak":7,"cpuUsPerOrder":6328,"latencyMs":[49.505,81.651,93.576,102.877],"laneRangeMs":[808.619,836.785],"ticks":[7,14,16,24],"firstTurnMs":[1,6,7,8],"queueMs":[4,14,31,43],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":4,"node":true,"guarded":true,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":5234,"latencyMs":[35.674,120.101,131.017,144.175],"laneRangeMs":[743.129,760.663],"ticks":[7,8,12,13],"firstTurnMs":[1,5,8,16],"queueMs":[3,15,38,41],"canceled":2,"disposed":134,"pending":[0,0,0,0]},
+    {"round":4,"node":true,"guarded":false,"lanes":8,"count":128,"peak":8,"cpuUsPerOrder":7422,"latencyMs":[36.074,196.679,297.395,297.633],"laneRangeMs":[855.341,869.696],"ticks":[7,8,10,10],"firstTurnMs":[4,22,67,90],"queueMs":[3,9,93,94],"canceled":2,"disposed":134,"pending":[0,0,0,0]}
+  ]
+}

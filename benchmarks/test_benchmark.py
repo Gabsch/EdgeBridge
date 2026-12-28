@@ -9,9 +9,23 @@ from unittest.mock import patch
 import hosted
 import report
 import run
+import timers
 
 
 class Controls(unittest.TestCase):
+    def test_disposable_scheduler_controls(self):
+        source = Path(__file__).resolve().parents[1] / 'src/EdgeBridge.Runtime.Mono'
+        original = (source / 'dispatch.mjs').read_text()
+        with tempfile.TemporaryDirectory() as temp:
+            for name in ('stock', 'checkpoint', 'immediate', 'guarded'):
+                root = Path(temp) / name
+                root.mkdir()
+                code = timers.policy(original, name)
+                self.assertEqual(code == original, name == 'stock')
+                (root / 'dispatch.mjs').write_text(code)
+                (root / 'startup.mjs').write_bytes((source / 'startup.mjs').read_bytes())
+                timers.check_cancellation(root, name)
+
     def test_wire(self):
         async def receive(body):
             reader = asyncio.StreamReader()

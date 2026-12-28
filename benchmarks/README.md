@@ -12,6 +12,8 @@ These are observations for one tiny JSON API. They say little about an
 application that uses a database, waits on a binding or serves large documents.
 There is no throughput, billing or production capacity claim.
 
+The [guarded dispatch follow-up](../docs/decisions/0007-guarded-dispatch.md) compares the greeting with sustained asynchronous inventory requests. It keeps the original timer policy as the default. The measurements below remain the original baseline.
+
 ## Same request, three local implementations
 
 All three served `GET /hello/Case000001` and the same sequence of other
