@@ -127,6 +127,14 @@ up to 256 KiB per response. No automatic redirects, cookies or decompression.
 See the [contract and local evidence](../docs/decisions/0009-owner-http.md)
 before trying an existing application. Hosted qualification is still open.
 
+## Response admission
+
+A Worker shares a provisional 16 MiB response budget across active requests.
+One MiB is reserved for small allocations. Excess growth produces an empty
+503 and leaves other requests free to finish. Budgeted bytes include scratch,
+overlapping growth, snapshots and estimated transfer capacity. They exclude
+application memory and outbound HTTP. See [measurements and limitations](../docs/decisions/0010-response-admission.md).
+
 ## Request timers
 
 The pinned runtime supports awaited delays, CancelAfter, WaitAsync and

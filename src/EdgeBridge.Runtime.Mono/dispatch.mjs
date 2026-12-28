@@ -78,7 +78,7 @@ export function createDispatcher(initialize, {
       error => finish(job.reject, error));
   }
 
-  return async function dispatch({ readRequest, signal, execute, keepAlive, createClient }) {
+  return async function dispatch({ readRequest, signal, execute, keepAlive, createClient, retainTransfer }) {
     if (signal.aborted) return { status: 499 };
     if (retired || owners.size >= maxActive) return { status: 503 };
     const id = crypto.randomUUID();
@@ -195,6 +195,12 @@ export function createDispatcher(initialize, {
       io.abort();
       box.client?.close();
       owners.delete(id);
+      if (started && managed.release) {
+        const abandoned = !settled;
+        const release = () => managed.release(id, abandoned);
+        if (retainTransfer) retainTransfer(release);
+        else release();
+      }
       deliver();
       observe('finish', id);
     }

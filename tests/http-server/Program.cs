@@ -328,6 +328,7 @@ await Run(_ => Task.CompletedTask);
 await app.StopAsync();
 await HeaderTests.Run();
 await ResponseBudgetTests.RunAsync();
+await AggregateTests.RunAsync();
 Console.WriteLine("PASS managed Fetch v1 bytes, limits, lifecycle, exceptions, cleanup and recovery");
 
 sealed record Input(int Id);

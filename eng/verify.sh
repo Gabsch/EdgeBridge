@@ -21,6 +21,7 @@ node --test tests/http/*.test.mjs tests/dispatch/*.test.mjs tests/startup/*.test
 bash test.sh --foundation
 bash tests/compatibility/run.sh
 bash tests/sdk/run.sh
+bash experiments/hosting/run.sh "$PWD" buffers
 TIMER_VERIFY=1 bash experiments/hosting/run.sh "$PWD" timers
 HTTP_BINDING=1 bash experiments/hosting/run.sh "$PWD" outbound
 HTTP_VERIFY=1 bash experiments/hosting/run.sh "$PWD" outbound

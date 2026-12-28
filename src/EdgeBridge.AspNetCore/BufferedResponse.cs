@@ -17,9 +17,9 @@ internal sealed class BufferedResponse : IHttpResponseFeature, IHttpResponseBody
     private Task? start;
     private bool inCallback;
 
-    public BufferedResponse(int maxBytes, int? maxReservationBytes = null)
+    public BufferedResponse(ResponseBufferBudget.Lease lease, int maxBytes, int? maxReservationBytes = null)
     {
-        writer = new BufferedWriter(maxBytes, StartAsync, maxReservationBytes);
+        writer = new BufferedWriter(lease, maxBytes, StartAsync, maxReservationBytes);
         Stream = writer.AsStream(leaveOpen: true);
     }
 
@@ -140,6 +140,7 @@ internal sealed class BufferedResponse : IHttpResponseFeature, IHttpResponseBody
             try { await callback(); }
             catch (Exception ex) { (failures ??= []).Add(ex); }
         }
+        writer.ReleaseBody();
         if (failures is not null) throw new AggregateException(failures);
     }
 }

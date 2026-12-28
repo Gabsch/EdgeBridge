@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -43,7 +44,9 @@ public sealed class FetchServer : IServer
     private readonly int maxRequestBytes, maxResponseBytes, maxHeaderBytes, maxHeaderCount;
     private readonly int? maxReservationBytes;
     private readonly Action<string>? onAbort;
-    private Func<string, FetchRequest, CancellationToken, Task<FetchReply>>? dispatch;
+    private Func<string, FetchRequest, CancellationToken, ResponseBufferBudget.Lease, Task<FetchReply>>? dispatch;
+    private readonly ConcurrentDictionary<string, ResponseBufferBudget.Lease> transfers = new();
+    public ResponseBufferBudget ResponseBuffers { get; init; } = new();
 
     // Retain the original four-argument signature for existing consumers.
     public FetchServer(int maxRequestBytes, int maxResponseBytes, int maxHeaderBytes, int maxHeaderCount)
@@ -69,13 +72,45 @@ public sealed class FetchServer : IServer
 
     public IFeatureCollection Features { get; } = new FeatureCollection();
 
-    public Task<FetchReply> DispatchAsync(string id, FetchRequest request, CancellationToken aborted) =>
-        (dispatch ?? throw new InvalidOperationException("The server is not running."))(id, request, aborted);
+    public async Task<FetchReply> DispatchAsync(string id, FetchRequest request, CancellationToken aborted)
+    {
+        using var lease = new ResponseBufferBudget.Lease(ResponseBuffers, false);
+        return await InvokeAsync(id, request, aborted, lease);
+    }
+
+    /// <summary>The adapter must call ReleaseTransfer after encoding the reply or abandoning the invocation.</summary>
+    public Task<FetchReply> DispatchForTransferAsync(string id, FetchRequest request, CancellationToken aborted)
+    {
+        var lease = new ResponseBufferBudget.Lease(ResponseBuffers, true);
+        if (!transfers.TryAdd(id, lease)) throw new InvalidOperationException("Duplicate transfer.");
+        return InvokeAsync(id, request, aborted, lease);
+    }
+
+    public void ReleaseTransfer(string id, bool retired = false)
+    {
+        if (!transfers.TryRemove(id, out var lease)) return;
+        if (retired) lease.Retire();
+        else lease.Dispose();
+    }
+
+    private async Task<FetchReply> InvokeAsync(string id, FetchRequest request, CancellationToken aborted,
+        ResponseBufferBudget.Lease lease)
+    {
+        try
+        {
+            var run = dispatch ?? throw new InvalidOperationException("The server is not running.");
+            return await run(id, request, aborted, lease);
+        }
+        catch (ResponseBufferBudget.CapacityException) when (lease.Denied)
+        {
+            return new(1, 503, new(), []);
+        }
+    }
 
     public Task StartAsync<T>(IHttpApplication<T> app, CancellationToken token) where T : notnull
     {
         token.ThrowIfCancellationRequested();
-        dispatch = (id, request, aborted) => ProcessAsync(app, id, request, aborted);
+        dispatch = (id, request, aborted, lease) => ProcessAsync(app, id, request, aborted, lease);
         return Task.CompletedTask;
     }
 
@@ -88,7 +123,7 @@ public sealed class FetchServer : IServer
     }
 
     private async Task<FetchReply> ProcessAsync<T>(IHttpApplication<T> app,
-        string id, FetchRequest request, CancellationToken aborted) where T : notnull
+        string id, FetchRequest request, CancellationToken aborted, ResponseBufferBudget.Lease lease) where T : notnull
     {
         aborted.ThrowIfCancellationRequested();
         if (request.Version != 1) throw new NotSupportedException("Expected Fetch request version 1.");
@@ -123,7 +158,7 @@ public sealed class FetchServer : IServer
         using var buffer = new RequestBody(request.Body, maxRequestBytes);
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(aborted);
         var requestLifetime = new RequestLifetime(lifetime, id, onAbort);
-        var response = new BufferedResponse(maxResponseBytes, maxReservationBytes);
+        var response = new BufferedResponse(lease, maxResponseBytes, maxReservationBytes);
         var features = new FeatureCollection();
         features.Set<IHttpRequestFeature>(new HttpRequestFeature
         {

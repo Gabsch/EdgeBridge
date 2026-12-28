@@ -29,6 +29,7 @@ function ownerDriver({ SampleWorker, advance }) {
         }
       };
     },
+    release: (id, retired) => SampleWorker.ReleaseTransfer(id, retired),
     cancel: id => SampleWorker.Cancel(id),
     activeCount: () => SampleWorker.ActiveCount()
   };

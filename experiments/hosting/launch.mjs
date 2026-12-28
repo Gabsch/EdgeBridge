@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { createInterface } from 'node:readline';
+import { buffers } from './buffers.mjs';
 import { inbound } from './inbound.mjs';
 import { outbound, startOrigin } from './outbound.mjs';
 import { controls, timers, wrapper } from './timers.mjs';
@@ -14,7 +15,7 @@ const [role, root] = process.argv.slice(2);
 const verify = role === 'timers' && process.env.TIMER_VERIFY === '1';
 const strictHttp = role === 'outbound' && process.env.HTTP_VERIFY === '1';
 const boundHttp = strictHttp || (role === 'outbound' && process.env.HTTP_BINDING === '1');
-const probes = { inbound, outbound: strictHttp ? verifyHttp : outbound, timers: verify ? verifyTimers : timers };
+const probes = { buffers, inbound, outbound: strictHttp ? verifyHttp : outbound, timers: verify ? verifyTimers : timers };
 const address = '127.0.0.1';
 
 function client(port) {
@@ -118,7 +119,7 @@ async function main() {
   const { compatibilityFlags } = JSON.parse(readFileSync(root + '/manifest.json', 'utf8'));
   const control = role === 'timers' && process.env.TIMER_CONTROL === '1';
   assert.ok(!(verify && control), 'Choose one timer mode');
-  if (!control) await run();
+  if (!control && role !== 'buffers') await run();
   const modes = verify || strictHttp ? [{ guardedDispatch: false }, { guardedDispatch: true }] : [undefined];
   for (const variant of control ? controls : modes) {
     await run(compatibilityFlags, variant);

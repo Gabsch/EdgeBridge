@@ -1,4 +1,5 @@
 using System.IO.Pipelines;
+using static EdgeBridge.AspNetCore.ResponseBufferBudget;
 using System.Runtime.ExceptionServices;
 
 namespace EdgeBridge.AspNetCore;
@@ -6,12 +7,9 @@ namespace EdgeBridge.AspNetCore;
 // Stream and PipeWriter share one body budget, including unflushed data.
 // The optional reservation budget accommodates producers such as Utf8JsonWriter
 // that ask for worst-case encoding space before they know the actual byte count.
-internal sealed class BufferedWriter(int limit, Func<CancellationToken, Task> start,
+internal sealed class BufferedWriter(Lease lease, int limit, Func<CancellationToken, Task> start,
     int? maxReservationBytes = null) : PipeWriter
 {
-    // Keep at most one cleared temporary array per runtime. A lease belongs to
-    // one writer until Advance, a replacement reservation, or completion.
-    private static byte[]? spare;
     private byte[]? scratch;
     private byte[] bytes = [];
     private int flushed;
@@ -20,10 +18,37 @@ internal sealed class BufferedWriter(int limit, Func<CancellationToken, Task> st
     public int Length { get; private set; }
     public override bool CanGetUnflushedBytes => true;
     public override long UnflushedBytes => Length - flushed;
-    public byte[] ToArray() => bytes.AsSpan(0, Length).ToArray();
+    public byte[] ToArray()
+    {
+        lease.Charge(Kind.Snapshot, Length);
+        return bytes.AsSpan(0, Length).ToArray();
+    }
+
+    public void ReleaseBody()
+    {
+        lease.Release(Kind.Body, bytes.Length);
+        bytes = [];
+    }
+
+    private byte[] Allocate(Kind kind, int length)
+    {
+        try { lease.Charge(kind, length); }
+        catch (CapacityException error)
+        {
+            Complete(error);
+            throw;
+        }
+        try { return new byte[length]; }
+        catch
+        {
+            lease.Release(kind, length);
+            throw;
+        }
+    }
 
     public override Memory<byte> GetMemory(int sizeHint = 0)
     {
+        if (lease.Denied) ThrowIfFaulted();
         if (completed) throw new InvalidOperationException("The response is complete.");
         ArgumentOutOfRangeException.ThrowIfNegative(sizeHint);
         ReleaseScratch();
@@ -32,12 +57,7 @@ internal sealed class BufferedWriter(int limit, Func<CancellationToken, Task> st
         {
             if (maxReservationBytes is not int ceiling || size > ceiling || Length == limit)
                 throw ExceededLimit();
-            var cached = Interlocked.Exchange(ref spare, null);
-            // Clearing a previous large lease on every small write can dominate
-            // the tail of a response. Keep clearing proportional to the hint.
-            scratch = cached is not null && cached.Length >= size &&
-                cached.Length <= ceiling && cached.Length <= 2L * size
-                ? cached : new byte[size];
+            scratch = Allocate(Kind.Scratch, size);
             return scratch;
         }
         EnsureCapacity(size);
@@ -49,13 +69,19 @@ internal sealed class BufferedWriter(int limit, Func<CancellationToken, Task> st
         if (size > bytes.Length - Length)
         {
             long capacity = Math.Max(Length + size, Math.Max(256, bytes.Length * 2L));
-            Array.Resize(ref bytes, (int)Math.Min(limit, capacity));
+            // Both arrays are live during the copy. Admit the entire replacement.
+            var replacement = Allocate(Kind.Body, (int)Math.Min(limit, capacity));
+            bytes.AsSpan(0, Length).CopyTo(replacement);
+            var prior = bytes.Length;
+            bytes = replacement;
+            lease.Release(Kind.Body, prior);
         }
     }
 
     public override Span<byte> GetSpan(int sizeHint = 0) => GetMemory(sizeHint).Span;
     public override void Advance(int bytesWritten)
     {
+        if (lease.Denied) ThrowIfFaulted();
         if (completed) throw new InvalidOperationException("The response is complete.");
         if ((uint)bytesWritten > (scratch?.Length ?? bytes.Length - Length))
         {
@@ -83,9 +109,10 @@ internal sealed class BufferedWriter(int limit, Func<CancellationToken, Task> st
     private void ReleaseScratch()
     {
         if (scratch is null) return;
-        Array.Clear(scratch);
-        Interlocked.CompareExchange(ref spare, scratch, null);
+        // No isolate-wide spare can outlive its reservation.
+        var length = scratch.Length;
         scratch = null;
+        lease.Release(Kind.Scratch, length);
     }
 
     public override void CancelPendingFlush() => canceled = true;
