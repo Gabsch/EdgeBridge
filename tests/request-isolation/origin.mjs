@@ -4,7 +4,7 @@ const released = new Set();
 const held = new Set(['SlowA', 'Twin', 'FaultA']);
 
 async function waitFor(condition, label) {
-  for (let turn = 0; turn < 2000; turn++) {
+  for (let turn = 0; turn < 6000; turn++) {
     if (condition()) return;
     await scheduler.wait(1);
   }

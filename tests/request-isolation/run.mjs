@@ -57,8 +57,8 @@ const config :Workerd.Config = (
     assert.equal(scheduling, 'public', logs);
     assert.equal(result.outcome, 'timeout', logs);
     assert.equal(result.timeouts, 1, logs);
-    assert.equal(created.length, 2, logs);
-    assert.equal(disposed.length, 1, logs);
+    assert.equal(created.length, result.count, logs);
+    assert.deepEqual(disposed, created.slice(0, -1), logs);
   }
   console.log('REQUEST_ISOLATION=' + JSON.stringify({
     name, elapsedMs, created: created.length, disposed: disposed.length, ...result
