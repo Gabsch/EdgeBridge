@@ -30,7 +30,7 @@ Use immutable provider configuration per deployment. Resolve request identity on
 ## First applications
 
 - The [named HTTP transport](0009-owner-http.md) plugs into the ordinary client factory. The application keeps its delegating handlers. A fixture proves call scheduling only. The actual binding must be exercised separately.
-- The cookie experiment ([#43](https://github.com/Gabsch/EdgeBridge/issues/43)) keeps the framework's authentication handler, ticket, policy and purpose chain. It qualifies a bounded local configuration. Production key storage and revocation remain separate work.
+- The [cookie experiment](../../experiments/cookies/README.md) ([#43](https://github.com/Gabsch/EdgeBridge/issues/43)) keeps the framework's authentication handler, ticket, policy and purpose chain. It qualifies a bounded local configuration. Production key storage and revocation remain separate work.
 - The [mixed profile](../../tests/providers/mixed.json) illustrates public and service entry points for the same path. Inspect mode reports incomplete evidence. Require mode blocks an unresolved capability. The operator owns the declaration and must retain the actual evidence. A profile is neither a signature nor an authorization boundary.
 
 Keep the provider surface small. Propose a new EdgeBridge abstraction only when the framework lacks an equivalent contract. Record test evidence and the smallest missing upstream API before depending on an internal runtime hook.

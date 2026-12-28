@@ -2,6 +2,8 @@
 
 **Local finding, 28 December 2026.** The pinned Worker build cannot issue or read this ASP.NET Core authentication cookie. The framework's ephemeral Data Protection provider raises `PlatformNotSupportedException` for AES. A request without a cookie reaches the same failure when the cookie authentication handler initializes. Keep cookie-dependent endpoints unavailable on this build. Do not treat an unavailable provider as a successful sign-in or silently use an unprotected ticket.
 
+A separate [opt-in experiment](../cookies/README.md) tests framework cookies with a host-backed encryptor on both launchers. It leaves this default-provider control unchanged.
+
 ## Reproduce
 
 From the repository root with the [pinned tools](../../README.md#run-all-development-checks), run
