@@ -17,6 +17,7 @@ PRs #50, #51 and #52 landed in order at `0e7ffef` after the scheduling and HTTP 
 
 ## Provider investigations
 
+- [Worker-only stored cookies](experiments/stored-cookies/README.md) combine AddCookie and a bound ITicketStore on Node-compatible workerd. A retained ticket fails after logout and a distinct storage grant per deployment lets the authority block stale processes. Test keys and local rollout only.
 - [ASP.NET Core session](experiments/session/README.md) keeps Microsoft’s session middleware and serialization in a bounded Node-compatible experiment. A shared versioned store provides conditional renewal, conflict detection and restart continuity. Unsupported trimming and disposable keys prevent a support claim.
 - [Ticket authority](experiments/bound-auth/README.md) compares native Data Protection with both local Worker approaches. Plain workerd can verify a session through an explicit service binding while ASP.NET Core keeps authorization. Saved cookies fail after logout across peers. Hosted trust, custody and rotation remain open.
 - [Shared state](experiments/shared-state/README.md) and its [managed caller](experiments/bound-state/README.md) exercise a SQLite-backed Durable Object, concurrent updates, expiration, shared quotas, credential rollover and recovery across local processes. #45 still needs a deployed binding and protected provisioning.
