@@ -33,7 +33,10 @@ internal sealed class BufferedWriter(int limit, Func<CancellationToken, Task> st
             if (maxReservationBytes is not int ceiling || size > ceiling || Length == limit)
                 throw ExceededLimit();
             var cached = Interlocked.Exchange(ref spare, null);
-            scratch = cached is not null && cached.Length >= size && cached.Length <= ceiling
+            // Clearing a previous large lease on every small write can dominate
+            // the tail of a response. Keep clearing proportional to the hint.
+            scratch = cached is not null && cached.Length >= size &&
+                cached.Length <= ceiling && cached.Length <= 2L * size
                 ? cached : new byte[size];
             return scratch;
         }

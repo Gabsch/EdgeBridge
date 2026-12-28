@@ -71,11 +71,15 @@ public static partial class WorkerHost
         // The empty builder has no default host filter. Honor an explicit
         // startup policy with the framework implementation, ahead of routing.
         var hosts = builder.Configuration["AllowedHosts"];
-        if (!string.IsNullOrWhiteSpace(hosts))
+        if (hosts is not null)
         {
             var allowed = hosts.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             if (allowed.Length == 0) throw new InvalidOperationException("Empty AllowedHosts policy.");
-            builder.Services.Configure<HostFilteringOptions>(options => options.AllowedHosts = allowed);
+            builder.Services.Configure<HostFilteringOptions>(options =>
+            {
+                options.AllowedHosts = allowed;
+                options.AllowEmptyHosts = false;
+            });
             builder.Services.AddSingleton<IStartupFilter>(new HostPolicy());
         }
         var app = builder.Build();

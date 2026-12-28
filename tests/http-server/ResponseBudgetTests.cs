@@ -107,6 +107,19 @@ internal static class ResponseBudgetTests
         });
         Check(recovered.Body.AsSpan().SequenceEqual(new byte[] { 4 }), "Recovery after writer failure");
 
+        var tail = await Run(http =>
+        {
+            var writer = http.Response.BodyWriter;
+            writer.GetSpan(ReservationLimit)[0] = 9;
+            writer.Advance(BodyLimit - 4095);
+            var span = writer.GetSpan(4096);
+            Check(span.Length is >= 4096 and <= 8192, "Unbounded clearing for a small tail reservation");
+            span[..4095].Fill(1);
+            writer.Advance(4095);
+            return Task.CompletedTask;
+        });
+        Check(tail.Body.Length == BodyLimit && tail.Body[0] == 9 && tail.Body[^1] == 1, "Tail reservation bytes");
+
         // Hold one reservation across another dispatch. Replacing an uncommitted
         // reservation with a direct write must discard the temporary bytes.
         var first = await Run(async http =>

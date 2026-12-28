@@ -104,8 +104,11 @@ builder.Services.AddHelloApi();
 
 With a configured list, ASP.NET Core checks the effective Host before routing.
 Include every intended public and service-binding authority. With no setting
-the SDK adds no filter. Do not rely on implicit appsettings loading or
-forwarded headers. Configure any proxy trust explicitly. The SDK preserves
+the SDK adds no filter. An explicitly empty list fails startup. A missing
+Host uses the Fetch URL authority. An empty Host that reaches
+the configured filter is rejected. The pinned workerd service binding drops
+empty Host fields, so that path checks the URL authority instead. Do not
+rely on implicit appsettings loading or forwarded headers. Configure any proxy trust explicitly. The SDK preserves
 application middleware, including compression. A response carrying
 Content-Encoding must already contain the encoded bytes.
 

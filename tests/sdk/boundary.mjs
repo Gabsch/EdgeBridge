@@ -15,6 +15,28 @@ const greeting = n => Buffer.from(JSON.stringify({message: 'a'.repeat(n)}));
 const small = '{"message":"small"}';
 const problems = new Map();
 
+// workerd drops an empty Host at a service binding. Also pass the same
+// Request to the published entry directly, where the empty field survives.
+const caller = `import app from './index.js';
+export default {fetch(request, env, ctx) {
+  const [, mode, authority] = new URL(request.url).pathname.split('/');
+  const headers = mode === 'missing' ? {} : {host: ''};
+  const probe = new Request('https://' + authority + '/hello/Check', {headers});
+  return mode === 'direct' ? app.fetch(probe, env, ctx) : env.APP.fetch(probe);
+}};`;
+
+async function probeHost(port) {
+  for (const authority of [host, 'other.invalid']) {
+    for (const mode of ['missing', 'empty', 'direct']) {
+      const path = '/' + mode + '/' + authority;
+      const allowed = mode !== 'direct' && authority === host;
+      const response = await send(port, path);
+      assert.equal(response.status, allowed ? 200 : 400, path);
+      assert.equal(response.headers['x-entered'], allowed ? 'yes' : undefined, path);
+    }
+  }
+}
+
 function send(port, path, {body, accept = 'identity', authority = host} = {}) {
   const headers = {host: authority, 'accept-encoding': accept};
   if (body !== undefined) {
@@ -108,8 +130,14 @@ const config :W.Config = (
   services = [(name = "app", worker = (
     compatibilityDate = "${manifest.compatibilityDate}",
     compatibilityFlags = ${JSON.stringify(flags)},
-    modules = [${modules.join(',\n      ')}]))],
-  sockets = [(name = "http", address = "${address}:0", http = (), service = "app")]
+    modules = [${modules.join(',\n      ')}])),
+    (name = "caller", worker = (
+      compatibilityDate = "${manifest.compatibilityDate}",
+      compatibilityFlags = ${JSON.stringify(flags)},
+      bindings = [(name = "APP", service = "app")],
+      modules = [(name = "caller.mjs", esModule = ${JSON.stringify(caller)}), ${modules.join(',\n      ')}]))],
+  sockets = [(name = "http", address = "${address}:0", http = (), service = "app"),
+    (name = "binding", address = "${address}:0", http = (), service = "caller")]
 );`);
     child = spawn(process.env.WORKERD, ['serve','--control-fd=3','boundary.capnp'], options);
   } else {
@@ -118,10 +146,14 @@ const config :W.Config = (
   const done = once(child, 'close');
   try {
     const input = flags ? child.stdio[3] : child.stdout;
+    const pending = new Set(flags ? ['http', 'binding'] : ['http']);
     for await (const line of createInterface({input})) {
-      const port = flags ? JSON.parse(line).port : /Now listening on: http:\/\/127\.0\.0\.1:(\d+)/.exec(line)?.[1];
-      if (!port) continue;
-      await probe(Number(port), Boolean(flags));
+      const {port, socket} = flags ? JSON.parse(line) :
+        {port: /Now listening on: http:\/\/127\.0\.0\.1:(\d+)/.exec(line)?.[1], socket: 'http'};
+      if (!port || !pending.delete(socket)) continue;
+      if (socket === 'binding') await probeHost(port);
+      else await probe(Number(port), Boolean(flags));
+      if (pending.size) continue;
       console.log('PASS SDK HTTP boundary', flags?.join(',') ?? 'Kestrel');
       return;
     }
