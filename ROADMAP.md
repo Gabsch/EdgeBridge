@@ -4,7 +4,7 @@
 
 ## Delivery sequence
 
-PRs #50, #51 and #52 landed in order at `0e7ffef` after the scheduling and HTTP work in #39 through #42. The table below describes engineering targets. Existing GitHub milestones remain the historical record. Packaging, release tags, deployment and making a demo public remain independent decisions.
+PRs #53 through #57 landed in order at `9cbeef8` following #50 through #52. They cover shared state, a separate ticket verifier, the MVC denial regression, session and stored cookies. The table below describes engineering targets. Existing GitHub milestones remain the historical record. Packaging, release tags, deployment and making a demo public remain independent decisions.
 
 | Target | Work | Evidence to advance |
 | --- | --- | --- |
@@ -14,6 +14,10 @@ PRs #50, #51 and #52 landed in order at `0e7ffef` after the scheduling and HTTP 
 | 0.8 transport costs | #25, #26, #33, #47 | Compare direct bytes, on-demand reads and provider-backed operations after behavioral parity. Report cold and warm outcomes separately. |
 | 0.9 migration | #34, #46, #48, #49 | Analyze an existing project. Run an authenticated document workflow and pinned upstream tests. Minimize private runtime hooks. |
 | 1.0 preview decision | All above | Repeat the deployment and support checks below with a clean consumer. Record exactly which configurations are supported. |
+
+## First application case study
+
+The [protected document workflow](experiments/documents/README.md) for #46 combines the verifier, conditional storage, multipart form parsing and an injected HTTP client in one application. The same API assembly passes on Kestrel and both local workerd modes. Two accounts remain isolated during cancellation. Saved tickets and a winning revision survive a full restart. An old ticket fails after logout. Keep the independent Worker and private Sites binding checks open. A separate [private MCP observation](experiments/documents/case-study.md) measures first use and repeat calls with a fictional document. It cannot certify persistence.
 
 ## Provider investigations
 
