@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Synthetic loopback only. Generate the credentials after both builds.
+set -euo pipefail
+umask 077
+kit="$(cd "$(dirname "$0")" && pwd)"
+repo="$(cd "$kit/../.." && pwd)"
+source "$kit/../consumer.sh"
+dotnet new edgebridge -n DocumentCheck -o app --edgebridgeVersion "$version"
+cp "$kit/Documents.cs" "$kit/../bound-auth/Probe.cs" app/App/
+cp "$kit/Kestrel.cs" app/Kestrel/Program.cs
+sed -i '/<TargetFramework>/a\    <EdgeBridgeHttpClient>true</EdgeBridgeHttpClient>' app/Worker/Worker.csproj
+cp "$kit/Worker.cs" app/Worker/Program.cs
+dotnet build app/Kestrel -c Release
+dotnet publish app/Worker -c Release -p:PublishProfile=Cloudflare
+cmp app/Kestrel/bin/Release/net10.0/DocumentCheck.Api.dll app/Worker/bin/Release/net10.0/DocumentCheck.Api.dll
+mkdir authority
+cp "$kit"/../authority/{Authority.cs,Authority.csproj} authority/
+dotnet build authority -c Release
+node "$kit/verify.mjs" >&3 2>&1
