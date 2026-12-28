@@ -71,9 +71,12 @@ for (const node of [false, true]) {
       const dir = mkdtempSync(join(tmpdir(), 'edgebridge-base64-'));
       t.after(() => rmSync(dir, {recursive:true, force:true}));
       copyFileSync(new URL('../../src/EdgeBridge.Cloudflare/http.mjs', import.meta.url), join(dir,'http.mjs'));
+      copyFileSync(new URL('../../benchmarks/strings.mjs', import.meta.url), join(dir,'strings.mjs'));
       writeFileSync(join(dir,'probe.mjs'), `
         import {createHttpCodec} from './http.mjs';
+        import strings from './strings.mjs';
         export default {async test() {
+          await strings.test();
           let reads = 0, writes = 0;
           const from = Uint8Array.fromBase64, to = Uint8Array.prototype.toBase64;
           Uint8Array.fromBase64 = (...args) => { reads++; return from(...args); };
@@ -90,7 +93,8 @@ for (const node of [false, true]) {
         using W = import "/workerd/workerd.capnp";
         const config :W.Config = (services=[(name="test",worker=(compatibilityDate="2026-01-01",
           compatibilityFlags=${JSON.stringify(flags)}, modules=[
-            (name="probe.mjs",esModule=embed "probe.mjs"), (name="http.mjs",esModule=embed "http.mjs")]))]);`);
+            (name="probe.mjs",esModule=embed "probe.mjs"), (name="strings.mjs",esModule=embed "strings.mjs"),
+            (name="http.mjs",esModule=embed "http.mjs")]))]);`);
       const run = spawnSync(process.env.WORKERD, ['test','test.capnp'], {cwd:dir, timeout:30000, encoding:'utf8'});
       if (run.error) throw run.error;
       assert.equal(run.status, 0, run.stdout + run.stderr);

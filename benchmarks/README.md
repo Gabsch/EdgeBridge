@@ -67,6 +67,8 @@ observations.
   with a provider memory limit. Gzip sizes sum separately compressed modules
   and exclude the manifest and notices. Providers may count uploads differently.
 
+See the [byte conversion experiment](byte-conversion.md) for a separate comparison across four body sizes and a cold loader test.
+
 ## Is a timer on the critical path?
 
 The [dispatcher](../src/EdgeBridge.Runtime.Mono/dispatch.mjs) waits before
