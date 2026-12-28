@@ -10,6 +10,10 @@ python3 benchmarks/report.py benchmarks/results/local.json \
   --hosted benchmarks/results/sites.json --timers benchmarks/results/timers.json \
   --guarded benchmarks/results/guarded.json
 
+python3 benchmarks/codec.py benchmarks/results/codec.json
+python3 benchmarks/codec.py benchmarks/results/codec-guarded.json
+python3 benchmarks/cold.py benchmarks/results/cold-decode.json
+
 # A source-only copy keeps Git revision stamps and previous outputs out of
 # this build. Include working tree edits when running the checks locally.
 scratch=$(mktemp -d)

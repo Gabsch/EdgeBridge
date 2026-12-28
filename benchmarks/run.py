@@ -34,7 +34,8 @@ def prepare(root, target, scratch):
     bundle = root / target
     manifest = json.loads((bundle / 'manifest.json').read_text())
     profiles = {'js': ('js', None), 'mono': ('mono', 'MonoLab'),
-                'aspnet': ('consumer', 'CornerStore.Worker')}
+                'aspnet': ('consumer', 'CornerStore.Worker'),
+                'transport': ('consumer', 'TransportCheck.Worker')}
     if (manifest['mode'], manifest.get('main')) != profiles[target]:
         raise ValueError(f'Wrong workload in {target}')
     modules = []

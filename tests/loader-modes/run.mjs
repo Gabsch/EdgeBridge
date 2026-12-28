@@ -21,13 +21,15 @@ try {
     const type = name.endsWith('.wasm') ? 'wasm' : 'esModule';
     return `(name = "${name}", ${type} = embed "${name}")`;
   });
-  for (const flags of [['new_module_registry'], ['new_module_registry', 'nodejs_compat']]) {
+  for (const decoder of ['native', 'fallback']) for (const node of [false, true]) {
+    const flags = ['new_module_registry'];
+    if (node) flags.push('nodejs_compat');
     writeFileSync(join(dir, 'test.capnp'), `using Workerd = import "/workerd/workerd.capnp";
 const config :Workerd.Config = (
   services = [(name = "probe", worker = (compatibilityDate = "2026-01-01",
     compatibilityFlags = ${JSON.stringify(flags)},
     modules = [${modules.join(',\n      ')}],
-    bindings = [(name = "MODE", text = "${mode}")] ))]
+    bindings = [(name = "MODE", text = "${mode}"), (name = "DECODER", text = "${decoder}")] ))]
 );
 `);
     const result = spawnSync(process.env.WORKERD ?? 'workerd', ['test', 'test.capnp'], {
@@ -37,7 +39,7 @@ const config :Workerd.Config = (
     const logs = result.stdout + '\n' + result.stderr;
     assert.equal(result.status, 0, logs);
     assert.deepEqual(logs.match(/^SDK_LOADER_PASS=.+$/gm), ['SDK_LOADER_PASS=' + mode], logs);
-    console.log('PASS SDK loader (' + mode + ', ' + flags.join(', ') + ')');
+    console.log('PASS SDK loader (' + mode + ', ' + decoder + ', ' + flags.join(', ') + ')');
   }
 } finally {
   rmSync(dir, { recursive: true, force: true });

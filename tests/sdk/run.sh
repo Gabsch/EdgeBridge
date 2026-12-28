@@ -107,6 +107,10 @@ dotnet build Kestrel -c Release
 dotnet publish Worker -c Release -p:PublishProfile=Cloudflare
 cmp Kestrel/bin/Release/net10.0/TransportCheck.Api.dll Worker/bin/Release/net10.0/TransportCheck.Api.dll
 node "$root/tests/sdk/boundary.mjs" "Worker/$bundle"
+if [[ -n "${EDGEBRIDGE_CODEC_OUTPUT:-}" ]]; then
+  cp -R "Worker/$bundle" "$scratch/transport"
+  python3 -B "$root/benchmarks/codec.py" "$scratch" "$EDGEBRIDGE_CODEC_OUTPUT"
+fi
 
 cd "$scratch/sdk/orders"
 dotnet build ../../samples/Kestrel -c Release

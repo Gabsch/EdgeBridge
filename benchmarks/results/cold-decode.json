@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "workerd": [
+    "workerd 2026-12-17",
+    "v8 16.0.141.12"
+  ],
+  "arch": "x86_64",
+  "affinity": [
+    6,
+    7,
+    8
+  ],
+  "originalBundle": {
+    "raw": 8485815,
+    "gzipSum": 3254997,
+    "modules": 12,
+    "assemblies": 70,
+    "digest": "ad84cf10a031656af8287f0bc58f8a1b0e459e48dea1077bfd40a81bbc6c0aaa",
+    "flags": [
+      "new_module_registry",
+      "enable_request_signal"
+    ],
+    "date": "2026-01-01",
+    "runtime": "SDK 10.0.405 / Mono 10.0.16",
+    "package": "0.4.0-alpha.1"
+  },
+  "stockLoaderSha256": "ebc5ccea9f397c5a1d500fc4a7e728fb2188da83e9e54d52e5cb949c172d9eb5",
+  "nativeLoaderSha256": "c2e64da22a2e92f71ad8b7e61e6682aad182760850fb569f4d80f2b051467416",
+  "trials": [
+    {"target":"stock","round":0,"listenNs":257342133,"ready":{"cpuNs":259603358,"peakKiB":105644},"first":{"width":1,"wallNs":730119485,"values":[730066586],"cpuNs":1548475106,"peakKiB":187680}},
+    {"target":"native","round":0,"listenNs":159272896,"ready":{"cpuNs":161228423,"peakKiB":105396},"first":{"width":1,"wallNs":597520041,"values":[597467532],"cpuNs":1194868843,"peakKiB":187132}},
+    {"target":"native","round":1,"listenNs":101271985,"ready":{"cpuNs":102795768,"peakKiB":105116},"first":{"width":1,"wallNs":522920983,"values":[522879820],"cpuNs":1112077900,"peakKiB":183624}},
+    {"target":"stock","round":1,"listenNs":105637442,"ready":{"cpuNs":102867987,"peakKiB":105728},"first":{"width":1,"wallNs":692202807,"values":[692160393],"cpuNs":1315782780,"peakKiB":184880}},
+    {"target":"stock","round":2,"listenNs":187723928,"ready":{"cpuNs":125251072,"peakKiB":105424},"first":{"width":1,"wallNs":559555205,"values":[559514544],"cpuNs":1106545215,"peakKiB":186336}},
+    {"target":"native","round":2,"listenNs":140578812,"ready":{"cpuNs":144064315,"peakKiB":105408},"first":{"width":1,"wallNs":651507074,"values":[651454936],"cpuNs":1288179336,"peakKiB":184444}},
+    {"target":"native","round":3,"listenNs":210562532,"ready":{"cpuNs":216119109,"peakKiB":105464},"first":{"width":1,"wallNs":575322325,"values":[575272193],"cpuNs":1162379404,"peakKiB":185044}},
+    {"target":"stock","round":3,"listenNs":94986769,"ready":{"cpuNs":97150422,"peakKiB":105612},"first":{"width":1,"wallNs":535313458,"values":[535232423],"cpuNs":998513489,"peakKiB":191800}},
+    {"target":"stock","round":4,"listenNs":89904450,"ready":{"cpuNs":93411360,"peakKiB":105864},"first":{"width":1,"wallNs":571827547,"values":[571786105],"cpuNs":1228030547,"peakKiB":191068}},
+    {"target":"native","round":4,"listenNs":113255731,"ready":{"cpuNs":116249610,"peakKiB":105696},"first":{"width":1,"wallNs":609327670,"values":[609274060],"cpuNs":1239368645,"peakKiB":189328}},
+    {"target":"native","round":5,"listenNs":125002746,"ready":{"cpuNs":126101883,"peakKiB":104972},"first":{"width":1,"wallNs":628422100,"values":[628370152],"cpuNs":1360142736,"peakKiB":182156}},
+    {"target":"stock","round":5,"listenNs":101017636,"ready":{"cpuNs":104322989,"peakKiB":104964},"first":{"width":1,"wallNs":774671631,"values":[774557559],"cpuNs":1536251201,"peakKiB":188564}},
+    {"target":"stock","round":6,"listenNs":116532404,"ready":{"cpuNs":119705631,"peakKiB":104844},"first":{"width":1,"wallNs":600638162,"values":[600594226],"cpuNs":1266406773,"peakKiB":190748}},
+    {"target":"native","round":6,"listenNs":115261165,"ready":{"cpuNs":121626255,"peakKiB":105928},"first":{"width":1,"wallNs":586807375,"values":[586761616],"cpuNs":1211627819,"peakKiB":186024}},
+    {"target":"native","round":7,"listenNs":98984947,"ready":{"cpuNs":106427016,"peakKiB":104960},"first":{"width":1,"wallNs":673027360,"values":[672971656],"cpuNs":1353986638,"peakKiB":186116}},
+    {"target":"stock","round":7,"listenNs":119936947,"ready":{"cpuNs":124338704,"peakKiB":105948},"first":{"width":1,"wallNs":613084225,"values":[613024965],"cpuNs":1234497357,"peakKiB":192804}},
+    {"target":"stock","round":8,"listenNs":108206377,"ready":{"cpuNs":111661853,"peakKiB":105312},"first":{"width":1,"wallNs":600029090,"values":[599985825],"cpuNs":1117317414,"peakKiB":183800}},
+    {"target":"native","round":8,"listenNs":116195316,"ready":{"cpuNs":120069234,"peakKiB":105144},"first":{"width":1,"wallNs":709056187,"values":[709014866],"cpuNs":1513211660,"peakKiB":187060}},
+    {"target":"native","round":9,"listenNs":117127549,"ready":{"cpuNs":120802100,"peakKiB":105440},"first":{"width":1,"wallNs":595832452,"values":[595519112],"cpuNs":1155831117,"peakKiB":185600}},
+    {"target":"stock","round":9,"listenNs":99201405,"ready":{"cpuNs":97833397,"peakKiB":105148},"first":{"width":1,"wallNs":650948760,"values":[650905134],"cpuNs":1220803766,"peakKiB":188552}},
+    {"target":"stock","round":10,"listenNs":133650364,"ready":{"cpuNs":128542289,"peakKiB":105488},"first":{"width":1,"wallNs":746795526,"values":[746754585],"cpuNs":1399143380,"peakKiB":192668}},
+    {"target":"native","round":10,"listenNs":106816858,"ready":{"cpuNs":110353463,"peakKiB":105408},"first":{"width":1,"wallNs":675865891,"values":[675813993],"cpuNs":1436757724,"peakKiB":184956}},
+    {"target":"native","round":11,"listenNs":112086805,"ready":{"cpuNs":115399493,"peakKiB":105392},"first":{"width":1,"wallNs":697486981,"values":[697443476],"cpuNs":1405559117,"peakKiB":188660}},
+    {"target":"stock","round":11,"listenNs":245581596,"ready":{"cpuNs":243467517,"peakKiB":105044},"first":{"width":1,"wallNs":698125530,"values":[698074143],"cpuNs":1418970167,"peakKiB":185832}},
+    {"target":"stock","round":12,"listenNs":97885701,"ready":{"cpuNs":99488102,"peakKiB":105768},"first":{"width":1,"wallNs":588218276,"values":[588167028],"cpuNs":1210957000,"peakKiB":188736}},
+    {"target":"native","round":12,"listenNs":115044258,"ready":{"cpuNs":120097423,"peakKiB":105388},"first":{"width":1,"wallNs":654949063,"values":[654907732],"cpuNs":1240863543,"peakKiB":179632}},
+    {"target":"native","round":13,"listenNs":132235527,"ready":{"cpuNs":136748997,"peakKiB":105088},"first":{"width":1,"wallNs":624061753,"values":[624016645],"cpuNs":1362535591,"peakKiB":186156}},
+    {"target":"stock","round":13,"listenNs":106957803,"ready":{"cpuNs":103707410,"peakKiB":105756},"first":{"width":1,"wallNs":586382973,"values":[586335801],"cpuNs":1243458782,"peakKiB":190272}},
+    {"target":"stock","round":14,"listenNs":106613227,"ready":{"cpuNs":110844573,"peakKiB":105844},"first":{"width":1,"wallNs":783389703,"values":[783346568],"cpuNs":1628740305,"peakKiB":188532}},
+    {"target":"native","round":14,"listenNs":97027099,"ready":{"cpuNs":100847887,"peakKiB":105552},"first":{"width":1,"wallNs":544700134,"values":[544655497],"cpuNs":1143799532,"peakKiB":187336}},
+    {"target":"native","round":15,"listenNs":111952118,"ready":{"cpuNs":115326890,"peakKiB":105876},"first":{"width":1,"wallNs":528994074,"values":[528947534],"cpuNs":1178581297,"peakKiB":185084}},
+    {"target":"stock","round":15,"listenNs":99455999,"ready":{"cpuNs":102159679,"peakKiB":105772},"first":{"width":1,"wallNs":702725688,"values":[702679338],"cpuNs":1644241344,"peakKiB":187124}},
+    {"target":"stock","round":16,"listenNs":110092858,"ready":{"cpuNs":114691850,"peakKiB":104988},"first":{"width":1,"wallNs":527392449,"values":[527330095],"cpuNs":1163496964,"peakKiB":184108}},
+    {"target":"native","round":16,"listenNs":90125683,"ready":{"cpuNs":92059198,"peakKiB":105072},"first":{"width":1,"wallNs":518334857,"values":[518228637],"cpuNs":1121747780,"peakKiB":184772}},
+    {"target":"native","round":17,"listenNs":124765564,"ready":{"cpuNs":121995287,"peakKiB":104924},"first":{"width":1,"wallNs":721718748,"values":[721661572],"cpuNs":1357274866,"peakKiB":183320}},
+    {"target":"stock","round":17,"listenNs":129138892,"ready":{"cpuNs":131489576,"peakKiB":105556},"first":{"width":1,"wallNs":520608587,"values":[520553193],"cpuNs":1134195847,"peakKiB":190652}}
+  ]
+}
