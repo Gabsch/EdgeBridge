@@ -4,7 +4,12 @@ const empty = status => new Response(null, {status, headers:{'cache-control':'no
 const data = record => Response.json(record, {headers:{'cache-control':'no-store'}});
 const encoder = new TextEncoder();
 const quota = 5, windowMs = 30000;
-const route = /^\/v1\/(state|quota)\/([a-z0-9-]{1,48})$/;
+const route = /^\/v1\/(state|refresh|quota)\/([a-z0-9-]{1,48})$/;
+
+function revision(request) {
+  const match = /^"([1-9][0-9]*)"$/.exec(request.headers.get('if-match'));
+  return match && Number.isSafeInteger(Number(match[1])) ? Number(match[1]) : null;
+}
 
 function authorize(request, env) {
   const tenant = request.headers.get('x-state-tenant');
@@ -35,7 +40,7 @@ export default {
       if (!route.test(url.pathname) || url.search) return empty(400);
       // The object gets no bearer, tenant header, cookies or externally controlled origin.
       const headers = new Headers();
-      for (const name of ['content-type','if-match'])
+      for (const name of ['content-type','if-match','x-state-ttl-ms'])
         if (request.headers.has(name)) headers.set(name, request.headers.get(name));
       return await env.STATE.getByName(tenant).fetch('https://object.test' + url.pathname,
         {method:request.method, body:request.body, headers});
@@ -93,7 +98,7 @@ export class Tenant extends DurableObject {
 
   async fetch(request) {
     const [, kind, name] = route.exec(new URL(request.url).pathname);
-    if (kind === 'quota') {
+    if (kind === 'quota' || kind === 'refresh') {
       if (request.method !== 'POST') return empty(400);
       // The loopback HTTP hop can represent an empty POST as a zero-length stream.
       if (request.body) {
@@ -103,16 +108,25 @@ export class Tenant extends DurableObject {
           return empty(400);
         }
       }
-      return this.ctx.storage.transactionSync(() => this.consume(name, Date.now()));
+      if (kind === 'quota') return this.ctx.storage.transactionSync(() => this.consume(name, Date.now()));
+      const version = revision(request);
+      const ttl = request.headers.get('x-state-ttl-ms');
+      if (!version || !/^[1-9][0-9]{0,6}$/.test(ttl) || Number(ttl) > 3600000) return empty(400);
+      // One conditional update. Concurrent readers can refresh the same version
+      // without changing it or reviving an expired, deleted or replaced record.
+      const now = Date.now();
+      const updated = this.sql.exec('UPDATE records SET expires=? WHERE name=? AND version=? AND expires>? ' +
+        'RETURNING version', now + Number(ttl), name, version, now).toArray();
+      return empty(updated.length === 1 ? 204 : 409);
     }
     let input;
     if (request.method === 'PUT') {
       input = await readWrite(request);
       if (input instanceof Response) return input;
     } else if (request.method === 'DELETE') {
-      const match = /^"([1-9][0-9]*)"$/.exec(request.headers.get('if-match'));
-      if (!match || !Number.isSafeInteger(Number(match[1]))) return empty(400);
-      input = {version:Number(match[1])};
+      const version = revision(request);
+      if (!version) return empty(400);
+      input = {version};
     } else if (request.method !== 'GET') return empty(400);
 
     // All body reads complete before the synchronous transaction starts.

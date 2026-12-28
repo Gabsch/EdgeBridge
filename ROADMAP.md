@@ -17,6 +17,7 @@ PRs #50, #51 and #52 landed in order at `0e7ffef` after the scheduling and HTTP 
 
 ## Provider investigations
 
+- [ASP.NET Core session](experiments/session/README.md) keeps Microsoft’s session middleware and serialization in a bounded Node-compatible experiment. A shared versioned store provides conditional renewal, conflict detection and restart continuity. Unsupported trimming and disposable keys prevent a support claim.
 - [Ticket authority](experiments/bound-auth/README.md) compares native Data Protection with both local Worker approaches. Plain workerd can verify a session through an explicit service binding while ASP.NET Core keeps authorization. Saved cookies fail after logout across peers. Hosted trust, custody and rotation remain open.
 - [Shared state](experiments/shared-state/README.md) and its [managed caller](experiments/bound-state/README.md) exercise a SQLite-backed Durable Object, concurrent updates, expiration, shared quotas, credential rollover and recovery across local processes. #45 still needs a deployed binding and protected provisioning.
 - [Cloudflare inventory](docs/cloudflare-inventory.md) records 18 capability families and their disqualifying cases. The [first provider comparison](experiments/delegation/README.md) found different empty gzip behavior and workload-dependent allocation costs.
