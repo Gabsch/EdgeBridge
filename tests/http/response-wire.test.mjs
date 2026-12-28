@@ -45,6 +45,7 @@ for (const node of [false, true]) {
             headers.Connection = ['keep-alive, x-SECRET'];
             headers['X-Public'] = ['visible'];
           }
+          if (path === '/conflict') headers.Connection = ['keep-alive, CONTENT-encoding'];
           if (path === '/mismatch') headers['Content-Length'] = ['${compressed.length + 1}'];
           try {
             return codec.write({version:1, status:200, headers, body:'${compressed.toString('base64')}'}, 'GET');
@@ -100,11 +101,13 @@ for (const node of [false, true]) {
           status:200, text:message.toString(), length:String(compressed.length), encoding:'gzip', cookies,
           connection:null, secret:null, visible:'visible'
         });
-        const rejected = await binding('mismatch');
-        assert.equal(rejected.status,500);
-        assert.equal(rejected.text,'');
-        assert.deepEqual(rejected.cookies,[]);
-        assert.equal(rejected.encoding,null);
+        for (const path of ['mismatch', 'conflict']) {
+          const rejected = await binding(path);
+          assert.equal(rejected.status,500);
+          assert.equal(rejected.text,'');
+          assert.deepEqual(rejected.cookies,[]);
+          assert.equal(rejected.encoding,null);
+        }
       } finally {
         child.kill();
         await exit;

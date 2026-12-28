@@ -164,6 +164,8 @@ export function createHttpCodec({
       for (const token of connection.toLowerCase().split(',')) {
         const name = token.trim();
         if (!name || unsupportedResponseField(name)) throw new HttpError(500);
+        // Dropping the encoding would deliver compressed bytes as identity.
+        if (name === 'content-encoding' && headers.has(name)) throw new HttpError(500);
         headers.delete(name);
       }
       headers.delete('connection');

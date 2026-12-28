@@ -152,10 +152,13 @@ test('only surviving Content-Encoding describes the returned octets', async () =
   const encoded = codec.write(reply('H4sI', fields), 'GET');
   assert.equal(encoded.headers.get('content-encoding'),'gzip');
   assert.deepEqual(new Uint8Array(await encoded.arrayBuffer()), Uint8Array.of(31,139,8));
-  const removed = codec.write(reply('AQ==', {Connection:['content-encoding'],
-    'CONTENT-Encoding':['gzip']}), 'GET');
-  assert.equal(removed.headers.has('content-encoding'),false);
-  assert.deepEqual(new Uint8Array(await removed.arrayBuffer()), Uint8Array.of(1));
+  // An intermediary must never drop the representation's encoding while
+  // delivering the encoded bytes. Exercise both field orders.
+  for (const fields of [
+    {Connection:['content-encoding'], 'CONTENT-Encoding':['gzip']},
+    {'Content-Encoding':['gzip'], connection:['X-Private, cOnTeNt-EnCoDiNg']}
+  ]) assert.throws(() => codec.write(reply('H4sI', fields), 'GET'), error(500));
+  assert.equal(codec.write(reply('AQ==', {Connection:['content-encoding']}), 'GET').status, 200);
 });
 
 test('HEAD and 304 allow representation lengths independent of body bytes but reject malformed metadata', () => {

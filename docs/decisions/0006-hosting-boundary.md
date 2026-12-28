@@ -14,7 +14,7 @@ Reuse the platform where it offers the same guarantee for the actual caller. Kee
 
 ### Encoded bodies and lengths
 
-The original Worker could compress a gzip response a second time under one `Content-Encoding` field. The adapter now sets the provider's `encodeBody` option to `manual` when an encoding survives translation. The application still chooses its representation and `Vary`. The unencoded path retains provider defaults.
+The original Worker could compress a gzip response a second time under one `Content-Encoding` field. The adapter now sets the provider's `encodeBody` option to `manual` when an encoding survives translation. If Connection nominates a present Content-Encoding field, reject the contradictory response with an empty 500. Stripping the field alone would silently change the interpretation of the bytes. The application still chooses its representation and `Vary`. The unencoded path retains provider defaults.
 
 The [wire regression](../../tests/http/response-wire.test.mjs) compares the bytes received over HTTP and through an untouched service-binding forward. It also reads the response inside the receiving Worker. In the pinned workerd, the read yields decoded content while the fields describe the encoded representation. Inspecting the final HTTP response alone can also hide an inconsistent length visible to a binding.
 
