@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "applicationRevision": "e491406cd15f7aacbe0c8dec792811d5d8ade964",
+  "managedAssemblyId": "c129967b-e781-4191-90a1-e8e735bc3fdc",
+  "samples": [
+    {
+      "phase": "first",
+      "wave": 0,
+      "status": 200,
+      "totalUs": 7041827,
+      "ttfbUs": 7041759,
+      "error": null
+    },
+    {
+      "phase": "sequential",
+      "wave": 0,
+      "status": 200,
+      "totalUs": 3977073,
+      "ttfbUs": 3976966,
+      "error": null
+    },
+    {
+      "phase": "sequential",
+      "wave": 0,
+      "status": 200,
+      "totalUs": 3068601,
+      "ttfbUs": 3068527,
+      "error": null
+    },
+    {
+      "phase": "sequential",
+      "wave": 0,
+      "status": 200,
+      "totalUs": 3451553,
+      "ttfbUs": 3451480,
+      "error": null
+    },
+    {
+      "phase": "sequential",
+      "wave": 0,
+      "status": 200,
+      "totalUs": 2772009,
+      "ttfbUs": 2771939,
+      "error": null
+    },
+    {
+      "phase": "sequential",
+      "wave": 0,
+      "status": 200,
+      "totalUs": 3380305,
+      "ttfbUs": 3380238,
+      "error": null
+    },
+    {
+      "phase": "sequential",
+      "wave": 0,
+      "status": 200,
+      "totalUs": 3656169,
+      "ttfbUs": 3656086,
+      "error": null
+    },
+    {
+      "phase": "sequential",
+      "wave": 0,
+      "status": 200,
+      "totalUs": 3589272,
+      "ttfbUs": 3589201,
+      "error": null
+    },
+    {
+      "phase": "sequential",
+      "wave": 0,
+      "status": 200,
+      "totalUs": 2793129,
+      "ttfbUs": 2793037,
+      "error": null
+    },
+    {
+      "phase": "sequential",
+      "wave": 0,
+      "status": 200,
+      "totalUs": 4990730,
+      "ttfbUs": 4990660,
+      "error": null
+    },
+    {
+      "phase": "wave",
+      "wave": 1,
+      "status": 200,
+      "totalUs": 3413045,
+      "ttfbUs": 3412961,
+      "error": null
+    },
+    {
+      "phase": "wave",
+      "wave": 1,
+      "status": 200,
+      "totalUs": 3400743,
+      "ttfbUs": 3400624,
+      "error": null
+    },
+    {
+      "phase": "wave",
+      "wave": 1,
+      "status": 200,
+      "totalUs": 4136732,
+      "ttfbUs": 4136689,
+      "error": null
+    },
+    {
+      "phase": "wave",
+      "wave": 1,
+      "status": 200,
+      "totalUs": 4137013,
+      "ttfbUs": 4136899,
+      "error": null
+    },
+    {
+      "phase": "wave",
+      "wave": 2,
+      "status": 200,
+      "totalUs": 3127812,
+      "ttfbUs": 3127750,
+      "error": null
+    },
+    {
+      "phase": "wave",
+      "wave": 2,
+      "status": 200,
+      "totalUs": 3103718,
+      "ttfbUs": 3103384,
+      "error": null
+    },
+    {
+      "phase": "wave",
+      "wave": 2,
+      "status": 200,
+      "totalUs": 3126385,
+      "ttfbUs": 3126344,
+      "error": null
+    },
+    {
+      "phase": "wave",
+      "wave": 2,
+      "status": 200,
+      "totalUs": 3142984,
+      "ttfbUs": 3142919,
+      "error": null
+    },
+    {
+      "phase": "wave",
+      "wave": 3,
+      "status": 200,
+      "totalUs": 3205726,
+      "ttfbUs": 3205529,
+      "error": null
+    },
+    {
+      "phase": "wave",
+      "wave": 3,
+      "status": 200,
+      "totalUs": 3082907,
+      "ttfbUs": 3082835,
+      "error": null
+    },
+    {
+      "phase": "wave",
+      "wave": 3,
+      "status": 200,
+      "totalUs": 3086010,
+      "ttfbUs": 3085954,
+      "error": null
+    },
+    {
+      "phase": "wave",
+      "wave": 3,
+      "status": 200,
+      "totalUs": 3041662,
+      "ttfbUs": 3041599,
+      "error": null
+    }
+  ],
+  "failures": 0
+}
