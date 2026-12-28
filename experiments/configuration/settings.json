@@ -1,0 +1,15 @@
+{
+  "AllowedHosts": "sample.invalid",
+  "Catalog": {
+    "Region": "public",
+    "Priority": "asset",
+    "Pagination": {
+      "PageSize": 5,
+      "MaxPages": 42
+    }
+  },
+  "ConnectionStrings": {
+    "AssetOnly": "fixture",
+    "Catalog": "asset"
+  }
+}
