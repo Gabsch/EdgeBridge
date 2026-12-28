@@ -9,7 +9,7 @@ function latch() {
   let pending = false, waiter;
   return {
     wake() {
-      if (waiter) { const take = waiter; waiter = null; take(); }
+      if (waiter) { const take = waiter; waiter = undefined; take(); }
       else pending = true;
     },
     wait() {
@@ -27,12 +27,15 @@ test('an owner wakeup must remember work posted before wait and coalesce duplica
   a.wake();
   await a.wait();
   assert.equal(a.waiting, false);
-  const next = a.wait();
-  b.wake();
-  assert.equal(a.waiting, true);
-  a.wake();
-  await next;
-  assert.equal(a.waiting, false);
+  // The same owner can park again after a delivered wakeup.
+  for (let cycle = 0; cycle < 2; cycle++) {
+    const next = a.wait();
+    b.wake();
+    assert.equal(a.waiting, true);
+    a.wake();
+    await next;
+    assert.equal(a.waiting, false);
+  }
 });
 
 test('a JS event alone cannot advance a runnable managed continuation', async () => {

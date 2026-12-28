@@ -9,10 +9,21 @@ from unittest.mock import patch
 import hosted
 import report
 import run
+import scheduler
 import timers
 
 
 class Controls(unittest.TestCase):
+    def test_scheduler_input_identity(self):
+        greeting = json.loads((scheduler.results / 'guarded-hello.json').read_text())
+        greeting['stock'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'Different ASP.NET Core input bundle'):
+            scheduler.greeting(greeting)
+        orders = json.loads((scheduler.results / 'orders-scheduling.json').read_text())
+        orders['sha256']['dispatch.mjs'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'Different orders input modules'):
+            scheduler.orders(orders)
+
     def test_disposable_scheduler_controls(self):
         source = Path(__file__).resolve().parents[1] / 'src/EdgeBridge.Runtime.Mono'
         original = (source / 'dispatch.mjs').read_text()

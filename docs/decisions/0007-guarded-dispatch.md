@@ -17,7 +17,7 @@ The [orders test](../../tests/scheduler-load/run.mjs) exercises both settings on
 | Local workerd | Policy | Order p50 / p95 / p99, ms | First tick p50, ms | Queue p50 / p95, ms | Ticks p50 | CPU per order, ms |
 | --- | --- | --- | --- | --- | --- | --- |
 | [Two logical CPUs](../../benchmarks/results/orders-scheduling.json) | Default | 31.72 / 48.17 / 53.73 | 4 | 2 / 5.5 | 6 | 4.57 |
-| Two logical CPUs | Guarded | 35.30 / 71.47 / 76.69 | 1 | 3 / 10.5 | 6.5 | 5.23 |
+| Two logical CPUs | Guarded | 35.30 / 71.46 / 76.69 | 1 | 3 / 10.5 | 6.5 | 5.23 |
 | [Nine logical CPUs](../../benchmarks/results/orders-repeat.json) | Default | 31.07 / 49.47 / 52.02 | 4 | 2 / 5 | 6 | 4.34 |
 | Nine logical CPUs | Guarded | 36.49 / 72.78 / 80.15 | 1 | 3 / 11.5 | 6.5 | 5.35 |
 
