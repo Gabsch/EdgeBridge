@@ -11,7 +11,7 @@ exec 3>&1
 exec >"$scratch/build.log" 2>&1
 trap 'echo "Diagnostic build or run failed on line $LINENO" >&3' ERR
 (cd "$repo" && tar --exclude='*/bin' --exclude='*/obj' --exclude='*/node_modules' --exclude='*/dist' -cf - \
-  global.json LICENSE README.md THIRD-PARTY-NOTICES.md runtime sdk samples src) | tar -xf - -C "$root"
+  global.json LICENSE README.md THIRD-PARTY-NOTICES.md runtime sdk samples src tools/compatibility) | tar -xf - -C "$root"
 export WORKERD="${WORKERD:-$repo/eng/node_modules/@cloudflare/workerd-linux-64/bin/workerd}"
 export DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 UseSharedCompilation=false
 feed="$scratch/local feed"

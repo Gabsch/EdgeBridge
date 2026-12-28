@@ -19,8 +19,16 @@
     <file src="obj/EdgeBridge.Sdk.targets" target="build" />
     <file src="../../runtime/InProcessWasm.targets" target="tools" />
     <file src="../../runtime/main.js" target="tools" />
-    <file src="../../src/EdgeBridge.Sdk/pack.mjs" target="tools" />
-    <file src="../../src/EdgeBridge.Sdk/capabilities.mjs" target="tools" />
-    <file src="../../src/EdgeBridge.Sdk/validate.mjs" target="tools" />
+    <!-- Preserve the CLI's relative imports. The inspector runs on the build host only. -->
+    <file src="../../src/EdgeBridge.Sdk/pack.mjs" target="src/EdgeBridge.Sdk" />
+    <file src="../../src/EdgeBridge.Sdk/capabilities.mjs" target="src/EdgeBridge.Sdk" />
+    <file src="../../src/EdgeBridge.Sdk/validate.mjs" target="src/EdgeBridge.Sdk" />
+    <file src="../../tools/compatibility/artifact.mjs" target="tools/compatibility" />
+    <file src="../../tools/compatibility/evidence.mjs" target="tools/compatibility" />
+    <file src="../../tools/compatibility/report.mjs" target="tools/compatibility" />
+    <file src="../../tools/compatibility/publish.mjs" target="tools/compatibility" />
+    <file src="../../tools/compatibility/bin/Release/net10.0/Inspector.dll" target="tools/compatibility/bin/Release/net10.0" />
+    <file src="../../tools/compatibility/bin/Release/net10.0/Inspector.deps.json" target="tools/compatibility/bin/Release/net10.0" />
+    <file src="../../tools/compatibility/bin/Release/net10.0/Inspector.runtimeconfig.json" target="tools/compatibility/bin/Release/net10.0" />
   </files>
 </package>

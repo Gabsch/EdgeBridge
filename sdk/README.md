@@ -1,6 +1,6 @@
 # Publish a Worker from an ASP.NET Core application
 
-For optional deployment checks, see [route capabilities](capabilities.md). A required capability with missing evidence stops packaging. The check never changes application middleware.
+For offline inspection of compiled applications, use the [compatibility report](../tools/compatibility/README.md). For optional deployment checks, see [route capabilities](capabilities.md). A required capability with missing evidence stops packaging. The check never changes application middleware.
 
 This experimental profile builds a directory of Worker modules locally.
 It needs no Cloudflare account, token or deployment configuration. The demo
@@ -220,6 +220,42 @@ to the template. The test upgrade changes package versions within the same
 pinned Microsoft SDK. Any new .NET toolchain needs a separate compatibility
 review against [the loader checks](../docs/decisions/0003-loader-and-startup.md).
 
+## Inspect the published Worker
+
+Enable the report in the Worker project or Cloudflare publish profile.
+
+```xml
+<PropertyGroup>
+  <EdgeBridgeCompatibilityReport>true</EdgeBridgeCompatibilityReport>
+</PropertyGroup>
+```
+
+For a single run, pass the property to the publish command.
+
+```bash
+dotnet publish -c Release -p:PublishProfile=Cloudflare -p:EdgeBridgeCompatibilityReport=true
+```
+
+The packaged inspector runs locally after packaging. It prints JSON call counts,
+flags [options and context construction sites](../tools/compatibility/README.md#options-and-context-lifetime)
+on possible paths, inventories [object contracts](../tools/compatibility/README.md#object-contracts),
+and writes a redacted report to
+`$(IntermediateOutputPath)edgebridge-compatibility.json`, typically
+`obj/Release/net10.0/edgebridge-compatibility.json`. The report and inspector
+remain outside both the publish directory and the Worker. Treat the report as
+private build output. Compare `artifact.sha256` to the SHA-256 of the exact
+`manifest.json` before using any saved result.
+
+Findings are advisory. A failed requested inspection fails the publish command,
+even if packaging already produced a bundle. Use results only from a successful
+run. Disabling or omitting the property skips inspection and removes a previous
+SDK report at the same intermediate path on the next successful Worker publish.
+Use a separate intermediate directory per concurrent configuration.
+
+This checks the final artifact only. The [standalone report](../tools/compatibility/README.md)
+can also read a build log, resolve private symbols or match deployment evidence.
+[Route capability policy](capabilities.md) stays independent and runs before packaging.
+
 ## Diagnostics and recovery
 
 | Diagnostic | Action |
@@ -230,6 +266,9 @@ review against [the loader checks](../docs/decisions/0003-loader-and-startup.md)
 | EB004 | Restore the Cloudflare profile and its EdgeBridgePublish property. |
 | EB005 | Remove the native dependency, thread or AOT requirement. |
 | EB006 | Omit PrivateAssets on the SDK reference or explicitly allow Publish when it is private. |
+| EB007 through EB009 | Check the [route profile and required capabilities](capabilities.md). |
+| EB010 | Set EdgeBridgeCompatibilityReport to true or false. |
+| EB011 | Check the packaged inspector, the completed Worker and write access to a private intermediate directory outside the publish tree. |
 | Changed SDK input | Compare the pinned loader, runtime and boot data before updating the adapter. |
 | Modified output | Keep your changes and choose a fresh directory with `-p:EdgeBridgeOutput=...`. |
 

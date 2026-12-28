@@ -9,6 +9,9 @@ dotnet new edgebridge -n DocumentCheck -o app --edgebridgeVersion "$version"
 cp "$kit/Documents.cs" "$kit/../bound-auth/Probe.cs" app/App/
 cp "$kit/Kestrel.cs" app/Kestrel/Program.cs
 sed -i '/<TargetFramework>/a\    <EdgeBridgeHttpClient>true</EdgeBridgeHttpClient>' app/Worker/Worker.csproj
+if [[ "${CHECK_REPORT:-0}" == 1 ]]; then
+  sed -i '/<TargetFramework>/a\    <EdgeBridgeCompatibilityReport>true</EdgeBridgeCompatibilityReport>' app/Worker/Worker.csproj
+fi
 cp "$kit/Worker.cs" app/Worker/Program.cs
 dotnet build app/Kestrel -c Release
 dotnet publish app/Worker -c Release -p:PublishProfile=Cloudflare
@@ -17,3 +20,8 @@ mkdir authority
 cp "$kit"/../authority/{Authority.cs,Authority.csproj} authority/
 dotnet build authority -c Release
 node "$kit/verify.mjs" >&3 2>&1
+if [[ "${CHECK_REPORT:-0}" == 1 ]]; then
+  node "$repo/tests/compatibility-report/bundle.mjs" \
+    app/Worker/bin/Release/net10.0/publish/edgebridge "$scratch/build.log" \
+    "$(find app/Worker/obj -name edgebridge-compatibility.json)" >&3 2>&1
+fi
