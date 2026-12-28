@@ -59,6 +59,10 @@ using EdgeBridge.Hosting;
 using TransportCheck;
 WorkerHost.Configure(BoundaryProbe.Configure, BoundaryProbe.Map);
 CS
+  if [[ "$role" == timers && "${TIMER_VERIFY:-0}" == 1 ]]; then
+    # Exercise asynchronous Main before the first managed request.
+    sed -i '/^WorkerHost.Configure/i await Task.Delay(10);' Worker/Program.cs
+  fi
   dotnet build Kestrel -c Release
   dotnet publish Worker -c Release -p:PublishProfile=Cloudflare
   cmp Kestrel/bin/Release/net10.0/TransportCheck.Api.dll Worker/bin/Release/net10.0/TransportCheck.Api.dll

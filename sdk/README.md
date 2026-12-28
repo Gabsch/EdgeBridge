@@ -90,6 +90,15 @@ invocation. The host request token drives cancellation. The sample reports
 502 for a missing binding. This is a narrow adapter for demonstrating
 request ownership. It does not implement a general HttpClient transport.
 
+## Request timers
+
+The pinned runtime supports awaited delays, CancelAfter, WaitAsync and
+PeriodicTimer during an active request. EdgeBridge advances two internal Mono
+callbacks during startup and active request turns. Keep published modules
+intact, including function names. Revalidate this adapter on any runtime
+upgrade. Do not rely on work running after the request or on an idle
+isolate to deliver background callbacks. See the [timer decision](../docs/decisions/0008-managed-wakes.md).
+
 ## Application policy and JSON
 
 The Worker uses `WebApplication.CreateEmptyBuilder`. Supply configuration

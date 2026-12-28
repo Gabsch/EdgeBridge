@@ -1,18 +1,21 @@
 import { createDispatcher } from './dispatch.mjs';
 import { createFetchHost } from './worker-host.mjs';
 import { loadRuntime } from './load.mjs';
-import { version } from './assemblies.js';
+import { installMonoWakes } from './mono-wakes.mjs';
+import { version, wakeCallbacks } from './assemblies.js';
 
 // Keep the awaited task on the managed side. Its result crosses JS interop
 // synchronously from the same invocation that advances the request context.
-function ownerDriver({ SampleWorker }) {
+function ownerDriver({ SampleWorker, advance }) {
   return {
     begin(id, request) {
+      advance();
       SampleWorker.Start(id, JSON.stringify(request));
       const completion = Promise.withResolvers();
       return {
         response: completion.promise,
         pump() {
+          advance();
           let wire;
           try { wire = SampleWorker.Tick(id); }
           catch (error) {
@@ -105,14 +108,18 @@ export function createWorker({ driver = ownerDriver, hostStarted = () => {}, pre
     stage = 'exports';
     const { SampleWorker } = await runtime.getAssemblyExports('EdgeBridge.Sample.Worker');
     signal.throwIfAborted();
+    // The test-only legacy drivers intentionally use the unmodified SDK.
+    const advance = driver === ownerDriver ? installMonoWakes(runtime, wakeCallbacks).advance : undefined;
     stage = 'aspnet';
     SampleWorker.StartHost();
     while (!SampleWorker.HostReady()) {
       signal.throwIfAborted();
       await scheduler.wait(1);
+      signal.throwIfAborted();
+      advance?.();
     }
     stage = 'driver';
-    return driver({ runtime, SampleWorker });
+    return driver({ runtime, SampleWorker, advance });
   }
   const dispatch = createDispatcher(initialize, {
     ...options,

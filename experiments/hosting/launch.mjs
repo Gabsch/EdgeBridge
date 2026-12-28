@@ -7,9 +7,11 @@ import { createInterface } from 'node:readline';
 import { inbound } from './inbound.mjs';
 import { outbound, startOrigin } from './outbound.mjs';
 import { controls, timers, wrapper } from './timers.mjs';
+import { verifyTimers, verifyWrapper } from './verify-timers.mjs';
 
 const [role, root] = process.argv.slice(2);
-const probes = { inbound, outbound, timers };
+const verify = role === 'timers' && process.env.TIMER_VERIFY === '1';
+const probes = { inbound, outbound, timers: verify ? verifyTimers : timers };
 const address = '127.0.0.1';
 
 function client(port) {
@@ -41,7 +43,9 @@ function configure(flags, control, origin) {
   });
   const settings = `compatibilityDate="${manifest.compatibilityDate}", compatibilityFlags=${JSON.stringify(flags)}`;
   const target = origin ? 'globalOutbound="origin",' : '';
-  if (control) {
+  if (verify) {
+    modules.unshift(`(name="verify.mjs", esModule=${JSON.stringify(verifyWrapper(control.guardedDispatch))})`);
+  } else if (control) {
     const trace = readFileSync(new URL('./trace.mjs', import.meta.url), 'utf8');
     modules.unshift(`(name="control.mjs", esModule=${JSON.stringify(wrapper(control))})`,
       `(name="trace.mjs", esModule=${JSON.stringify(trace)})`);
@@ -102,8 +106,10 @@ async function main() {
   assert.ok(Object.hasOwn(probes, role));
   const { compatibilityFlags } = JSON.parse(readFileSync(root + '/manifest.json', 'utf8'));
   const control = role === 'timers' && process.env.TIMER_CONTROL === '1';
+  assert.ok(!(verify && control), 'Choose one timer mode');
   if (!control) await run();
-  for (const variant of control ? controls : [undefined]) {
+  const modes = verify ? [{ guardedDispatch: false }, { guardedDispatch: true }] : [undefined];
+  for (const variant of control ? controls : modes) {
     await run(compatibilityFlags, variant);
     await run([...compatibilityFlags, 'nodejs_compat'], variant);
   }
