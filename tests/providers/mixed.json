@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "deployment": "example",
+  "revision": "r3",
+  "routes": [
+    {
+      "ingress": "public-http", "method": "GET", "path": "/catalog",
+      "requests": [
+        {"feature": "compression", "policy": "catalog-v2", "mode": "require", "configured": true}
+      ]
+    },
+    {
+      "ingress": "service-binding", "method": "GET", "path": "/catalog",
+      "requests": [
+        {"feature": "compression", "policy": "catalog-v2", "mode": "inspect", "configured": true},
+        {"feature": "httpOrigin", "policy": "warehouse", "mode": "inspect", "configured": false},
+        {"feature": "dataProtection", "policy": "aspnet-default", "mode": "inspect", "configured": true}
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "deployment": "example", "revision": "r3", "runtime": "SDK 10.0.405 / Mono 10.0.16",
+      "ingress": "public-http", "method": "GET", "path": "/catalog",
+      "feature": "compression", "policy": "catalog-v2", "run": "synthetic-01", "result": "verified",
+      "passed": ["negotiation", "identity", "q-zero", "vary", "single-decode"]
+    }
+  ]
+}

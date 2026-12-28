@@ -20,6 +20,7 @@
     <file src="../../runtime/InProcessWasm.targets" target="tools" />
     <file src="../../runtime/main.js" target="tools" />
     <file src="../../src/EdgeBridge.Sdk/pack.mjs" target="tools" />
+    <file src="../../src/EdgeBridge.Sdk/capabilities.mjs" target="tools" />
     <file src="../../src/EdgeBridge.Sdk/validate.mjs" target="tools" />
   </files>
 </package>

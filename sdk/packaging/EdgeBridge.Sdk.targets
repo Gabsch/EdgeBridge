@@ -49,6 +49,14 @@
            Text="EdgeBridge requires single-threaded Mono without native dependencies or AOT. @(NativeFileReference) @(NativeCopyLocalItems)" />
   </Target>
 
+  <Target Name="EdgeBridgeValidateCapabilities" BeforeTargets="EdgeBridgePublishWorker"
+          Condition="'$(EdgeBridgePublish)' == 'true' and '$(EdgeBridgeCheckCapabilities)' != ''">
+    <Error Code="EB007" Condition="'$(EdgeBridgeCheckCapabilities)' != 'true' and '$(EdgeBridgeCheckCapabilities)' != 'false'"
+           Text="EdgeBridgeCheckCapabilities accepts true or false." />
+    <Exec Condition="'$(EdgeBridgeCheckCapabilities)' == 'true'"
+          Command="node &quot;$(_EdgeBridgeTools)/capabilities.mjs&quot; &quot;$(IntermediateOutputPath).&quot; &quot;$(EdgeBridgeHttpClient)&quot;" />
+  </Target>
+
   <Target Name="EdgeBridgePublishWorker" AfterTargets="Publish" DependsOnTargets="ResolveFrameworkReferences"
           Condition="'$(EdgeBridgePublish)' == 'true'">
     <PropertyGroup>
