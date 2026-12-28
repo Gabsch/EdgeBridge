@@ -27,6 +27,8 @@ TIMER_VERIFY=1 bash experiments/hosting/run.sh "$PWD" timers
 HTTP_BINDING=1 bash experiments/hosting/run.sh "$PWD" outbound
 HTTP_VERIFY=1 bash experiments/hosting/run.sh "$PWD" outbound
 bash experiments/configuration/run.sh
+node experiments/shared-state/verify.mjs
+bash experiments/bound-state/run.sh
 bash experiments/state/run.sh "$PWD"
 bash experiments/cookies/run.sh "$PWD"
 bash tests/providers/run.sh "$PWD"

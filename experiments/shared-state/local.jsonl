@@ -1,0 +1,1 @@
+{"authority":"workerd-sqlite","writers":16,"committed":1,"conflicts":15,"quotaAttempts":20,"permits":5,"denied":15,"tenantIsolation":true,"expiry":true,"invalidation":true,"recreation":true,"restart":true,"outage":503,"rotated":true,"revoked":403,"quotaReset":"passed"}

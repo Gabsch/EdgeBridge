@@ -4,7 +4,7 @@
 
 ## Delivery sequence
 
-PRs #39, #40, #41 and #42 landed in order at `d3730c8`. The table below describes engineering targets. Existing GitHub milestones remain the historical record. Packaging, release tags, deployment and making a demo public remain independent decisions.
+PRs #50, #51 and #52 landed in order at `0e7ffef` after the scheduling and HTTP work in #39 through #42. The table below describes engineering targets. Existing GitHub milestones remain the historical record. Packaging, release tags, deployment and making a demo public remain independent decisions.
 
 | Target | Work | Evidence to advance |
 | --- | --- | --- |
@@ -16,6 +16,8 @@ PRs #39, #40, #41 and #42 landed in order at `d3730c8`. The table below describe
 | 1.0 preview decision | All above | Repeat the deployment and support checks below with a clean consumer. Record exactly which configurations are supported. |
 
 ## Provider investigations
+
+- [Shared state](experiments/shared-state/README.md) and its [managed caller](experiments/bound-state/README.md) exercise a SQLite-backed Durable Object, concurrent updates, expiration, shared quotas, credential rollover and recovery across local processes. #45 still needs a deployed binding and protected provisioning.
 
 - [Cloudflare inventory](docs/cloudflare-inventory.md) records 18 capability families and their disqualifying cases. The [first provider comparison](experiments/delegation/README.md) found different empty gzip behavior and workload-dependent allocation costs.
 - [Upstream compatibility harness](experiments/upstream/README.md) runs 13 unchanged Microsoft routing cases on TestServer, Kestrel and both local workerd modes. Its transport control requires 13 deliberate failures.
