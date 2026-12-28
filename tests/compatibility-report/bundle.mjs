@@ -1,14 +1,20 @@
 // The same fresh, trimmed document publish used by the live loopback suite.
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {report} from '../../tools/compatibility/report.mjs';
 
-const [bundle,log] = process.argv.slice(2);
+const [bundle,log,sdkReport] = process.argv.slice(2);
 const temp = mkdtempSync(join(tmpdir(),'eb-inspect-'));
 try {
+  // Compare the isolated NuGet consumer's opt-in output with the standalone
+  // tool. Only the subsequent CLI invocation has the full build log.
+  assert.ok(sdkReport, 'No compatibility report from the packed SDK');
+  assert.equal(statSync(sdkReport).mode & 0o077,0);
+  assert.deepEqual(JSON.parse(readFileSync(sdkReport,'utf8')),report(['--bundle',bundle]));
   const first = report(['--bundle',bundle,'--build-log',log]);
   assert.equal(first.artifact.httpTransport,true);
   assert.equal(first.artifact.reflectionDefault,false);
@@ -53,5 +59,30 @@ try {
   module.sha256 = createHash('sha256').update(code).digest('hex');
   writeFileSync(metadata,JSON.stringify(manifest));
   assert.throws(()=>report(['--bundle',dir])); // changed literal, even with updated outer digest
+
+  // With a custom bundle destination, protect both the Worker and the default
+  // publish tree. Never leave a stale verdict on an unreadable bundle.
+  const publish = join(temp,'publish'), obj = join(temp,'private');
+  mkdirSync(publish);
+  mkdirSync(obj);
+  const output = root => join(root,'edgebridge-compatibility.json');
+  const reject = (root,enabled) => {
+    const tool = join(import.meta.dirname,'../../tools/compatibility/publish.mjs');
+    const run = spawnSync(process.execPath,[tool,root,publish,dir,enabled],{encoding:'utf8'});
+    assert.equal(run.status,1);
+    assert.match(run.stderr,/error EB011:/);
+    assert.doesNotMatch(run.stdout + run.stderr,/sensitive|eb-inspect-|DocumentCheck/);
+  };
+  for (const root of [publish,dir]) {
+    cpSync(sdkReport,output(root));
+    reject(root,'false');
+    assert.deepEqual(readFileSync(output(root)),readFileSync(sdkReport));
+  }
+  cpSync(sdkReport,output(obj));
+  reject(obj,'true');
+  assert.ok(!existsSync(output(obj)));
+  writeFileSync(output(obj),'sensitive user file');
+  reject(obj,'true');
+  assert.equal(readFileSync(output(obj),'utf8'),'sensitive user file');
   console.log('PASS published document analysis, scoped profile controls and artifact rejection');
 } finally { rmSync(temp,{recursive:true,force:true}); }

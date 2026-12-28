@@ -19,7 +19,7 @@ python3 benchmarks/cold.py benchmarks/results/cold-decode.json
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 tar --exclude='*/bin' --exclude='*/obj' --exclude='*/node_modules' --exclude='*/dist' \
-    -cf - global.json LICENSE README.md THIRD-PARTY-NOTICES.md runtime sdk samples src tests benchmarks |
+    -cf - global.json LICENSE README.md THIRD-PARTY-NOTICES.md runtime sdk samples src tools/compatibility tests benchmarks |
   tar -xf - -C "$scratch"
 cd "$scratch"
 bash benchmarks/build.sh "$scratch/bundle"

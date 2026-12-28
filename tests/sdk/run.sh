@@ -44,22 +44,30 @@ dotnet build Kestrel -c Release
 node "$root/tests/sdk/native.mjs"
 cd Worker
 publish() {
-  dotnet publish -c Release -p:PublishProfile=Cloudflare
+  dotnet publish -c Release -p:PublishProfile=Cloudflare "$@"
 }
 bundle=bin/Release/net10.0/publish/edgebridge
+report=edgebridge-compatibility.json
 publish
+test -z "$(find obj bin -name "$report")"
 cmp ../Kestrel/bin/Release/net10.0/KestrelDemo.Api.dll bin/Release/net10.0/KestrelDemo.Api.dll
 node "$root/tests/sdk/smoke.mjs" "$bundle" minimal
-node "$root/tests/sdk/output.mjs" "$bundle" "$first"
-publish
+
+# The opt-in inspects a finished bundle. It must leave the entire deployable
+# directory byte-identical and refresh the report after a package upgrade.
+cp -R "$bundle" "$scratch/default"
+publish -p:EdgeBridgeCompatibilityReport=true
+diff -qr "$scratch/default" "$bundle"
+node "$root/tests/sdk/output.mjs" "$bundle" "$first" "$(find obj -name "$report")"
 sed -i "s/$first/$second/" Worker.csproj
-publish
+publish -p:EdgeBridgeCompatibilityReport=true
 node "$root/tests/sdk/smoke.mjs" "$bundle" minimal
-node "$root/tests/sdk/output.mjs" "$bundle" "$second"
+node "$root/tests/sdk/output.mjs" "$bundle" "$second" "$(find obj -name "$report")"
 
 # Exercise the public callback in a separate consumer entry point.
 cp "$root/tests/sdk/RetryProbe.cs" Program.cs
-publish
+publish -p:EdgeBridgeCompatibilityReport=false
+test -z "$(find obj bin -name "$report")"
 node "$root/tests/sdk/smoke.mjs" "$bundle" retry
 
 reject() {
@@ -76,6 +84,13 @@ reject() {
 reject EB001 -t:EdgeBridgeValidate -p:NETCoreSdkVersion=10.0.404
 reject EB002 -t:EdgeBridgeValidate -p:RuntimeFrameworkVersion=10.0.15
 reject EB003 -t:EdgeBridgeValidate -p:AspNetShared="$scratch/missing"
+reject EB010 -t:EdgeBridgeValidate -p:EdgeBridgeCompatibilityReport=tru
+# Simulate an incomplete SDK in this disposable consumer's private cache.
+inspector="$NUGET_PACKAGES/edgebridge.sdk/$second/tools/compatibility/bin/Release/net10.0/Inspector.dll"
+mv "$inspector" "$scratch/"
+reject EB011 -t:Publish -p:PublishProfile=Cloudflare -p:EdgeBridgeCompatibilityReport=true
+test -z "$(find obj bin -name "$report")"
+mv "$scratch/Inspector.dll" "$inspector"
 mv Properties/PublishProfiles/Cloudflare.pubxml "$scratch/"
 reject EB004 -t:EdgeBridgeValidate -p:PublishProfile=Cloudflare
 mv "$scratch/Cloudflare.pubxml" Properties/PublishProfiles/

@@ -47,11 +47,11 @@ test('aggregate distinct diagnostic records without paths, messages, credentials
 });
 
 test('retain SDK diagnostic levels, even when a warning becomes an error', () => {
-  const log = Array.from({length:9}, (_, i) =>
-    '/tmp/EdgeBridge.Sdk.targets(45,5): error EB00' + (i+1) + ': failed').join('\n');
+  const log = Array.from({length:11}, (_, i) =>
+    '/tmp/EdgeBridge.Sdk.targets(45,5): error EB' + String(i+1).padStart(3,'0') + ': failed').join('\n');
   const result = evidence({log:log + '\nEdgeBridge : warning EB008: inspect'}).diagnostics;
-  assert.equal(result.errors, 9);
-  assert.equal(result.codes.length, 10);
+  assert.equal(result.errors, 11);
+  assert.equal(result.codes.length, 12);
   assert.deepEqual(result.codes.filter(r => r.code === 'EB008').map(r => r.level), ['error','warning']);
 });
 

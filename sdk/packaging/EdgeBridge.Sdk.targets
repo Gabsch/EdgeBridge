@@ -2,6 +2,7 @@
   <!-- The launcher supplies SDK, TFM, RID and RuntimeFrameworkVersion before restore. -->
   <PropertyGroup>
     <_EdgeBridgeTools>$(MSBuildThisFileDirectory)../tools</_EdgeBridgeTools>
+    <_EdgeBridgeSdk>$(MSBuildThisFileDirectory)../src/EdgeBridge.Sdk</_EdgeBridgeSdk>
     <AspNetShared Condition="'$(AspNetShared)' == ''">$(MSBuildSDKsPath)/../../../shared/Microsoft.AspNetCore.App/10.0.16</AspNetShared>
     <WasmMainJSPath>$(_EdgeBridgeTools)/main.js</WasmMainJSPath>
     <DisableBuildCompression>true</DisableBuildCompression>
@@ -37,6 +38,9 @@
            Text="EdgeBridge requires the ASP.NET Core 10.0.16 shared framework at $(AspNetShared)." />
     <Error Code="EB004" Condition="'$(PublishProfile)' == 'Cloudflare' and '$(EdgeBridgePublish)' != 'true'"
            Text="Set EdgeBridgePublish=true in Properties/PublishProfiles/Cloudflare.pubxml." />
+    <Error Code="EB010" Condition="'$(EdgeBridgeCompatibilityReport)' != '' and '$(EdgeBridgeCompatibilityReport)' != 'true'
+             and '$(EdgeBridgeCompatibilityReport)' != 'false'"
+           Text="EdgeBridgeCompatibilityReport accepts true or false." />
     <!-- The SDK excludes private packages and their dependencies from publish by default. -->
     <Error Code="EB006" Condition="'%(PackageReference.Identity)' == 'EdgeBridge.Sdk'
              and '%(PackageReference.PrivateAssets)' == 'all' and '%(PackageReference.Publish)' != 'true'"
@@ -54,7 +58,7 @@
     <Error Code="EB007" Condition="'$(EdgeBridgeCheckCapabilities)' != 'true' and '$(EdgeBridgeCheckCapabilities)' != 'false'"
            Text="EdgeBridgeCheckCapabilities accepts true or false." />
     <Exec Condition="'$(EdgeBridgeCheckCapabilities)' == 'true'"
-          Command="node &quot;$(_EdgeBridgeTools)/capabilities.mjs&quot; &quot;$(IntermediateOutputPath).&quot; &quot;$(EdgeBridgeHttpClient)&quot;" />
+          Command="node &quot;$(_EdgeBridgeSdk)/capabilities.mjs&quot; &quot;$(IntermediateOutputPath).&quot; &quot;$(EdgeBridgeHttpClient)&quot;" />
   </Target>
 
   <Target Name="EdgeBridgePublishWorker" AfterTargets="Publish" DependsOnTargets="ResolveFrameworkReferences"
@@ -75,7 +79,12 @@
           DestinationFolder="$(_EdgeBridgeNotices)/mono" />
     <Copy SourceFiles="$(PkgMicrosoft_NET_Sdk_WebAssembly_Pack)/THIRD-PARTY-NOTICES.TXT"
           DestinationFolder="$(_EdgeBridgeNotices)/wasm-sdk" />
-    <Exec Command="node &quot;$(_EdgeBridgeTools)/pack.mjs&quot; &quot;$(_EdgeBridgePublishDir)wwwroot/_framework&quot; &quot;$(NETCoreSdkVersion)&quot; consumer &quot;$(_EdgeBridgeDest)&quot; &quot;$(AssemblyName)&quot; &quot;$(_EdgeBridgeMono)/modules&quot; &quot;$(_EdgeBridgeCloudflare)/modules&quot; &quot;@VERSION@&quot; &quot;$(EdgeBridgeHttpClient)&quot;" />
+    <Exec Command="node &quot;$(_EdgeBridgeSdk)/pack.mjs&quot; &quot;$(_EdgeBridgePublishDir)wwwroot/_framework&quot; &quot;$(NETCoreSdkVersion)&quot; consumer &quot;$(_EdgeBridgeDest)&quot; &quot;$(AssemblyName)&quot; &quot;$(_EdgeBridgeMono)/modules&quot; &quot;$(_EdgeBridgeCloudflare)/modules&quot; &quot;@VERSION@&quot; &quot;$(EdgeBridgeHttpClient)&quot;" />
+    <!-- Only the final bundle is evidence. Never add the report to the publish items. -->
+    <Exec Condition="'$(EdgeBridgeCompatibilityReport)' == 'true' or Exists('$(IntermediateOutputPath)edgebridge-compatibility.json')"
+          Command="node &quot;$(_EdgeBridgeTools)/compatibility/publish.mjs&quot; &quot;$(IntermediateOutputPath).&quot; &quot;$(_EdgeBridgePublishDir).&quot; &quot;$(_EdgeBridgeDest)&quot; &quot;$(EdgeBridgeCompatibilityReport)&quot;" />
+    <Message Condition="'$(EdgeBridgeCompatibilityReport)' == 'true'" Importance="high"
+             Text="EdgeBridge compatibility report -> $(IntermediateOutputPath)edgebridge-compatibility.json" />
     <Message Importance="high" Text="EdgeBridge Worker -> $(EdgeBridgeOutput)" />
   </Target>
 </Project>

@@ -12,6 +12,8 @@ const actions = {
   EB007: 'Validate the capability profile and its opt-in setting.',
   EB008: 'Review the optional capability before relying on it.',
   EB009: 'Satisfy the required capability before packaging.',
+  EB010: 'Set EdgeBridgeCompatibilityReport to true or false.',
+  EB011: 'Check the SDK inspector, final Worker bundle and private intermediate output.',
   IL2026: 'Review the RequiresUnreferencedCode call and test a trimmed publish.',
   IL2104: 'Publish with TrimmerSingleWarn=false to inspect individual trim warnings.'
 };
@@ -28,7 +30,7 @@ function action(code) {
 // subcategory and Windows drive letters. Bare code mentions are not findings.
 const file = /(?:[a-z]:)?[^:]*\.(?:(?:[cf]s|vb)(?:proj)?|proj|props|targets|dll|exe)(?:\(\d+(?:,\d+){0,3}\))?/;
 const origin = new RegExp(String.raw`^(?:EdgeBridge|ILLink|MSBuild|CSC|WASM|${file.source})\s*:\s*`, 'i');
-const record = /^(?:(?:Trim|AOT) analysis\s+)?(warning|error)\s+(EB00[1-9]|IL\d{4}|NETSDK\d{4}|WASM\d{4}|SYSLIB103\d)\s*:/i;
+const record = /^(?:(?:Trim|AOT) analysis\s+)?(warning|error)\s+(EB0(?:0[1-9]|1[01])|IL\d{4}|NETSDK\d{4}|WASM\d{4}|SYSLIB103\d)\s*:/i;
 
 function checkText(value, max) {
   if (typeof value !== 'string' || Buffer.byteLength(value) > max ||

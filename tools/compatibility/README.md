@@ -1,6 +1,14 @@
 # Inspect an ASP.NET Core consumer before deployment
 
-[Issue #34](https://github.com/Gabsch/EdgeBridge/issues/34) asks what an existing application uses and where the selected Worker route has evidence. This opt-in, repository-local tool reads already compiled .NET images, an optional English build log and an optional [SDK route profile](../../sdk/capabilities.md). It never loads an application assembly into the CLR, runs the application, imports the target's JavaScript or changes the publish. No scanner code ships in a Worker.
+[Issue #34](https://github.com/Gabsch/EdgeBridge/issues/34) asks what an existing application uses and where the selected Worker route has evidence. This opt-in development tool reads already compiled .NET images, an optional English build log and an optional [SDK route profile](../../sdk/capabilities.md). It never loads an application assembly into the CLR, runs the application, imports the target's JavaScript or changes the publish. No scanner code ships in a Worker.
+
+## Publish with the SDK
+
+Pass `-p:EdgeBridgeCompatibilityReport=true` to a Cloudflare publish with the
+[locally built SDK](../../sdk/README.md#inspect-the-published-worker).
+The SDK includes the inspector and runs the equivalent of `--bundle` on the
+completed publish. It prints the intermediate report path. Diagnostic logs and
+route evidence are separate inputs to the CLI below.
 
 ## Try it
 
@@ -31,7 +39,7 @@ Use a fresh destination outside the publish directory. A failed build that produ
 | Field | How to use it |
 | --- | --- |
 | `artifact` | Worker SDK and Mono pin, trimming, JSON reflection switch, packaged transport and SHA-256 of exact manifest bytes. For DLLs only, the identifier hashes the sorted list of lowercase file SHA-256 digests joined by one newline between entries. Runtime configuration is unknown for DLLs. |
-| `diagnostics` | Counts, codes and next actions for recognized EB001 through EB009, IL, WASM, NETSDK and SYSLIB103x records. Exact duplicate console lines count once. IL1xxx and IL2xxx contribute to trim counts. Supply up to 8 MiB of UTF-8 output from the corresponding build. The tool cannot authenticate a log or establish that a log is complete. |
+| `diagnostics` | Counts, codes and next actions for recognized EB001 through EB011, IL, WASM, NETSDK and SYSLIB103x records. Exact duplicate console lines count once. IL1xxx and IL2xxx contribute to trim counts. Supply up to 8 MiB of UTF-8 output from the corresponding build. The tool cannot authenticate a log or establish that a log is complete. |
 | `analysis.features` | Possible and unlinked call sites for HTTP, JSON, authentication, session and cache, configuration, hosted services and form uploads. One JSON client call also contributes to HTTP usage. Absence of a pattern proves neither compatibility nor absence of the feature. |
 | `analysis.findings` | One-based image index, MethodDef token, IL byte offset, framework category, reachability and optional JSON details. Numeric locations refer only to this build. DLL order follows the command. Selected Worker modules follow manifest assembly order. |
 | `analysis.json` | Counts for possible call paths and the actions for each rule. Review unlinked findings separately in `analysis.findings`. |
