@@ -20,6 +20,9 @@ for role in inbound outbound timers buffers; do
     continue
   fi
   cp "$kit/${role^}.cs" App/BoundaryProbe.cs
+  if [[ "$role" == inbound && "${INBOUND_VERIFY:-0}" == 1 ]]; then
+    cp "$kit/VerifyInbound.cs" App/BoundaryProbe.cs
+  fi
   cat > Kestrel/Program.cs <<'CS'
 using TransportCheck;
 var builder = WebApplication.CreateBuilder(args);

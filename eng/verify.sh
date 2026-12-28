@@ -25,5 +25,8 @@ bash experiments/hosting/run.sh "$PWD" buffers
 TIMER_VERIFY=1 bash experiments/hosting/run.sh "$PWD" timers
 HTTP_BINDING=1 bash experiments/hosting/run.sh "$PWD" outbound
 HTTP_VERIFY=1 bash experiments/hosting/run.sh "$PWD" outbound
+bash experiments/configuration/run.sh
+bash experiments/state/run.sh "$PWD"
+INBOUND_VERIFY=1 bash experiments/hosting/run.sh "$PWD" inbound
 bash benchmarks/check.sh
 echo 'EdgeBridge foundation and SDK checks passed.'

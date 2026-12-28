@@ -6,6 +6,7 @@ import { request } from 'node:http';
 import { createInterface } from 'node:readline';
 import { buffers } from './buffers.mjs';
 import { inbound } from './inbound.mjs';
+import { verifyInbound } from './verify-inbound.mjs';
 import { outbound, startOrigin } from './outbound.mjs';
 import { controls, timers, wrapper } from './timers.mjs';
 import { verifyTimers, verifyWrapper } from './verify-timers.mjs';
@@ -15,7 +16,13 @@ const [role, root] = process.argv.slice(2);
 const verify = role === 'timers' && process.env.TIMER_VERIFY === '1';
 const strictHttp = role === 'outbound' && process.env.HTTP_VERIFY === '1';
 const boundHttp = strictHttp || (role === 'outbound' && process.env.HTTP_BINDING === '1');
-const probes = { buffers, inbound, outbound: strictHttp ? verifyHttp : outbound, timers: verify ? verifyTimers : timers };
+const strictInbound = role === 'inbound' && process.env.INBOUND_VERIFY === '1';
+const probes = {
+  buffers,
+  inbound: strictInbound ? verifyInbound : inbound,
+  outbound: strictHttp ? verifyHttp : outbound,
+  timers: verify ? verifyTimers : timers
+};
 const address = '127.0.0.1';
 
 function client(port) {
