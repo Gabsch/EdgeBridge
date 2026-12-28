@@ -84,6 +84,30 @@ reject EB005 -t:Build
 echo '<Project><ItemGroup><PackageReference Update="EdgeBridge.Sdk" PrivateAssets="all" /></ItemGroup></Project>' > Directory.Build.targets
 reject EB006 -t:EdgeBridgeValidate
 
+# Keep the middleware and test endpoints out of the starter while exercising
+# its generated JSON context and the same shared application on both hosts.
+cd "$scratch"
+dotnet new edgebridge -n TransportCheck --edgebridgeVersion "$second"
+cd TransportCheck
+cp "$root/tests/sdk/BoundaryProbe.cs" App/
+cat > Kestrel/Program.cs <<'CS'
+using TransportCheck;
+var builder = WebApplication.CreateBuilder(args);
+BoundaryProbe.Configure(builder);
+var app = builder.Build();
+BoundaryProbe.Map(app);
+app.Run();
+CS
+cat > Worker/Program.cs <<'CS'
+using EdgeBridge.Hosting;
+using TransportCheck;
+WorkerHost.Configure(BoundaryProbe.Configure, BoundaryProbe.Map);
+CS
+dotnet build Kestrel -c Release
+dotnet publish Worker -c Release -p:PublishProfile=Cloudflare
+cmp Kestrel/bin/Release/net10.0/TransportCheck.Api.dll Worker/bin/Release/net10.0/TransportCheck.Api.dll
+node "$root/tests/sdk/boundary.mjs" "Worker/$bundle"
+
 cd "$scratch/sdk/orders"
 dotnet build ../../samples/Kestrel -c Release
 sed -i "s/$first/$second/" Orders.csproj

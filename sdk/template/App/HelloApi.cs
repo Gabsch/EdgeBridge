@@ -23,5 +23,7 @@ public static class HelloApi
 public sealed record Greeting(string Message);
 
 [JsonSerializable(typeof(Greeting))]
+[JsonSerializable(typeof(Microsoft.AspNetCore.Mvc.ProblemDetails))]
+[JsonSerializable(typeof(HttpValidationProblemDetails))]
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 internal partial class HelloJson : JsonSerializerContext;

@@ -195,3 +195,56 @@ test('a throwing managed cancellation callback cannot strand the origin operatio
   assert.equal(f.events.at(-1).running, 0);
   assert.equal((await f.run()).status, 503);
 });
+
+test('application abort is consumed by the owner, drains running I/O and leaves neighbors alone', async () => {
+  const started = Promise.withResolvers(), aborted = Promise.withResolvers();
+  let first, canceled, count = 0;
+  const f = fixture({
+    async dispatch(id) {
+      if (++count === 1) {
+        first = id;
+        await f.imports.open(id, 'blocked');
+        throw Error('Canceled operation succeeded');
+      }
+      if (count === 2) {
+        f.imports.abort(first);
+        assert.equal(canceled, undefined, 'Cancel re-entered the managed runtime from a different owner');
+        await aborted.promise;
+      }
+      return { status: 200, body: await f.imports.open(id, 'other') };
+    },
+    cancel(id) { canceled = id; }
+  });
+  const a = f.run(undefined, (op, value, signal) => {
+    started.resolve();
+    return new Promise((resolve, reject) => signal.addEventListener('abort', () => {
+      aborted.resolve();
+      reject(Error('canceled'));
+    }, {once:true}));
+  });
+  await started.promise;
+  const b = f.run(undefined, () => 'neighbor');
+  assert.deepEqual(await a, {status:499});
+  assert.equal(first, canceled);
+  assert.deepEqual(await b, {status:200, body:'neighbor'});
+  f.imports.abort(first);
+  assert.deepEqual(await f.run(undefined, () => 'recovered'), {status:200, body:'recovered'});
+  const last = f.events.at(-1);
+  assert.deepEqual([last.active, last.queued, last.running, last.managed], [0,0,0,0]);
+  assert.equal(f.events.some(e => e.type === 'retire'), false);
+});
+
+test('application abort suppresses queued work and a nominal reply', async () => {
+  let calls = 0;
+  const f = fixture({
+    async dispatch(id) {
+      const queued = f.imports.open(id, 'unused');
+      f.imports.abort(id);
+      await queued.catch(() => {});
+      return {status:200, body:'hidden'};
+    }
+  });
+  assert.deepEqual(await f.run(undefined, () => calls++), {status:499});
+  assert.equal(calls, 0);
+  assert.equal(f.events.at(-1).queued, 0);
+});

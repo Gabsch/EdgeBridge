@@ -22,9 +22,9 @@ Create deterministic tests with barriers so request A suspends, request B comple
 
 See the [shared inventory experiment](decisions/0005-portable-inventory.md) and [three-host results](results/portability.json). Use a shared endpoint assembly and two minimal launchers. Maintain one request corpus and compare Kestrel to workerd and then to a deployed Worker. Publish a machine-readable compatibility matrix. Begin with JSON, no-body status codes, async middleware, scope IDs, routing failures, error middleware, content types and cancellation. Document the minimal startup differences.
 
-### [#6](https://github.com/Gabsch/EdgeBridge/issues/6) Measure and release independently
+### [#6](https://github.com/Gabsch/EdgeBridge/issues/6) Measure and decide on a preview
 
-Define a small stateless workload and a direct JavaScript baseline. Report raw size, provider startup time, first and subsequent requests, CPU and peak memory under overlapping load, with versions and measurement conditions. Rebuild on a clean machine. Check provenance, redistribution notices and upgrade behavior before tagging a preview. State which HTTP features and runtime versions have passed the compatibility suite.
+The [benchmark harness and results](../benchmarks/README.md) record the local comparison and the decision to hold the preview. The [roadmap](../ROADMAP.md#path-to-the-v05-preview) tracks the hosting issues, guarded scheduler experiment and remaining release checks.
 
 ### [#8](https://github.com/Gabsch/EdgeBridge/issues/8) Build a developer-facing SDK
 

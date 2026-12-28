@@ -90,6 +90,40 @@ invocation. The host request token drives cancellation. The sample reports
 502 for a missing binding. This is a narrow adapter for demonstrating
 request ownership. It does not implement a general HttpClient transport.
 
+## Application policy and JSON
+
+The Worker uses `WebApplication.CreateEmptyBuilder`. Supply configuration
+explicitly in the first `WorkerHost.Configure` delegate. The SDK reads
+`AllowedHosts` once at startup. For example, both launchers can share this
+registration.
+
+```csharp
+builder.Configuration["AllowedHosts"] = "api.example.org;internal.example.org";
+builder.Services.AddHelloApi();
+```
+
+With a configured list, ASP.NET Core checks the effective Host before routing.
+Include every intended public and service-binding authority. With no setting
+the SDK adds no filter. An explicitly empty list fails startup. A missing
+Host uses the Fetch URL authority. An empty Host that reaches
+the configured filter is rejected. The pinned workerd service binding drops
+empty Host fields, so that path checks the URL authority instead. Do not
+rely on implicit appsettings loading or forwarded headers. Configure any proxy trust explicitly. The SDK preserves
+application middleware, including compression. A response carrying
+Content-Encoding must already contain the encoded bytes.
+
+The template's generated JSON context includes Greeting, ProblemDetails and
+HttpValidationProblemDetails. Existing applications should register these
+types if they use the corresponding results. Register request and response
+DTOs and any runtime types in extension data using `[JsonSerializable]`.
+Prefer named DTOs for results. To reproduce missing metadata locally, set
+`<JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>`
+in the Kestrel executable's project and exercise the same route. Always
+test the published Worker as well.
+
+Review the [hosting boundary](../docs/decisions/0006-hosting-boundary.md)
+for endpoint body limits, buffered error handling and reservation costs.
+
 ## Packages and upgrades
 
 | Package | Contents |

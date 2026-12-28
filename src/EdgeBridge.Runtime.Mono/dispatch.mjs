@@ -36,7 +36,13 @@ export function createDispatcher(initialize, {
 
   const imports = Object.freeze({
     open: (id, value) => post(id, 'open', value),
-    read: id => post(id, 'read')
+    read: id => post(id, 'read'),
+    abort(id) {
+      // Only signal the mailbox. Cancel I/O back on the owner's turn, never
+      // re-enter managed code or another invocation from this import.
+      const box = owners.get(id);
+      if (box && !box.closed) box.aborted = true;
+    }
   });
   const acquire = createStartup(signal => initialize(imports, signal), prepare, {
     timeoutMs, onFailure: onStartupFailure
@@ -65,7 +71,7 @@ export function createDispatcher(initialize, {
     if (retired || owners.size >= maxActive) return { status: 503 };
     const id = crypto.randomUUID();
     if (owners.has(id)) return { status: 503 };
-    const box = { job: null, closed: false };
+    const box = { job: null, closed: false, aborted: false };
     owners.set(id, box);
     const io = new AbortController();
     const interrupted = Promise.withResolvers();
@@ -120,6 +126,7 @@ export function createDispatcher(initialize, {
 
       while (!settled || box.job) {
         await wait();
+        if (box.aborted) stop(499);
         if (box.closed && Date.now() - cancelAt >= graceMs && (!settled || box.job)) {
           // A timeout cannot stop arbitrary managed code. Fail closed instead
           // of reusing an instance whose request failed to drain.
@@ -134,6 +141,7 @@ export function createDispatcher(initialize, {
             observe('pump', id);
             invocation.pump();
           } finally { pumping = null; }
+          if (box.aborted) stop(499);
         }
       }
       if (status) return { status };

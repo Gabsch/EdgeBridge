@@ -1,6 +1,6 @@
 # EdgeBridge roadmap
 
-**Decision, 27 December 2026.** Start v0.1 by testing whether two overlapping ASP.NET Core requests can safely perform host I/O inside one Mono isolate. Keep a portable application as the product test. Maintain a separate path for direct Cloudflare reproduction. All versions below describe scope. Release decisions are separate from planning milestones.
+**28 December 2026.** The experimental SDK and first benchmark are in place. The next step is to make the SDK respect application policy across the Fetch boundary. Keep the existing scheduler while its faster variants undergo cancellation tests. Continue source trials and hold the public package preview.
 
 ## Product goal
 
@@ -31,17 +31,35 @@ The [new loader](docs/decisions/0003-loader-and-startup.md) uses the Worker modu
 | [v0.2 · HTTP compatibility](https://github.com/Gabsch/EdgeBridge/milestone/2) | [#3](https://github.com/Gabsch/EdgeBridge/issues/3) | Specify bounded request and response bytes, raw targets, headers, cookies, status, cancellation, response callbacks and exception cleanup. Reject unsupported features explicitly. |
 | [v0.3 · Application portability](https://github.com/Gabsch/EdgeBridge/milestone/3) | [#5](https://github.com/Gabsch/EdgeBridge/issues/5) | Use the same application assembly in both launchers. Compare status, media type, headers, body and lifecycle. Extend the initial local corpus with JSON bodies and cancellation. Publish a machine-readable compatibility matrix with documented gaps and a hosted comparison. |
 | [v0.4 · Developer experience](https://github.com/Gabsch/EdgeBridge/milestone/4) | [#8](https://github.com/Gabsch/EdgeBridge/issues/8) | Build a versioned server adapter, provider integration, MSBuild targets, publish profile and minimal template. Validate a fresh consumer restore, dependency diagnostics and SDK upgrades. Review notices before distributing binaries. |
-| [v0.5 · Public preview](https://github.com/Gabsch/EdgeBridge/milestone/5) | [#6](https://github.com/Gabsch/EdgeBridge/issues/6) | Publish the reproducible benchmark harness, latency distributions, available memory and CPU telemetry, error rates, supported HTTP subset, upgrade policy and release decision. Include an independent reproduction. |
+| [v0.5 · Public preview](https://github.com/Gabsch/EdgeBridge/milestone/5) | [#6](https://github.com/Gabsch/EdgeBridge/issues/6), [#15](https://github.com/Gabsch/EdgeBridge/issues/15) through [#21](https://github.com/Gabsch/EdgeBridge/issues/21), [#23](https://github.com/Gabsch/EdgeBridge/issues/23) | Record the baseline, verify the hosting boundary with a clean consumer, qualify the scheduler and complete the release checks below. |
 
-## Preview decision
+## Path to the v0.5 preview
 
-The [first comparison](benchmarks/README.md) measures the published template against JavaScript and direct Mono on local workerd. Continue source trials. Hold the package preview until the scheduler experiment passes the full ownership and cancellation suite, the direct Workers reproduction in #1 is complete and the intended deployment has a measured resource budget. The separate Sites observation used an earlier build.
+The [first comparison](benchmarks/README.md) closed [#6](https://github.com/Gabsch/EdgeBridge/issues/6) with a decision to continue local trials. It compared JavaScript, direct Mono and the SDK template on one JSON route in local workerd. The separate Sites observation used an earlier build. Repeat the baseline after each change. A lower median alone cannot establish equivalence.
 
-## Three parallel workstreams for v0.1
+### 1. Make the hosting boundary explicit
 
-1. **Runtime.** Start with [#4](https://github.com/Gabsch/EdgeBridge/issues/4). Use a barrier to suspend A, let B run, then force a second host operation from a managed continuation. Preserve a failing control. Require per-request evidence for success, origin errors, cancellation, disposal and recovery. Then address concurrent cold starts, unsupported loader revisions and failed initialization in #2.
-2. **Hosting.** Build a minimal Fetch server and a shared application early. Keep the compatibility tests small enough to run on every pull request. Expand one HTTP capability at a time through #3 and #5. A passing GET alone is insufficient to promise a general HTTP adapter.
-3. **Infrastructure.** Run the original controls, loader checks, ownership fixtures and application comparison in GitHub Actions on Linux x64. Keep deployment credentials out of CI. Rehearse packaging locally, then use an authorized, access-controlled direct Worker for #1. Separate provider acceptance, observed invocations and performance measurements.
+Use the same application assembly through both SDK launchers. Test real HTTP on Kestrel and both workerd modes. Add a service-binding check when the caller can see metadata hidden by HTTP delivery. Let ASP.NET Core implement application semantics and let the provider handle transport where it offers the same guarantees.
+
+| Area | Acceptance |
+| --- | --- |
+| [#15](https://github.com/Gabsch/EdgeBridge/issues/15) Encoded responses | One decode recovers the original data for dynamic gzip and precompressed assets. Preserve negotiation and variation. |
+| [#16](https://github.com/Gabsch/EdgeBridge/issues/16) Request size | Endpoint limits and buffering apply to async reads. Rejected JSON never reaches the handler. Keep the outer admission cap. |
+| [#17](https://github.com/Gabsch/EdgeBridge/issues/17) Aborts | Discard pending headers and bytes. Drain the affected owner, finish callbacks and dispose the scope exactly once. |
+| [#18](https://github.com/Gabsch/EdgeBridge/issues/18) Trimmed JSON | Standard problem and validation responses preserve status, media type and bytes. |
+| [#19](https://github.com/Gabsch/EdgeBridge/issues/19) Host filtering | Enforce explicit AllowedHosts before the application runs. Document what the Worker sees. |
+| [#20](https://github.com/Gabsch/EdgeBridge/issues/20) Writer reservations | Handle large valid JSON within a separate finite reservation budget. Reject excess committed bytes without partial output. |
+| [#21](https://github.com/Gabsch/EdgeBridge/issues/21) Headers and lengths | Keep budgets at each boundary, validate lengths, preserve cookies and filter connection-specific fields. |
+
+### 2. Qualify changes before optimizing
+
+- **Preview requirement.** [#23](https://github.com/Gabsch/EdgeBridge/issues/23) compares guarded dispatch with the existing scheduler. An immediate first turn can issue a canceled operation. Keep that negative control and test fairness, overlap, failures, deadlines, disconnects, disposal and recovery before changing defaults.
+- **Further measurements.** [#24](https://github.com/Gabsch/EdgeBridge/issues/24) evaluates native Base64 conversion and its fallback. [#25](https://github.com/Gabsch/EdgeBridge/issues/25) compares direct byte transfer against that baseline. [#26](https://github.com/Gabsch/EdgeBridge/issues/26) separates setup, routing, serialization, origin resolution and completion costs. Use small and document-sized synthetic payloads and publish distributions, CPU and memory where measurable.
+- **Provider policy.** [#22](https://github.com/Gabsch/EdgeBridge/issues/22) tracks deployment and route capabilities. Require an explicit policy and evidence of equivalent behavior before relying on an edge service. Preserve application middleware by default.
+
+### 3. Decide whether to distribute
+
+Require the independent direct Workers reproduction in [#1](https://github.com/Gabsch/EdgeBridge/issues/1), a clean consumer outside the sample, a fresh hosted parity check and a measured resource budget for the target deployment. Record compatibility flags, unsupported HTTP features, notices, provenance and an upgrade policy. Keep deployment credentials out of CI. Version tags, public packages and a live demo each need a separate decision.
 
 ## Decisions after the first experiments
 

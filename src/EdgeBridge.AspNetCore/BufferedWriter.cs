@@ -3,10 +3,16 @@ using System.Runtime.ExceptionServices;
 
 namespace EdgeBridge.AspNetCore;
 
-// Stream and PipeWriter share one allocation budget, including unflushed data.
-// A Stream-only guard would allow writers to buffer indefinitely before Flush.
-internal sealed class BufferedWriter(int limit, Func<CancellationToken, Task> start) : PipeWriter
+// Stream and PipeWriter share one body budget, including unflushed data.
+// The optional reservation budget accommodates producers such as Utf8JsonWriter
+// that ask for worst-case encoding space before they know the actual byte count.
+internal sealed class BufferedWriter(int limit, Func<CancellationToken, Task> start,
+    int? maxReservationBytes = null) : PipeWriter
 {
+    // Keep at most one cleared temporary array per runtime. A lease belongs to
+    // one writer until Advance, a replacement reservation, or completion.
+    private static byte[]? spare;
+    private byte[]? scratch;
     private byte[] bytes = [];
     private int flushed;
     private bool canceled, completed;
@@ -20,22 +26,66 @@ internal sealed class BufferedWriter(int limit, Func<CancellationToken, Task> st
     {
         if (completed) throw new InvalidOperationException("The response is complete.");
         ArgumentOutOfRangeException.ThrowIfNegative(sizeHint);
+        ReleaseScratch();
         int size = Math.Max(1, sizeHint);
-        if (size > limit - Length) throw new InvalidOperationException("Response body exceeds limit.");
+        if (size > limit - Length)
+        {
+            if (maxReservationBytes is not int ceiling || size > ceiling || Length == limit)
+                throw ExceededLimit();
+            var cached = Interlocked.Exchange(ref spare, null);
+            // Clearing a previous large lease on every small write can dominate
+            // the tail of a response. Keep clearing proportional to the hint.
+            scratch = cached is not null && cached.Length >= size &&
+                cached.Length <= ceiling && cached.Length <= 2L * size
+                ? cached : new byte[size];
+            return scratch;
+        }
+        EnsureCapacity(size);
+        return bytes.AsMemory(Length);
+    }
+
+    private void EnsureCapacity(int size)
+    {
         if (size > bytes.Length - Length)
         {
             long capacity = Math.Max(Length + size, Math.Max(256, bytes.Length * 2L));
             Array.Resize(ref bytes, (int)Math.Min(limit, capacity));
         }
-        return bytes.AsMemory(Length);
     }
 
     public override Span<byte> GetSpan(int sizeHint = 0) => GetMemory(sizeHint).Span;
     public override void Advance(int bytesWritten)
     {
         if (completed) throw new InvalidOperationException("The response is complete.");
-        if ((uint)bytesWritten > bytes.Length - Length) throw new ArgumentOutOfRangeException(nameof(bytesWritten));
+        if ((uint)bytesWritten > (scratch?.Length ?? bytes.Length - Length))
+        {
+            var error = new ArgumentOutOfRangeException(nameof(bytesWritten));
+            Complete(error);
+            throw error;
+        }
+        if (scratch is not null)
+        {
+            if (bytesWritten > limit - Length) throw ExceededLimit();
+            EnsureCapacity(bytesWritten);
+            scratch.AsSpan(0, bytesWritten).CopyTo(bytes.AsSpan(Length));
+            ReleaseScratch();
+        }
         Length += bytesWritten;
+    }
+
+    private InvalidOperationException ExceededLimit()
+    {
+        var error = new InvalidOperationException("Response body exceeds limit.");
+        Complete(error); // A caught overflow must never publish a partial reply.
+        return error;
+    }
+
+    private void ReleaseScratch()
+    {
+        if (scratch is null) return;
+        Array.Clear(scratch);
+        Interlocked.CompareExchange(ref spare, scratch, null);
+        scratch = null;
     }
 
     public override void CancelPendingFlush() => canceled = true;
@@ -44,6 +94,7 @@ internal sealed class BufferedWriter(int limit, Func<CancellationToken, Task> st
         // A later normal Complete from the server must not erase a producer failure.
         failure ??= exception;
         completed = true;
+        ReleaseScratch();
     }
 
     public void ThrowIfFaulted()

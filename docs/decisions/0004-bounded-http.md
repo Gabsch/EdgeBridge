@@ -2,6 +2,8 @@
 
 **Status** Experimental, 27 December 2026. See the [three-host observations](../results/http-v1.json).
 
+The [hosting boundary](0006-hosting-boundary.md) extends this decision for the SDK and maintained sample, including encoding, request limits, response reservations, host filtering and aborts.
+
 ## Regression first
 
 POST to the GET-only `/api/reverse/valid` must reach endpoint routing and return 405 with `Allow: GET`. On the earlier sample a POST without a body passed the service-binding test. The same method with `Content-Length: 0` exposed a non-null stream, which the adapter rejected with 501. The [wire test](../../tests/http/wire.mjs) reproduced this in workerd before the fix. It now covers absent framing, explicit zero and the empty chunked terminator over HTTP/1.1.
@@ -22,14 +24,14 @@ The [Fetch codec](../../src/EdgeBridge.Cloudflare/http.mjs) runs on the request'
 | `status` | Final response status 200–599. HEAD, 204, 205 and 304 suppress payload bytes. |
 | Cancellation | The existing invocation ID, signal and managed token remain live outside the message. An abort during dispatch calls Cancel on that ID. |
 
-The old `runtime/` experiment is frozen. Its diagnostic protocol is separate from the shared sample. The current [Worker launcher](../../samples/Worker/Program.cs) calls the custom server, which provides request, body detection, response, lifetime and trace features to `IHttpApplication`.
+The old `runtime/` experiment is frozen. Its diagnostic protocol is separate from the shared sample. The current [Worker launcher](../../samples/Worker/Program.cs) calls the custom server, which provides request, body detection, body size, response, lifetime and trace features to `IHttpApplication`.
 
 ## Budgets and errors
 
 | Default | Limit and behavior |
 | --- | --- |
 | Request | 65,536 bytes. Reject a declared excess before pulling the stream. Count every chunk before copying. Stop at the first excess with 413. Reject inconsistent lengths with 400. |
-| Response | 262,144 bytes. A common buffered PipeWriter bounds reservations and unflushed data for both Stream and BodyWriter. An oversized reservation can fail even if the caller intended to advance fewer bytes. Failure returns 500 without partial output. |
+| Response | 262,144 bytes. A common PipeWriter bounds committed and unflushed data across Stream and BodyWriter. The SDK and sample allow a separate 786,432-byte temporary reservation. Larger requests for space can still fail. Failure returns 500 without partial output. |
 | Headers | 100 exposed fields and 16,384 UTF-8 bytes including field separators per direction. Excess request headers give 431. Excess response headers fail with 500. |
 | Target | 8,192 UTF-8 bytes. Exceeding it gives 414, malformed path escapes give 400 and a path outside the configured mount gives 404. |
 | Admission | 64 active invocations including uploads, 10 seconds per request and one additional second to finish cancellation cleanup. See [request ownership](0002-request-ownership.md). |

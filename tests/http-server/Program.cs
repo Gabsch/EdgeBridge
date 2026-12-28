@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 
 static void Check(bool value, string message)
@@ -17,8 +18,57 @@ static async Task Throws<T>(Func<Task> run) where T : Exception
     throw new Exception($"Expected {typeof(T).Name}");
 }
 
+// Exercise the real metadata-to-model-binding path. Reject before the handler
+// has a chance to perform any work, even without a Content-Length header.
+static async Task CheckEndpointLimits()
+{
+    var server = new FetchServer(maxRequestBytes: 16);
+    var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions());
+    builder.Services.AddRouting();
+    builder.Services.AddSingleton<IServer>(server);
+    var disposed = new List<string>();
+    builder.Services.AddScoped(_ => new AsyncScope(disposed));
+    await using var app = builder.Build();
+    app.Use((http, next) =>
+    {
+        http.RequestServices.GetRequiredService<AsyncScope>();
+        return next(http);
+    });
+    int calls = 0;
+    IResult Save(Input input)
+    {
+        calls++;
+        return Results.NoContent();
+    }
+    app.MapPost("/small", Save).WithMetadata(new RequestLimit(8));
+    app.MapPost("/unlimited", Save).WithMetadata(new RequestLimit(null));
+    await app.StartAsync();
+    async Task Post(string path, byte[] body, bool declared, int expected)
+    {
+        var request = new FetchRequest(1, "POST", "https", path, "", path, "",
+            new() { ["Content-Type"] = ["application/json"] }, body, true);
+        if (declared) request.Headers["Content-Length"] = [body.Length.ToString()];
+        int before = calls;
+        disposed.Clear();
+        var reply = await server.DispatchAsync("model", request, default);
+        Check(disposed.Count == (body.Length <= 16 ? 1 : 0), "Request limit scope disposal");
+        Check(reply.Status == expected && calls == before + (expected == 204 ? 1 : 0),
+            $"{path} with {body.Length} bytes, declared={declared}: expected {expected}, got {reply.Status}");
+    }
+    foreach (bool declared in new[] { true, false })
+    {
+        await Post("/small", "{\"id\":12}"u8.ToArray(), declared, 413);
+        await Post("/small", "{\"id\":1}"u8.ToArray(), declared, 204);
+        await Post("/unlimited", "{\"id\":12}"u8.ToArray(), declared, 204);
+        await Post("/unlimited", "{\"id\":1234567890}"u8.ToArray(), declared, 413);
+    }
+    await app.StopAsync();
+}
+
+await CheckEndpointLimits();
 var events = new List<string>();
-var server = new FetchServer(maxRequestBytes: 4, maxResponseBytes: 8, maxHeaderBytes: 128, maxHeaderCount: 6);
+var server = new FetchServer(maxRequestBytes: 4, maxResponseBytes: 8, maxHeaderBytes: 128, maxHeaderCount: 6,
+    onAbort: id => events.Add("abort-" + id));
 var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions());
 builder.Services.AddSingleton<IServer>(server);
 builder.Services.AddScoped(_ => new SyncScope(events));
@@ -88,6 +138,50 @@ Check(reply.Headers["Set-Cookie"].SequenceEqual(["b=2", "a=1"]), "Separate cooki
 Check(events.SequenceEqual(["second", "first", "fourth", "third", "async-dispose", "sync-dispose"]), "Callback ordering");
 
 var empty = request with { Headers = new(), Body = [], CanHaveBody = false };
+await Run(async http =>
+{
+    var body = http.Request.Body;
+    var size = http.Features.GetRequiredFeature<IHttpMaxRequestBodySizeFeature>();
+    Check(!size.IsReadOnly && size.MaxRequestBodySize == 4 && !body.CanSeek, "Initial body features");
+    await Throws<ArgumentOutOfRangeException>(() => { size.MaxRequestBodySize = -1; return Task.CompletedTask; });
+    await Throws<InvalidOperationException>(() => { body.ReadByte(); return Task.CompletedTask; });
+    size.MaxRequestBodySize = null;
+    var reader = http.Request.BodyReader;
+    Check(!size.IsReadOnly, "Creating a reader should not lock the limit");
+    var first = await reader.ReadAsync();
+    Check(first.Buffer.Length == 4 && size.IsReadOnly, "First pipe read locks the limit");
+    reader.AdvanceTo(first.Buffer.End);
+    await Throws<InvalidOperationException>(() => { size.MaxRequestBodySize = 4; return Task.CompletedTask; });
+});
+var rejectedBody = await Run(async http =>
+{
+    var size = http.Features.GetRequiredFeature<IHttpMaxRequestBodySizeFeature>();
+    size.MaxRequestBodySize = 0;
+    int read = await http.Request.Body.ReadAsync(new byte[1], 0, 1);
+    throw new Exception($"Raw read exposed {read} bytes above the configured limit");
+});
+Check(rejectedBody.Status == 413 && rejectedBody.Body.Length == 0, "Unhandled raw body size failure");
+await Run(async http =>
+{
+    http.Features.GetRequiredFeature<IHttpMaxRequestBodySizeFeature>().MaxRequestBodySize = 0;
+    Check(await http.Request.Body.ReadAsync(new byte[1]) == 0, "Empty input at zero limit");
+}, empty);
+await Run(async http =>
+{
+    var body = http.Request.Body;
+    await Throws<OperationCanceledException>(() => body.ReadAsync(new byte[1], new CancellationToken(true)).AsTask());
+    http.Request.EnableBuffering(bufferThreshold: 4, bufferLimit: 4);
+    await http.Request.Body.CopyToAsync(Stream.Null);
+    http.Request.Body.Position = 0;
+    var bytes = new byte[4];
+    await http.Request.Body.ReadExactlyAsync(bytes);
+    Check(bytes.SequenceEqual(request.Body), "Explicit buffering should allow rewind");
+});
+await Run(async http =>
+{
+    http.Request.EnableBuffering(bufferThreshold: 4, bufferLimit: 3);
+    await Throws<IOException>(() => http.Request.Body.CopyToAsync(Stream.Null));
+});
 var noBody = await Run(http =>
 {
     Check(!http.Features.Get<IHttpRequestBodyDetectionFeature>()!.CanHaveBody, "Empty POST");
@@ -112,6 +206,36 @@ var flushed = await Run(async http =>
 });
 Check(flushed.Body.SequenceEqual(request.Body), "PipeWriter data");
 
+foreach (string phase in new[] { "before", "after", "read", "starting", "completed" })
+{
+    var aborted = await Run(async http =>
+    {
+        var token = http.RequestAborted;
+        http.Response.Headers["X-Private"] = "hidden";
+        http.Response.OnCompleted(() => { events.Add("finished"); return Task.CompletedTask; });
+        if (phase == "starting") http.Response.OnStarting(() => { http.Abort(); return Task.CompletedTask; });
+        if (phase == "completed") http.Response.OnCompleted(() => { http.Abort(); return Task.CompletedTask; });
+        if (phase == "before" || phase == "read") http.Abort();
+        if (phase == "read")
+        {
+            await http.Request.Body.ReadExactlyAsync(new byte[4], token);
+            throw new Exception("Aborted read succeeded");
+        }
+        await http.Response.Body.WriteAsync(request.Body);
+        if (phase == "after") http.Abort();
+        if (phase != "completed")
+        {
+            Check(token.IsCancellationRequested, "Abort must cancel the original request token");
+            http.RequestAborted = CancellationToken.None;
+            http.Abort();
+        }
+    });
+    Check(aborted.Status == 499 && aborted.Body.Length == 0 && aborted.Headers.Count == 0, $"Leaked reply at {phase}");
+    Check(events.SequenceEqual(["abort-request-id", "finished", "async-dispose", "sync-dispose"]),
+        $"Abort notification or cleanup at {phase}");
+}
+Check((await Run(_ => Task.CompletedTask)).Status == 200, "Recovery after application abort");
+
 using (var cancel = new CancellationTokenSource())
 {
     await Throws<OperationCanceledException>(() => Run(async http =>
@@ -120,6 +244,7 @@ using (var cancel = new CancellationTokenSource())
         cancel.Cancel();
         http.RequestAborted.ThrowIfCancellationRequested();
     }, token: cancel.Token));
+    Check(!events.Contains("abort-request-id"), "A host disconnect echoed an application abort");
 }
 await Throws<IOException>(() => Run(_ => throw new IOException("Application failure")));
 await Throws<IOException>(() => Run(async http =>
@@ -201,7 +326,12 @@ await Throws<NotSupportedException>(() => server.DispatchAsync("v2", request wit
 await Throws<OperationCanceledException>(() => server.DispatchAsync("aborted", request, new CancellationToken(true)));
 await Run(_ => Task.CompletedTask);
 await app.StopAsync();
+await HeaderTests.Run();
+await ResponseBudgetTests.RunAsync();
 Console.WriteLine("PASS managed Fetch v1 bytes, limits, lifecycle, exceptions, cleanup and recovery");
+
+sealed record Input(int Id);
+sealed record RequestLimit(long? MaxRequestBodySize) : IRequestSizeLimitMetadata;
 
 sealed class SyncScope(List<string> events) : IDisposable
 {
