@@ -18,6 +18,8 @@ NODE_PATH="$lab/node_modules" bash experiments/interactive/run.sh --controls
 
 With a compatible browser already installed, omit the browser installation and set `RAZOR_CHROMIUM` to its absolute executable path. Omit `--controls` to skip two extra negative-control publishes. The disposable consumer builds the same Razor library for both launchers and compares the pre-trim DLLs. It installs the local SDK packages in a fresh cache. The test removes the temporary project and keys. No account is needed.
 
+For a separate two-partition control with four interactive clients and a forced object restart, see [the affinity experiment](../affinity/README.md).
+
 ## What ran where
 
 1. [Live.razor](Live.razor) uses Interactive Server with prerendering disabled. Its initial HTML has no counter button. The interactive child is the unmodified [BasicTestApp CounterComponent](https://github.com/dotnet/aspnetcore/blob/da0018c2d2c9d66ceb4a1e4427b1e786c1554d1b/src/Components/test/testassets/BasicTestApp/CounterComponent.razor). A second button increments a circuit-scoped [Stamp](Site.cs) and the managed observer's counter. The scope has a random identity and a single persistable property.

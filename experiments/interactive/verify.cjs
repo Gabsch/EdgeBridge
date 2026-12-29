@@ -33,7 +33,7 @@ async function native(key) {
   } finally { clearTimeout(timer); }
 }
 
-async function worker(key, object, bundle, port) {
+async function worker(key, object, bundle, port, affinity) {
   const {startWorker} = await import('../shared-state/harness.mjs');
   const manifest = JSON.parse(readFileSync(bundle + '/manifest.json'));
   for (const prefix of ['Microsoft.AspNetCore.Components.Server.', 'Microsoft.AspNetCore.SignalR.Core.',
@@ -52,7 +52,8 @@ async function worker(key, object, bundle, port) {
     gzip += gzipSync(body).length;
     return '(name="' + name + '",' + (name.endsWith('.wasm') ? 'wasm' : 'esModule') + '=embed "' + path + '")';
   });
-  for (const file of ['provider.mjs','entry.mjs','blazor.web.js',...(object ? ['object.mjs'] : ['asset.mjs','upgrade.mjs'])]) {
+  const routes = affinity ? ['partition.mjs'] : object ? ['object.mjs'] : ['asset.mjs','upgrade.mjs'];
+  for (const file of ['provider.mjs','entry.mjs','blazor.web.js',...routes]) {
     modules.unshift('(name="' + file + '",' + (file.endsWith('.js') ? 'data' : 'esModule') + '=embed "' + file + '")');
   }
   const flags = [...new Set([...manifest.compatibilityFlags,'nodejs_compat'])];
@@ -60,10 +61,14 @@ async function worker(key, object, bundle, port) {
   const transport = object
     ? 'durableObjectNamespaces=[(className="Partition",uniqueKey="blazor-test")],durableObjectStorage=(inMemory=void),' : '';
   const binding = object ? '(name="PARTITION",durableObjectNamespace=(className="Partition")),' : '';
+  const trial = affinity
+    ? '(name="GRANTS",text=' + JSON.stringify(JSON.stringify(affinity.grants)) + '),' +
+      '(name="MODE",text=' + JSON.stringify(affinity.mode) + '),'
+    : '';
   const blocked = '(name="blocked",worker=(' + options +
     ',modules=[(name="deny.mjs",esModule="export default {fetch(){return new Response(null,{status:502})}}")]))';
   const config = 'using W = import "/workerd/workerd.capnp";const config :W.Config = (services=[' + blocked +
-    ',(name="app",worker=(' + options + ',globalOutbound="blocked",' + transport + 'bindings=[' + binding +
+    ',(name="app",worker=(' + options + ',globalOutbound="blocked",' + transport + 'bindings=[' + binding + trial +
     '(name="TEST_RING",text=' + JSON.stringify(key) + ')],modules=[' + modules.join(',') + ']))],' +
     'sockets=[(name="app",address="127.0.0.1:' + port + '",http=(),service="app")]);';
   const result = await startWorker(config);
@@ -121,8 +126,8 @@ async function control(bundle) {
   } finally { await stop(host); }
 }
 
-async function open(browser,host) {
-  const context = await browser.newContext({serviceWorkers:'block'});
+async function open(browser,host,headers = {}) {
+  const context = await browser.newContext({serviceWorkers:'block',extraHTTPHeaders:headers});
   const page = await context.newPage();
   page.setDefaultTimeout(7500);
   const seen = {blocked:0, sockets:0, scripts:0, batches:0, posts:0, negotiated:0, polls:0, errors:0};
@@ -353,5 +358,6 @@ async function main() {
   }
 }
 // Do not emit key material, connection IDs, descriptors or browser diagnostics.
-main().catch(e=>{ console.error('Interactive Server check failed at '+stage+' ('+e.name+')');
+module.exports = {worker,ring,get,open,click,state,verifyNetwork};
+if (require.main === module) main().catch(e=>{ console.error('Interactive Server check failed at '+stage+' ('+e.name+')');
   process.exitCode = 1; });
