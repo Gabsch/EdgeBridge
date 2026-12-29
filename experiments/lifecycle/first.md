@@ -1,6 +1,6 @@
 # The cost of the first managed request
 
-**29 December 2026 · [#26](https://github.com/Gabsch/EdgeBridge/issues/26).** Keep the application’s routing and JSON registrations. The best next target is EdgeBridge’s own request envelope. A bodyless GET spent more of its first dispatch decoding that envelope than executing the endpoint. The same decode on the second request took about 0.44 ms.
+**29 December 2026 · [#26](https://github.com/Gabsch/EdgeBridge/issues/26).** Keep the application’s routing and JSON registrations. The envelope is a measured cost. Whether it warrants a change depends on which requests and data still cross the boundary. A bodyless GET spent more of its first dispatch decoding that envelope than executing the endpoint. The same decode on the second request took about 0.44 ms.
 
 ## What happens after the host is ready?
 
@@ -40,7 +40,7 @@ Two alternatives used Microsoft APIs and returned exactly the same bytes for thi
 
 - **JSON.** Passing `HelloJson.Default.Greeting` to the result explicitly changes where serializer configuration comes from. It cannot generally substitute for application-configured options. The total CPU direction reversed across modes. Keep the existing handler.
 - **Routing.** A separate matching and nonmatching request tested `/sku/{code:regex(^X+$)}`. Full routing gave 200 for XX and an empty 404 for ZZ. [AddRoutingCore](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.routingservicecollectionextensions.addroutingcore?view=aspnetcore-10.0) gave empty 500s for both inputs in both modes. An untimed diagnostic on a copy of the JS entry required the framework's `RegexErrorStubRouteConstraint` in each failure before accepting the observation. The harness restores the entry bytes. The SDK keeps full routing where the application selects it.
-- **Next comparison.** Measure a smaller bridge-owned envelope against the existing source-generated request reader. Keep the same endpoint, options, scheduler, body ownership and complete request timing. Require identical request semantics for repeated headers, absent and empty bodies, rejection before scope creation, cancellation, overlap, completion faults and cleanup. Moving the first decode earlier would change the interval without reducing total work.
+- **Conditional comparison.** First complete the [Cloudflare passes](https://github.com/Gabsch/EdgeBridge/issues/47), then evaluate [Microsoft interop](https://github.com/Gabsch/EdgeBridge/issues/49) and [upstream behavior](https://github.com/Gabsch/EdgeBridge/issues/48) for the remaining requests. Only if a material gap persists should [#73](https://github.com/Gabsch/EdgeBridge/issues/73) compare a smaller envelope with the existing source-generated reader. Keep the same endpoint, options, scheduler, body ownership and complete request timing. Require identical request semantics for repeated headers, absent and empty bodies, rejection before scope creation, cancellation, overlap, completion faults and cleanup. Moving the first decode earlier would change the interval without reducing total work.
 
 ## Reproduce
 
