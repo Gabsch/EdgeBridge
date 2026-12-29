@@ -9,4 +9,6 @@ On Linux x64, run `npm ci --prefix eng --ignore-scripts --no-audit --no-fund` an
 3. Include the SDK, framework, Node, workerd, V8 and OS versions and the smallest synthetic input that reproduces your result. Label local, hosted and measured results separately. For hosted tests, correlate with the assembly ID of your own build.
 4. Keep credentials, private URLs, screenshots with account details, live traffic, generated runtimes and provider manifests out of commits and issue reports. Include only redacted diagnostics.
 
+For changes to the hosting boundary, follow [Cloudflare → Microsoft → EdgeBridge](docs/decisions/0011-providers.md). In the PR, explain which work the configured platform can handle, which Microsoft implementation and tests cover the remainder, and what still requires bridge code. Compare equivalent behavior first. Separate avoided invocations from improvements to a managed request.
+
 Original contributions are licensed under the MIT license in LICENSE. Document the provenance of any third-party material in THIRD-PARTY-NOTICES.md.

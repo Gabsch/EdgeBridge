@@ -8,12 +8,27 @@ The protected document workflow in #58 landed at `9728f13`. PRs #53 through #57 
 
 | Target | Work | Evidence to advance |
 | --- | --- | --- |
-| 0.5 hosting qualification | #1, #28, #29, #35 | Replay a single pinned build, including independent service bindings and pressure. Distinguish Sites fixtures from direct Workers. |
+| 0.5 hosting qualification | #1, #28, #29, #35 | Private reproduction complete. Next, combine real bindings, pressure, cancellation and recovery on one revision. Keep Sites fixtures separate from direct Workers. |
 | 0.6 authentication | #31, #43 | Keep the unsupported default control. Require ordinary authorization, cross-instance cookies, rotation and a qualified production key lifecycle before claiming support. |
 | 0.7 providers and state | #22, #44, #45 | [Provider contracts](docs/decisions/0011-providers.md), trusted configuration, shared state and documented consistency per route. |
 | 0.8 transport costs | #25, #26, #33, #47 | Compare direct bytes, on-demand reads and provider-backed operations after behavioral parity. Report cold and warm outcomes separately. |
 | 0.9 migration | #34, #46, #48, #49 | Analyze an existing project. Run an authenticated document workflow and pinned upstream tests. Minimize private runtime hooks. |
 | 1.0 preview decision | All above | Repeat the deployment and support checks below with a clean consumer. Record exactly which configurations are supported. |
+
+## Investigation order
+
+**Cloudflare → Microsoft → EdgeBridge.** The delivery targets above describe product areas. Use this sequence to decide what to build across them. Keep the current application contract and tests active throughout.
+
+| Step | Evidence to carry forward |
+| --- | --- |
+| [#28 hosted control](https://github.com/Gabsch/EdgeBridge/issues/28) | Establish the uncached baseline with pressure, cancellation, a real dependency and recovery on the same revision. |
+| [#47 Cloudflare passes](https://github.com/Gabsch/EdgeBridge/issues/47) | Check the full capability inventory. Measure [avoided invocations](https://github.com/Gabsch/EdgeBridge/issues/71), [work on remaining requests](https://github.com/Gabsch/EdgeBridge/issues/72) and [state across invocations](https://github.com/Gabsch/EdgeBridge/issues/45). Repeat for gaps in coverage. Record what still needs to cross into .NET. |
+| [#49 Microsoft implementation](https://github.com/Gabsch/EdgeBridge/issues/49) and [#48 upstream tests](https://github.com/Gabsch/EdgeBridge/issues/48) | Match the remaining work to Microsoft JS, public .NET APIs and verified framework behavior. Identify any missing guarantee. |
+| [#73 EdgeBridge decision](https://github.com/Gabsch/EdgeBridge/issues/73) | Change the internal envelope only for a remaining, measured problem. No new code is a valid outcome. |
+
+## Readiness decision
+
+[Current evidence and remaining risks](docs/hosting-readiness.md) place the project at 0.5 hosting qualification. Continue bounded source trials. Scope public support to the hosts and entry paths that pass. The later authentication, state and migration experiments inform that decision but remain separate from release qualification.
 
 ## December qualification work
 
@@ -33,7 +48,7 @@ The [protected document workflow](experiments/documents/README.md) for #46 combi
 - [ASP.NET Core session](experiments/session/README.md) keeps Microsoft’s session middleware and serialization in a bounded Node-compatible experiment. A shared versioned store provides conditional renewal, conflict detection and restart continuity. Unsupported trimming and disposable keys prevent a support claim.
 - [Ticket authority](experiments/bound-auth/README.md) compares native Data Protection with both local Worker approaches. Plain workerd can verify a session through an explicit service binding while ASP.NET Core keeps authorization. Saved cookies fail after logout across peers. Hosted trust, custody and rotation remain open.
 - [Shared state](experiments/shared-state/README.md) and its [managed caller](experiments/bound-state/README.md) exercise a SQLite-backed Durable Object, concurrent updates, expiration, shared quotas, credential rollover and recovery across local processes. #45 still needs a deployed binding and protected provisioning.
-- [Cloudflare inventory](docs/cloudflare-inventory.md) records 18 capability families and their disqualifying cases. The [first provider comparison](experiments/delegation/README.md) found different empty gzip behavior and workload-dependent allocation costs.
+- [Cloudflare inventory](docs/cloudflare-inventory.md) records 19 capability families and their disqualifying cases, including Workers Cache. The [first provider comparison](experiments/delegation/README.md) found different empty gzip behavior and workload-dependent allocation costs.
 - [Upstream compatibility harness](experiments/upstream/README.md) runs 13 fallback routing, ten host matching and two MVC authorization cases on Microsoft’s original test hosts, Kestrel and both local workerd modes. The forbidden-message case exposed a 500 during OnStarting. The adapter now buffers that callback write without restarting the response. Four host cases exposed a URL parser rejection before routing. The adapter now preserves the matching literal dotted decimal authority and port. Wrong status and missing body controls require 37 deliberate failures.
 - [Microsoft implementation review](docs/microsoft-js.md) traces the loader, timers, cancellation and borrowed buffers to pinned source. Keep private dependencies isolated and ask upstream for the two smallest missing hooks.
 

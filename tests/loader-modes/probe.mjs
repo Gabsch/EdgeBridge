@@ -32,6 +32,15 @@ async function start(decoder) {
   } finally { Uint8Array.fromBase64 = from; }
 }
 
+// The local SDK pin and the application MVID answer different questions.
+// Only the disposable test Worker checks this Microsoft diagnostic surface.
+function verifyRuntime(info) {
+  if (info?.productVersion !== '10.0.16' ||
+      info.gitHash !== '70751fcf866e05a69b085a8d9e233b5da81aef80' ||
+      info.buildConfiguration !== 'Release' || info.wasmEnableThreads !== false)
+    throw Error('Unexpected Mono runtime build');
+}
+
 // Use the same entry point for both SDK packages. The frozen lab separately
 // exercises asynchronous exports and the ASP.NET Core request lifecycle.
 export default {
@@ -44,6 +53,12 @@ export default {
     if (await scoped.compileStreaming(marker) !== mono) throw Error('Unexpected WebAssembly module');
     await rejects(() => scoped.compileStreaming(marker), /unused Mono response/);
     const runtime = await start(env.DECODER);
+    const info = runtime.runtimeBuildInfo;
+    verifyRuntime(info);
+    for (const change of [{ productVersion: '0' }, { gitHash: '' }, { buildConfiguration: 'Debug' },
+                          { wasmEnableThreads: true }]) {
+      await rejects(() => verifyRuntime({ ...info, ...change }), /Unexpected Mono runtime build/);
+    }
     const { Probe } = await runtime.getAssemblyExports('MonoLab');
     const description = Probe.Describe();
     if (!/^\.NET 10\.0\.16\|browser-wasm\|Wasm\|[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(description)) {
