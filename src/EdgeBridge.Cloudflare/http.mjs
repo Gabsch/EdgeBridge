@@ -85,6 +85,24 @@ async function readBytes(stream, signal, limit, expected) {
   }
 }
 
+// A workerd listener can deliver a dotted decimal name that the URL
+// constructor tries to parse as IPv4. Preserve that literal routing input
+// only with a corroborating Host. Never construct an outbound URL from it.
+function requestOrigin(input, host) {
+  try { return new URL(input); }
+  catch {
+    const parts = /^(https?:)\/\/([^/?#]{1,259})(?=[/?#]|$)/i.exec(input);
+    if (!parts || host?.length !== 1 || host[0] !== parts[2]) throw new HttpError(400);
+    const [name, port, extra] = parts[2].split(':');
+    const labels = name.split('.');
+    if (extra !== undefined || (port !== undefined && (!/^\d{1,5}$/.test(port) || Number(port) > 65535)) ||
+        name.length > 253 || labels.length < 2 ||
+        labels.some(label => !/^(?:0|[1-9]\d{0,62})$/.test(label)))
+      throw new HttpError(400);
+    return {protocol:parts[1].toLowerCase(), host:parts[2]};
+  }
+}
+
 export function createHttpCodec({
   maxRequestBytes = 65536, maxResponseBytes = 262144, maxHeaderBytes = 16384,
   maxTargetBytes = 8192, pathBase = ''
@@ -99,7 +117,6 @@ export function createHttpCodec({
     signal.throwIfAborted();
     const {method, headers: source} = request;
     if (method === 'CONNECT' || source.has('upgrade') || source.has('trailer')) throw new HttpError(501);
-    const url = new URL(request.url);
     // Keep the origin-form target exposed by Fetch, including a bare trailing '?'.
     const rawTarget = request.url.replace(/^https?:\/\/[^/?#]*/i, '').split('#', 1)[0] || '/';
     if (rawTarget.length > maxTargetBytes || utf8.encode(rawTarget).length > maxTargetBytes)
@@ -126,6 +143,7 @@ export function createHttpCodec({
       // Preserve the Fetch field value. Splitting on commas would corrupt quoted strings.
       (headers[name] ??= []).push(value);
     }
+    const url = requestOrigin(request.url, headers.host);
     if (!headers.host) {
       charge('host',url.host);
       headers.host = [url.host];

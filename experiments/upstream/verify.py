@@ -15,7 +15,7 @@ bundle = Path('Worker/bin/Release/net10.0/publish/edgebridge')
 manifest = json.loads((bundle / 'manifest.json').read_text())
 address = '127.0.0.1'
 suite = sys.argv[1]
-case_count = {'routing': 13, 'authorization': 2}[suite]
+case_count = {'routing': 13, 'authorization': 2, 'hosts': 10}[suite]
 auth_class = 'AuthSamples.FunctionalTests.CustomAuthorizationFailureResponseTests.'
 auth_cases = {
     auth_class + 'SampleGetWithCustomPolicyWithCustomForbiddenMessage_Returns403WithCustomMessage',
@@ -74,6 +74,8 @@ def run(label, port=None, cases=None, control=None):
     require(len(rows) == len(names) == case_count)
     if suite == 'routing':
         require(all('MapFallbackTest.Get_' in name for name in names))
+    elif suite == 'hosts':
+        require(all('HostMatchingTests.Get_' in name for name in names))
     else:
         require(names == auth_cases)
     require(cases is None or names == cases)
@@ -84,6 +86,11 @@ def run(label, port=None, cases=None, control=None):
     require(result.returncode == int(control is not None) and not mismatches)
     if control:
         require(control.hits == len(rows))
+        if suite == 'hosts':
+            # A catch-all can succeed even if a port or the entire Host field
+            # was lost. Compare all ten wire authorities with the theory data.
+            expected_hosts = {re.search(r'baseAddress: "http://([^"]+)"', name)[1] for name in names}
+            require(len(expected_hosts) == case_count and control.authorities == expected_hosts)
         for row in rows:
             error = row.findtext('./{*}Output/{*}ErrorInfo/{*}Message', '')
             require(re.search(control.failure, error))
@@ -94,6 +101,7 @@ def run(label, port=None, cases=None, control=None):
 
 class WrongServer(BaseHTTPRequestHandler):
     hits = 0
+    authorities = set()
     failure = r'Actual:\s+418$'
 
     def status(self):
@@ -101,6 +109,8 @@ class WrongServer(BaseHTTPRequestHandler):
 
     def do_GET(self):
         type(self).hits += 1
+        if self.path == '/api/DomainWildcard' and len(self.headers.get_all('Host', [])) == 1:
+            type(self).authorities.add(self.headers['Host'])
         self.send_response(self.status())
         self.end_headers()
 
@@ -119,6 +129,15 @@ class MissingMessage(WrongServer):
         }.get(self.path, 418)
 
 
+class MissingMatch(WrongServer):
+    hits = 0
+    authorities = set()
+    failure = r'Expected:\s+"[^"]+"\s+Actual:\s+""$'
+
+    def status(self):
+        return 200
+
+
 def negative(label, handler, cases):
     with HTTPServer((address, 0), handler) as server:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -131,12 +150,14 @@ def negative(label, handler, cases):
 
 
 def main():
-    cases = run('TestServer' if suite == 'routing' else 'WebApplicationFactory')
+    cases = run('WebApplicationFactory' if suite == 'authorization' else 'TestServer')
     # Catch accidental reuse of the in-memory fixture for external targets.
     negative('NegativeControl', WrongServer, cases)
     if suite == 'authorization':
         # The right status alone could be a 404 for a missing controller.
         negative('MissingMessage', MissingMessage, cases)
+    if suite == 'hosts':
+        negative('MissingMatch', MissingMatch, cases)
     flags = manifest['compatibilityFlags']
     for label, config in [('Kestrel', None), ('workerd', flags), ('workerd-node', flags + ['nodejs_compat'])]:
         with listener(config) as port:
