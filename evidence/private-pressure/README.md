@@ -54,7 +54,19 @@ The app event reported **883 ms CPU and 1,053 ms wall time**. The caller event r
 
 The app observed 15 outbound sends, including an abort before headers and one during a body read. The separate dependency stream captured only 11 events. It lacks slots 26, 27, 30 and 31. The result verifies the binding signals and caller-visible recovery. It cannot establish when downstream work stopped. The same execution context served all inbound dispatches. This result cannot qualify independent Worker invocations.
 
-Both private reports matched a second caller observer. Captured event versions matched the respective deployment digests. The evidence omits account identifiers, Worker names, private URLs and raw logs. Each schedule was removed and the temporary Workers were verified absent.
+### Independent calls with paced admission
+
+The [22:17 UTC capture](paced.json) used a fresh deployment with the original 16 app modules and dependency. Only the scheduled caller changed. In both local modes the paced control passed with 15 simultaneous holders. A holder’s elapsed time includes waiting for earlier headers in the caller.
+
+**Inconclusive before the barrier.** All nine initial calls succeeded. The caller measured 2,036 ms first, then 36, 29, 28, 28, 31, 26, 27 and 27 ms (median 28 ms, nearest-rank p95 36 ms). The first app event reported 1,731 ms CPU and 1,813 ms wall time. The eight repeats reported 9 to 16 ms CPU and 22 to 31 ms wall time. Different instances and small samples preclude a performance comparison.
+
+The second holder (slot 10) and the cleanup request to `/release` both returned 421. The capture contains no final event for slot 9. There were 11 app events, nine dependency events and a caller event with 9,365 ms wall time. No pressure slot ran. The release missed the claimed instance in this trial. This confirms that the local failure scenario can occur on the service graph. It does not show whether slot 9 expired, nor where the earlier burst's release landed.
+
+### Decision
+
+Leave #28 open. A second split with paced admission warrants a placement experiment before more ordinary burst retries. Require independently observed invocation lifetimes, a single app instance, the original managed build and all pressure assertions. Distinguish any explicit affinity mechanism from the ordinary service-binding route. Preserve the single-invocation pass as a separate functional result.
+
+All three private reports matched a second caller observer. Captured event versions matched the respective deployment digests. The evidence omits account identifiers, Worker names, private URLs and raw logs. Each schedule was removed and the temporary Workers were verified absent.
 
 ## Offline verification
 

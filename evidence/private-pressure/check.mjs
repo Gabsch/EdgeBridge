@@ -126,3 +126,22 @@ assert.equal(one.events.dependency.length,11);
 for (const slot of [0,1,2,3,4,5,6,7,8,25]) exact(one.events.dependency,'ok/'+slot,200);
 exact(one.events.dependency,'fault/28',503);
 console.log('Single inbound invocation verified. Dependency events cover 11 of the 15 observed sends.');
+
+const independent=deployment('paced.json','paced-build.json');
+const p=independent.observed;
+keys(p,'wave warm ms intact statuses isolate first isolates phase reason outcome');
+assert.deepEqual([p.outcome,p.phase,p.reason,p.isolates,p.intact],['INCONCLUSIVE','hold','split',2,0]);
+assert.deepEqual(p.statuses,[]);
+assert.deepEqual(p.ms,[2036,36,29,28,28,31,26,27,27]);
+assert.deepEqual(p.ms,[p.first,...p.warm]);
+assert.equal(independent.events.app.length,11);
+assert.equal(independent.events.dependency.length,9);
+for (let slot=0;slot<=8;slot++) {
+  exact(independent.events.app,'work/'+slot,200);
+  exact(independent.events.dependency,'ok/'+slot,200);
+}
+exact(independent.events.app,'work/10',421);
+exact(independent.events.app,'release',421);
+assert.equal(new Set([p.wave,d.wave,one.observed.wave]).size,3);
+assert.equal(new Set([p.isolate,d.isolate,one.observed.isolate]).size,3);
+console.log('Paced split verified. Release returned 421. No final event for slot 9.');

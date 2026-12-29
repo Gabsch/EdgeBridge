@@ -8,7 +8,7 @@ The protected document workflow in #58 landed at `9728f13`. PRs #53 through #57 
 
 | Target | Work | Evidence to advance |
 | --- | --- | --- |
-| 0.5 hosting qualification | #1, #28, #29, #35 | Private smoke tests passed. The [first independent burst](evidence/private-pressure/README.md) split across two instances. The single-invocation control passed. Require independent calls with verified same-instance pressure. Keep Sites fixtures separate. |
+| 0.5 hosting qualification | #1, #28, #29, #35 | Private smoke tests passed. The [burst and paced calls](evidence/private-pressure/README.md) both split before pressure. The single-invocation control passed. Establish placement for separate invocations before another full trial. Keep Sites fixtures separate. |
 | 0.6 authentication | #31, #43 | Keep the unsupported default control. Require ordinary authorization, cross-instance cookies, rotation and a qualified production key lifecycle before claiming support. |
 | 0.7 providers and state | #22, #44, #45 | [Provider contracts](docs/decisions/0011-providers.md), trusted configuration, shared state and documented consistency per route. |
 | 0.8 transport costs | #25, #26, #33, #47 | Compare direct bytes, on-demand reads and provider-backed operations after behavioral parity. Report cold and warm outcomes separately. |
@@ -21,7 +21,7 @@ The protected document workflow in #58 landed at `9728f13`. PRs #53 through #57 
 
 | Step | Evidence to carry forward |
 | --- | --- |
-| [#28 hosted control](https://github.com/Gabsch/EdgeBridge/issues/28) | Keep the [uncached baseline](experiments/private-pressure/README.md). Check the effect of pacing the early holder headers while preserving independent calls, the original app, the real binding and the pressure barrier. |
+| [#28 hosted control](https://github.com/Gabsch/EdgeBridge/issues/28) | Keep the [uncached baseline](experiments/private-pressure/README.md). Investigate placement separately. Keep the original app, binding and barrier. Distinguish ordinary calls, explicit affinity and the single-invocation control. |
 | [#47 Cloudflare passes](https://github.com/Gabsch/EdgeBridge/issues/47) | Check the full capability inventory. Measure [avoided invocations](https://github.com/Gabsch/EdgeBridge/issues/71), [work on remaining requests](https://github.com/Gabsch/EdgeBridge/issues/72) and [state across invocations](https://github.com/Gabsch/EdgeBridge/issues/45). Repeat for gaps in coverage. Record what still needs to cross into .NET. |
 | [#49 Microsoft implementation](https://github.com/Gabsch/EdgeBridge/issues/49) and [#48 upstream tests](https://github.com/Gabsch/EdgeBridge/issues/48) | Match the remaining work to Microsoft JS, public .NET APIs and verified framework behavior. Identify any missing guarantee. |
 | [#73 EdgeBridge decision](https://github.com/Gabsch/EdgeBridge/issues/73) | Change the internal envelope only for a remaining, measured problem. No new code is a valid outcome. |
