@@ -8,6 +8,8 @@ bash experiments/lifecycle/run.sh
 
 [The consumer harness](../consumer.sh) copies the SDK to a temporary directory. [instrument.py](instrument.py) inserts counters there before packing, failing if the measured locations have changed. [Probe.cs](Probe.cs) is a test launcher. One publish supplies all 22 runs. The driver validates every module hash, sets a stage once at startup in a loopback wrapper and uses the shipping scheduler. No running application changes mode.
 
+For first-use timings, see the [first-dispatch experiment](first.md). It reuses these application paths and tests routing and serialization alternatives separately from the warm allocation samples.
+
 ## Comparisons
 
 * **minimal** runs a tiny IHttpApplication directly on FetchServer features. **terminal** runs the same raw handler as terminal middleware on the empty ASP.NET Core builder. **routing** routes that handler through MapGet. These stages format only the ten-character alphanumeric test keys.

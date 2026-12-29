@@ -70,7 +70,7 @@ const config :W.Config = (services=[(name="app",worker=(
 
 
 @contextmanager
-def worker(binary, directory):
+def worker(binary, directory, *, trace=None):
     read, write = os.pipe()
     with os.fdopen(read, 'rb') as control, tempfile.TemporaryFile() as logs:
         start = now()
@@ -78,7 +78,7 @@ def worker(binary, directory):
             proc = subprocess.Popen([binary, 'serve', f'--control-fd={write}', 'bench.capnp'],
                                     cwd=directory, env={'PATH': os.environ['PATH']},
                                     pass_fds=(write,), stdin=subprocess.DEVNULL,
-                                    stdout=logs, stderr=logs)
+                                    stdout=logs if trace is None else trace, stderr=subprocess.STDOUT)
         finally:
             os.close(write)
         try:
