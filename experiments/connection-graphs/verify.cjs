@@ -53,7 +53,7 @@ async function native(page,mode) {
   finally {clearTimeout(timer)}
 }
 
-async function run(browser,host,mode) {
+async function run(browser,host,mode,order) {
   const page=await browser.newPage();
   let stop, rejected=0;
   try {
@@ -114,27 +114,47 @@ async function run(browser,host,mode) {
           const signal=req.abortSignal;
           if(signal?.aborted)throw new s.AbortError();
           if(signal)signal.onabort=()=>api.Abort(n);
+          const slot=method==='GET' && u.searchParams.get('slot');
+          if (slot) window.polling[slot]++;
           let result;
           try {
             result=await api.Send(n,method,u.pathname+u.search,req.content||'');
-          } finally {if(signal)signal.onabort=null}
+          } finally {
+            if (slot) window.polling[slot]--;
+            if (signal) signal.onabort=null;
+          }
           if (result==='aborted')throw new s.AbortError();
           const code=Number(result.slice(0,3));
           if (result[3]!=='\n' || !Number.isInteger(code))throw Error('Bad TestServer response');
-          if (method==='POST' && u.pathname==='/probe/negotiate' && code===200)counts.negotiate++;
+          if (method==='POST' && u.pathname==='/probe/negotiate' && code===200) {
+            counts.negotiate++;
+            if (window.negotiated) await window.negotiated();
+          }
           if (method==='GET' && code===200)counts.polls++;
           if (method==='DELETE' && code===202)counts.deletes++;
           return new s.HttpResponse(code,'',result.slice(4));
         }
       }
+      window.makeHub=url=>new s.HubConnectionBuilder().withUrl(url,
+        {transport:s.HttpTransportType.LongPolling,httpClient:new Adapter()}).build();
       window.connect=async()=>{
-        window.hub=new s.HubConnectionBuilder().withUrl('/probe',
-          {transport:s.HttpTransportType.LongPolling,httpClient:new Adapter()}).build();
+        window.hub=makeHub('/probe');
         await hub.start();
         return await hub.invoke('Check');
       };
       window.stopHub=async()=>{await hub.stop();window.hub=null};
     });
+    function record(counts,samples) {
+      assert.equal(rejected,0);
+      const series={};
+      for (const key of Object.keys(samples[0])) series[key]=samples.map(s=>s[key]);
+      console.log(JSON.stringify({host,mode,order,counts,series}));
+    }
+    if (order) {
+      stage=host+' '+mode+' stop '+order;
+      const {counts,samples}=await require('./overlap.cjs')(page,sample,mode,order);
+      return record(counts,samples);
+    }
     const samples=[];
     for (let i=1;i<=5;i++) {
       stage=host+' '+mode+' connect '+i;
@@ -166,10 +186,7 @@ async function run(browser,host,mode) {
     assert.equal(counts.negotiate,5);
     assert.equal(counts.deletes,5);
     assert(counts.polls>=5);
-    assert.equal(rejected,0);
-    const series={};
-    for (const key of Object.keys(samples[0])) series[key]=samples.map(s=>s[key]);
-    console.log(JSON.stringify({host,mode,counts,series}));
+    record(counts,samples);
   } finally {if(stop)await stop(); await page.close()}
 }
 
@@ -186,17 +203,21 @@ async function main(){
       workerd:execFileSync(process.env.WORKERD,['--version'],{encoding:'utf8'}).trim().split('\n'),
       playwright:require('playwright/package.json').version,
       signalR:require(process.cwd()+'/package/package.json').version}));
-    const hosts=['native','browser','plain','node'];
-    const modes=controls?['test','fetch','wrapped','scheduled','observe','first','delete','both','stock-first']:['test'];
-    for(const host of hosts)for(const mode of modes){
+    const overlap=process.env.OVERLAP==='1';
+    if(overlap) assert(controls);
+    const hosts=overlap?['browser','plain','node']:['native','browser','plain','node'];
+    const modes=overlap?['observe','delete','first-a','first-b','first','stock-first']:
+      controls?['test','fetch','wrapped','scheduled','observe','first','delete','both','stock-first']:['test'];
+    const orders=overlap?['AB','BA']:[undefined];
+    for(const host of hosts)for(const mode of modes)for(const order of orders){
       if(host==='native' && !['test','fetch','wrapped'].includes(mode))continue;
       let watchdog;
       try {
-        await Promise.race([run(browser,host,mode),new Promise((_,reject)=>{
+        await Promise.race([run(browser,host,mode,order),new Promise((_,reject)=>{
           watchdog=setTimeout(()=>reject(Error('Trial deadline elapsed')),30000);
         })]);
       } finally {clearTimeout(watchdog)}
     }
   } finally {await browser.close()}
 }
-main().catch(e=>{console.error(stage,e.name,e.stack?.match(/verify\.cjs:\d+:\d+/)?.[0]); process.exitCode=1});
+main().catch(e=>{console.error(stage,e.name,e.stack?.match(/(?:verify|overlap)\.cjs:\d+:\d+/)?.[0]); process.exitCode=1});
