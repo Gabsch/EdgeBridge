@@ -43,6 +43,15 @@ An application author should be able to keep endpoint registration, middleware, 
 
 The first useful workload is a small JSON API with an asynchronous dependency, bounded input and a scoped service. An optional provider interface can expose bindings to code that needs them. Keep provider types out of ordinary endpoint signatures. A later demonstration could use a Blazor client with shared C# contracts. A production workload needs an explicit compatibility and resource budget first.
 
+## Independent research tracks
+
+These two [experimental hosting decisions](docs/decisions/0013-experimental-hosting.md) have no release date. Keep the ordinary HTTP qualification path and #47 investigation order intact.
+
+| Research milestone | Local evidence | Open gates |
+| --- | --- | --- |
+| [A · Mono AOT and Worker performance](https://github.com/Gabsch/EdgeBridge/milestone/6) | [Loader, parity and JavaScript comparisons](https://github.com/Gabsch/EdgeBridge/pull/83) show 0.582 ms guarded AOT greeting p50 versus 0.114 ms raw JS. | #74 build provenance and mixed modes, #75 equivalent workloads, #76 resource economics. |
+| [B · Blazor Interactive Server](https://github.com/Gabsch/EdgeBridge/milestone/7) | [Razor, SignalR and Playwright](https://github.com/Gabsch/EdgeBridge/pull/84) reached server events and selective resume across local process replacement. | #77 SSR, #78 connection ownership, #79 circuits, #80 WebSockets, #81 addressable hosts and #82 recovery. |
+
 ## Reference point
 
 The [initial prototype](https://github.com/Gabsch/EdgeBridge/tree/082ba076320aa86a3bdb67602df9c0da5ee0cc5e) is the immutable v0.0.1 feasibility reference. It is identified by its full commit, without creating a release tag. The original `runtime/`, `controls/` and `evidence/` trees remain available for reproducing the first experiment. Never relabel a later run as that original hosted result.
