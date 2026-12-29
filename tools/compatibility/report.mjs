@@ -30,7 +30,7 @@ function analyze(input, symbols, root) {
     input:JSON.stringify({images:images.map(b=>b.toString('base64')), symbols, root:root ?? null})
   });
   check(result.status === 0);
-  const {findings:sites, contextInventory, ...summary} = JSON.parse(result.stdout);
+  const {findings:sites, contextInventory, readerRisks, ...summary} = JSON.parse(result.stdout);
   // Keep construction evidence separate. A site may run once, and its
   // presence says nothing about the contract of a particular JSON call.
   const findings = sites.filter(f=>f.feature !== 'jsonSetup');
@@ -54,6 +54,10 @@ function analyze(input, symbols, root) {
   const active = calls.filter(c=>c.reachability === 'possible');
   const json = {
     contexts:contextInventory,
+    readerRisks:{
+      findings:readerRisks,
+      action:'Check shared objects with a writer and an explicit null property initializer. Read populated members on the trimmed artifact.'
+    },
     possibleCalls:active.length, explicitMetadata:active.filter(c=>c.rule === 'explicit-metadata').length,
     directContextAccessors:active.filter(c=>c.directContextAccessor).length,
     review:active.filter(c=>c.rule !== 'explicit-metadata').length,

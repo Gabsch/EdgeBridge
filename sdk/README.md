@@ -239,6 +239,7 @@ dotnet publish -c Release -p:PublishProfile=Cloudflare -p:EdgeBridgeCompatibilit
 The packaged inspector runs locally after packaging. It prints JSON call counts,
 flags [options and context construction sites](../tools/compatibility/README.md#options-and-context-lifetime)
 on possible paths, inventories [object contracts](../tools/compatibility/README.md#object-contracts),
+reports [writer-only dependencies of generated readers](../tools/compatibility/README.md#reader-metadata),
 and writes a redacted report to
 `$(IntermediateOutputPath)edgebridge-compatibility.json`, typically
 `obj/Release/net10.0/edgebridge-compatibility.json`. The report and inspector
