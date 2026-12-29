@@ -61,8 +61,8 @@ Paths and long native stack lines in captured logs were normalized for sharing. 
 
 | Gate | Required observations before calling it complete |
 | --- | --- |
-| Hosted repetition | First challenge observed. Capture a second value through `/verify` with its raw status and the managed ID for that build. Obtain an independent reproduction |
-| Direct Cloudflare deployment | Same generated modules on a first-party deployment with recorded compatibility flags and independent results. This requires an authorized account |
+| Hosted repetition | Met for two synthetic inputs. See [the two hosted runs](../evidence/qualification/README.md) and their separate same-build comparisons |
+| Direct Cloudflare deployment | Met for private service bindings. [Direct results](../evidence/qualification/direct.json) record the flags, exact responses and module digests. Public ingress remains untested |
 | Application portability | Same handlers, middleware and DTOs under Kestrel and the Worker. Compare exact bodies, headers, statuses, routing and service lifetime on a shared corpus |
 | Async reliability | A real delayed HTTPS or platform binding operation. Overlap, cancellation and client disconnects. Prove no cross-request state and no unfinished continuations. Remove or justify internal scheduling hooks |
 | Resource fit | Measure cold starts across fresh instances, warm p50/p95/p99, CPU, peak memory, response sizes and failure rates under a fixed workload. Capture provider, plan, limits and versions |

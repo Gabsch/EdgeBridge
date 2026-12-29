@@ -4,7 +4,7 @@ The [roadmap](../ROADMAP.md) orders these issues by risk. See [Contributing](../
 
 ### [#1](https://github.com/Gabsch/EdgeBridge/issues/1) Reproduce the hosted result independently
 
-The first owner-observed challenge is in `evidence/hosted-verification.json`. Run a second synthetic input with `/verify`, keep a redacted response and check the assembly ID against the deployment input. Rebuild on an independent machine and repeat on a direct Cloudflare Worker. Track the two providers separately. Record compatibility flags and any runtime changes. A deployment receipt alone only proves publication.
+Completed with [two hosted observations](../evidence/qualification/README.md) on 29 December 2026. The first owner-observed challenge is in `evidence/hosted-verification.json`. Run a second synthetic input with `/verify`, keep a redacted response and check the assembly ID against the deployment input. Rebuild on an independent machine and repeat on a direct Cloudflare Worker. Track the two providers separately. Record compatibility flags and any runtime changes. A deployment receipt alone only proves publication.
 
 ### [#2](https://github.com/Gabsch/EdgeBridge/issues/2) Make runtime startup diagnosable
 

@@ -27,6 +27,7 @@ is separate. The SDK is experimental and has no public NuGet release.
 - [HTTP v1](docs/decisions/0004-bounded-http.md) carries bounded request and response bytes, raw targets, headers and query strings. See the [Kestrel, workerd and private Sites results](docs/results/http-v1.json).
 - [Request isolation](docs/decisions/0002-request-ownership.md) gives each Worker invocation its own managed continuation queue and host I/O. Local workerd checks cover identical concurrent requests, real TCP resets, callback failure and recovery. The [earlier failure](tests/isolation/README.md) remains reproducible.
 - [Loader and startup](docs/decisions/0003-loader-and-startup.md) explains the single import added to the SDK loader, the unchanged native and runtime scripts, and how the Worker recovers from a transient startup failure.
+- [Hosted results](evidence/qualification/README.md) compare independent private Cloudflare Workers and ChatGPT Sites runs with their local builds.
 - [Direct Workers rehearsal](deploy/cloudflare/README.md) validates the original seven modules and a pair of responses. A dry run performs no deployment.
 
 ### Run all development checks
@@ -51,7 +52,7 @@ On 27 December 2026, the owner ran the integrated prototype on a private ChatGPT
 | [Negative control](evidence/archive-negative.txt) | Removing the managed application resource from a local copy caused HTTP 500. |
 | [Deployment manifest](evidence/site-build.json) | Seven modules, 65 managed resources, no Kestrel assembly. |
 
-Run `node evidence/check.mjs` to check the consistency of those records offline. To execute the code yourself, follow the quick start below. The original hosted lab supported a narrow GET surface, with a buffered response and an experimental Mono scheduling workaround. Hosted load, general outbound network I/O and a standalone Cloudflare deployment remain unverified. The later inventory experiment tested inbound cancellation separately.
+Run `node evidence/check.mjs` to check the consistency of those records offline. To execute the code yourself, follow the quick start below. The original hosted lab supported a narrow GET surface, with a buffered response and an experimental Mono scheduling workaround. A later [direct Workers run](evidence/qualification/README.md) reproduced the Lab and exercised Orders through a private service binding. Hosted load and general outbound network I/O remain unverified. The later inventory experiment tested inbound cancellation separately.
 
 Read the [product brief](docs/EdgeBridge-brief.md) and [experiment protocol](docs/experiments.md). The optional comparisons in `controls/` run independently of the primary build in `runtime/`.
 
