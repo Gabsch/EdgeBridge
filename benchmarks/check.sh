@@ -5,6 +5,10 @@ cd "$(dirname "$0")/.."
 export WORKERD="${WORKERD:-$PWD/eng/node_modules/@cloudflare/workerd-linux-64/bin/workerd}"
 export PYTHONDONTWRITEBYTECODE=1
 python3 benchmarks/test_benchmark.py
+python3 benchmarks/startup/sdk_test.py
+python3 benchmarks/startup/sdk.py benchmarks/startup/sdk.json
+python3 benchmarks/startup/sdk.py benchmarks/startup/host.json
+python3 benchmarks/startup/lab.py benchmarks/startup/lab.json
 python3 benchmarks/scheduler.py
 python3 benchmarks/report.py benchmarks/results/local.json \
   --hosted benchmarks/results/sites.json --timers benchmarks/results/timers.json \
