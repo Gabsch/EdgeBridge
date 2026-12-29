@@ -1,0 +1,431 @@
+diff --git a/src/EdgeBridge.AspNetCore/FetchServer.cs b/src/EdgeBridge.AspNetCore/FetchServer.cs
+index eefb5c7..6065b02 100644
+--- a/src/EdgeBridge.AspNetCore/FetchServer.cs
++++ b/src/EdgeBridge.AspNetCore/FetchServer.cs
+@@ -12,7 +12,11 @@ namespace EdgeBridge.AspNetCore;
+ // outside this single-use message, so it can arrive after the application starts.
+ public sealed record FetchRequest(int Version, string Method, string Scheme, string RawTarget,
+     string PathBase, string Path, string QueryString, Dictionary<string, string[]> Headers,
+-    byte[] Body, bool CanHaveBody);
++    byte[] Body, bool CanHaveBody)
++{
++    [System.Text.Json.Serialization.JsonIgnore]
++    public Func<CancellationToken, Task<byte[]>>? Pull { get; init; }
++}
+
+ public sealed record FetchReply(int Version, int Status, Dictionary<string, string[]> Headers, byte[] Body);
+
+@@ -152,10 +156,12 @@ public sealed class FetchServer : IServer
+             if (!headers.TryAdd(name, field)) return new(1, 400, new(), []);
+         }
+         if (declared > maxRequestBytes) return new(1, 413, new(), []);
+-        if ((declared.HasValue && declared != request.Body.Length) ||
++        if (request.Pull != null && (!request.CanHaveBody || declared is null or <= 0 || request.Body.Length != 0))
++            return new(1, 400, new(), []);
++        if ((request.Pull == null && declared.HasValue && declared != request.Body.Length) ||
+             (!request.CanHaveBody && request.Body.Length > 0)) return new(1, 400, new(), []);
+
+-        using var buffer = new RequestBody(request.Body, maxRequestBytes);
++        using var buffer = new RequestBody(request.Body, maxRequestBytes, request.Pull, declared);
+         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(aborted);
+         var requestLifetime = new RequestLifetime(lifetime, id, onAbort);
+         var response = new BufferedResponse(lease, maxResponseBytes, maxReservationBytes);
+diff --git a/src/EdgeBridge.AspNetCore/RequestBody.cs b/src/EdgeBridge.AspNetCore/RequestBody.cs
+index 75437b9..4e0628a 100644
+--- a/src/EdgeBridge.AspNetCore/RequestBody.cs
++++ b/src/EdgeBridge.AspNetCore/RequestBody.cs
+@@ -6,11 +6,28 @@ namespace EdgeBridge.AspNetCore;
+ // The transport has already enforced its immutable admission cap. Routing can
+ // set a separate application limit until the first read. Keep the stream
+ // forward-only so EnableBuffering can install its own bounded rewind buffer.
+-internal sealed class RequestBody(byte[] bytes, int limit) : Stream, IHttpMaxRequestBodySizeFeature
++internal sealed class RequestBody(byte[] bytes, int limit, Func<CancellationToken, Task<byte[]>>? pull, long? declared) : Stream, IHttpMaxRequestBodySizeFeature
+ {
+     private ReadOnlyMemory<byte> remaining = bytes;
+     private long? maximum = limit;
+-    private bool disposed;
++    private bool disposed, pulling;
++    private Exception? failed;
++
++    private async ValueTask<int> PullAsync(Memory<byte> target, CancellationToken token)
++    {
++        pulling = true;
++        try
++        {
++            var data = await pull!(token);
++            ObjectDisposedException.ThrowIf(disposed, this);
++            if (data.Length != declared || data.Length > limit) throw new InvalidDataException();
++            remaining = data;
++            pull = null;
++        }
++        catch (Exception error) { failed = error; throw; }
++        finally { pulling = false; }
++        return await ReadAsync(target, token);
++    }
+
+     public bool IsReadOnly { get; private set; }
+     public long? MaxRequestBodySize
+@@ -50,10 +67,13 @@ internal sealed class RequestBody(byte[] bytes, int limit) : Stream, IHttpMaxReq
+         IsReadOnly = true;
+         // The entire payload is known, even if Fetch did not supply Content-Length.
+         // A rejected read consumes nothing, so a retry cannot expose partial data.
+-        if (remaining.Length > maximum)
++        if (pulling || failed != null)
++            throw new InvalidOperationException("Overlapping or failed read.", failed);
++        if ((pull == null ? remaining.Length : declared) > maximum)
+             return ValueTask.FromException<int>(new BadHttpRequestException(
+                 "Request body exceeds the application limit.", StatusCodes.Status413PayloadTooLarge));
+
++        if (pull != null && buffer.Length > 0) return PullAsync(buffer, token);
+         int count = Math.Min(remaining.Length, buffer.Length);
+         remaining[..count].CopyTo(buffer);
+         remaining = remaining[count..];
+diff --git a/src/EdgeBridge.Cloudflare/http.mjs b/src/EdgeBridge.Cloudflare/http.mjs
+index ab5e004..0bb545a 100644
+--- a/src/EdgeBridge.Cloudflare/http.mjs
++++ b/src/EdgeBridge.Cloudflare/http.mjs
+@@ -46,11 +46,11 @@ function decode(body) {
+   return Uint8Array.from(text, c => c.charCodeAt(0));
+ }
+
+-async function readBytes(stream, signal, limit, expected) {
++async function readBytes(stream, signal, limit, expected, stats) {
+   if (expected > limit) throw new HttpError(413);
+   if (!stream) {
+     if (expected) throw new HttpError(400);
+-    return '';
++    return new Uint8Array();
+   }
+   const reader = stream.getReader();
+   const cancel = () => { reader.cancel().catch(() => {}); };
+@@ -62,6 +62,7 @@ async function readBytes(stream, signal, limit, expected) {
+       const {done, value} = await reader.read();
+       signal.throwIfAborted();
+       if (done) break;
++      stats.pulled += value.byteLength;
+       const end = used + value.byteLength;
+       if (end > limit) throw new HttpError(413);
+       if (expected !== undefined && end > expected) throw new HttpError(400);
+@@ -74,7 +75,7 @@ async function readBytes(stream, signal, limit, expected) {
+       used = end;
+     }
+     if (expected !== undefined && expected !== used) throw new HttpError(400);
+-    return encode(bytes.subarray(0, used));
++    return bytes.subarray(0, used);
+   } catch (error) {
+     signal.throwIfAborted();
+     cancel();
+@@ -86,7 +87,7 @@ async function readBytes(stream, signal, limit, expected) {
+ }
+
+ export function createHttpCodec({
+-  maxRequestBytes = 65536, maxResponseBytes = 262144, maxHeaderBytes = 16384,
++  transport, stats, maxRequestBytes = 65536, maxResponseBytes = 262144, maxHeaderBytes = 16384,
+   maxTargetBytes = 8192, pathBase = ''
+ } = {}) {
+   for (const limit of [maxRequestBytes, maxResponseBytes, maxHeaderBytes, maxTargetBytes]) {
+@@ -95,7 +96,7 @@ export function createHttpCodec({
+   if (typeof pathBase !== 'string' || (pathBase && (!pathBase.startsWith('/') || pathBase.endsWith('/'))))
+     throw TypeError('Expected an empty path base or a prefix such as /app');
+
+-  async function read(request, signal = request.signal) {
++  async function read(request, signal, defer) {
+     signal.throwIfAborted();
+     const {method, headers: source} = request;
+     if (method === 'CONNECT' || source.has('upgrade') || source.has('trailer')) throw new HttpError(501);
+@@ -134,16 +135,25 @@ export function createHttpCodec({
+     const transfer = source.get('transfer-encoding');
+     if (length !== null && (!/^\d+$/.test(length) || transfer !== null)) throw new HttpError(400);
+     if (transfer !== null && transfer.toLowerCase() !== 'chunked') throw new HttpError(501);
+-    const body = await readBytes(request.body, signal, maxRequestBytes, length === null ? undefined : Number(length));
++    const expected = length === null ? undefined : Number(length);
++    if (expected > maxRequestBytes) throw new HttpError(413);
++    const fetchBytes = (token = signal) => readBytes(request.body, token, maxRequestBytes, expected, stats);
++    // Unknown lengths still require eager admission to enforce the hard cap.
++    const lazy = transport === 'lazy' && expected > 0 && !!headers['content-length'] && !!request.body;
++    if (lazy) defer(fetchBytes);
++    const bytes = lazy ? new Uint8Array() : await fetchBytes();
++    const body = transport === 'binary' || transport === 'lazy' ? bytes : encode(bytes);
+     return {version:1, method, scheme:url.protocol.slice(0, -1), rawTarget, pathBase,
+-      path:path.slice(pathBase.length), queryString, headers, body, canHaveBody:body.length > 0 || transfer !== null};
++      path:path.slice(pathBase.length), queryString, headers, body, lazy, canHaveBody:lazy || body.length > 0 || transfer !== null};
+   }
+
+   function buildResponse(reply, method) {
+     const {version, status, headers: fields, body} = reply;
+     if (version !== 1 || !Number.isInteger(status) || status < 200 || status > 599 ||
+         !fields || typeof fields !== 'object' || Array.isArray(fields) ||
+-        typeof body !== 'string' || body.length % 4 || body.length > 4 * Math.ceil(maxResponseBytes / 3))
++        (transport === 'binary' || transport === 'lazy'
++          ? !(body instanceof Uint8Array)
++          : typeof body !== 'string' || body.length % 4 || body.length > 4 * Math.ceil(maxResponseBytes / 3)))
+       throw new HttpError(500);
+     const headers = new Headers();
+     const charge = budget(maxHeaderBytes, 500);
+@@ -156,7 +166,7 @@ export function createHttpCodec({
+         headers.append(name, value);
+       }
+     }
+-    const bytes = decode(body);
++    const bytes = typeof body === "string" ? decode(body) : body;
+     if (bytes.length > maxResponseBytes) throw new HttpError(500);
+     const empty = method === 'HEAD' || status === 204 || status === 205 || status === 304;
+     const length = headers.get('content-length');
+diff --git a/src/EdgeBridge.Cloudflare/index.js b/src/EdgeBridge.Cloudflare/index.js
+index 39e8c49..4c5058d 100644
+--- a/src/EdgeBridge.Cloudflare/index.js
++++ b/src/EdgeBridge.Cloudflare/index.js
+@@ -5,25 +5,39 @@ import { createFetchHost } from './worker-host.mjs';
+ import { loadRuntime } from './load.mjs';
+
+ // Only the current invocation advances its managed continuation queue.
+-function ownerDriver(host, advance) {
++function ownerDriver(host, advance, stats) {
+   return {
+     begin(id, request) {
+       advance();
+-      host.Start(id, JSON.stringify(request));
++      const binary = request.body instanceof Uint8Array;
++      stats.started++;
++      if (binary) {
++        const {body, lazy, ...metadata} = request;
++        host.StartBinary(id, JSON.stringify({...metadata, body:''}), body, lazy);
++      } else {
++        delete request.lazy;
++        host.Start(id, JSON.stringify(request));
++      }
+       const completion = Promise.withResolvers();
+       return {
+         response: completion.promise,
+         pump() {
+           advance();
+           let wire;
+-          try { wire = host.Tick(id); }
++          try { stats.ticks++; wire = host.Tick(id); }
+           catch (error) {
+             completion.reject(error);
+             return;
+           }
+           if (wire === null) return;
+           if (!wire) throw Error('Managed scheduler failed');
+-          completion.resolve(JSON.parse(wire));
++          const reply = JSON.parse(wire);
++          if (binary) {
++            if (reply.body !== '') throw Error('Inline bytes on the binary path');
++            reply.body = host.Take(id);
++            stats.takes++;
++          }
++          completion.resolve(reply);
+         }
+       };
+     },
+@@ -91,7 +105,8 @@ function originOperations(env) {
+ }
+
+ export function createWorker({prepare, hostStarted, ...options} = {}) {
+-  let stage;
++  let stage, sample;
++  const stats = options.stats = {pulled:0, started:0, ticks:0, takes:0, pulls:0, unread:0};
+   async function initialize(imports, signal) {
+     stage = 'mono';
+     const runtime = await loadRuntime({...imports, hostStarted() {
+@@ -117,7 +132,8 @@ export function createWorker({prepare, hostStarted, ...options} = {}) {
+       signal.throwIfAborted();
+       advance();
+     }
+-    return ownerDriver(host, advance);
++    sample = () => host.Metrics().split(' ').map(Number);
++    return ownerDriver(host, advance, stats);
+   }
+   const dispatch = createDispatcher(initialize, {
+     ...options,
+@@ -131,7 +147,11 @@ export function createWorker({prepare, hostStarted, ...options} = {}) {
+       console.error('EDGEBRIDGE_STARTUP=' + JSON.stringify({version, stage, attempt, retryable, timedOut}));
+     }
+   });
+-  return createFetchHost(dispatch, originOperations, options);
++  const app = createFetchHost(dispatch, originOperations, options);
++  return {fetch(r, e, c) {
++    if (r.url.endsWith('/_metrics')) return Response.json({ ...stats, managed:sample?.() });
++    return app.fetch(r, e, c);
++  }};
+ }
+
+ export default createWorker();
+diff --git a/src/EdgeBridge.Cloudflare/worker-host.mjs b/src/EdgeBridge.Cloudflare/worker-host.mjs
+index 345b34b..addd68b 100644
+--- a/src/EdgeBridge.Cloudflare/worker-host.mjs
++++ b/src/EdgeBridge.Cloudflare/worker-host.mjs
+@@ -9,12 +9,23 @@ export function createFetchHost(dispatch, createOperations, options = {}) {
+       const keepAlive = promise => ctx.waitUntil(promise);
+       // Admit the request before buffering it. The owner's deadline and abort
+       // signal cover the upload, managed invocation and outstanding host I/O.
+-      let release;
++      let release, pull, inputFailure;
++      const operations = createOperations(env);
++      const execute = async (op, key, signal) => {
++        if (op !== 'pull') return operations(op, key, signal);
++        signal.throwIfAborted();
++        if (!pull) throw Error('Repeated transfer');
++        const read = pull;
++        pull = null;
++        options.stats.pulls++;
++        try { return await read(signal); }
++        catch (error) { inputFailure = error; throw error; }
++      };
+       const pending = dispatch({
+         retainTransfer: callback => { release = callback; },
+-        signal: request.signal, keepAlive, execute: createOperations(env),
++        signal: request.signal, keepAlive, execute,
+         createClient: options.createClient && (track => options.createClient(env, track)),
+-        readRequest: signal => codec.read(request, signal)
++        readRequest: signal => codec.read(request, signal, read => { pull = read; })
+       });
+       // Keep cancellation and managed scope disposal alive after disconnect.
+       try {
+@@ -26,6 +37,8 @@ export function createFetchHost(dispatch, createOperations, options = {}) {
+           throw error;
+         }
+         const reply = await pending;
++        if (inputFailure instanceof HttpError && reply.status !== 499 && reply.status !== 504)
++          throw inputFailure;
+         // Only the dispatcher can return a bare status (timeout, capacity, etc.).
+         if (dispatcherErrors.has(reply.status) && Object.hasOwn(reply, 'status') && Object.keys(reply).length === 1)
+           return new Response(null, {status:reply.status});
+@@ -35,6 +48,10 @@ export function createFetchHost(dispatch, createOperations, options = {}) {
+       } finally {
+         // Keep the reservation through JSON parsing and Fetch response construction.
+         release?.();
++        if (pull) {
++          options.stats.unread++;
++          ctx.waitUntil(request.body.cancel().catch(() => {}));
++        }
+       }
+     }
+   };
+diff --git a/src/EdgeBridge.Runtime.Mono/WorkerHost.cs b/src/EdgeBridge.Runtime.Mono/WorkerHost.cs
+index 0dd1b1b..e347d86 100644
+--- a/src/EdgeBridge.Runtime.Mono/WorkerHost.cs
++++ b/src/EdgeBridge.Runtime.Mono/WorkerHost.cs
+@@ -113,8 +113,11 @@ public static partial class WorkerHost
+     public static void Cancel(string id) => Requests.Cancel(id);
+
+     [JSExport]
+-    public static void ReleaseTransfer(string id, bool retired) =>
++    public static void ReleaseTransfer(string id, bool retired)
++    {
++        slots.Remove(id);
+         Host.Value.GetAwaiter().GetResult().ReleaseTransfer(id, retired);
++    }
+
+     [JSExport]
+     public static int ActiveCount() => Requests.ActiveCount;
+diff --git a/src/EdgeBridge.Runtime.Mono/dispatch.mjs b/src/EdgeBridge.Runtime.Mono/dispatch.mjs
+index b52f5e3..266ff78 100644
+--- a/src/EdgeBridge.Runtime.Mono/dispatch.mjs
++++ b/src/EdgeBridge.Runtime.Mono/dispatch.mjs
+@@ -30,9 +30,10 @@ export function createDispatcher(initialize, {
+     const box = owners.get(id);
+     if (!box || box.closed) return Promise.reject(Error('Inactive invocation'));
+     // The sample protocol is sequential. Refuse parallel or re-entrant imports.
+-    if (box.job) return Promise.reject(Error('Invocation already has a pending operation'));
++    const lane = op === 'pull' ? 'input' : 'job';
++    if (box[lane]) return Promise.reject(Error('Invocation already has a pending operation'));
+     return new Promise((resolve, reject) => {
+-      box.job = { op, value, resolve, reject, started: false };
++      box[lane] = { op, value, resolve, reject, started: false };
+       queued++;
+       observe('enqueue', id, op);
+     });
+@@ -41,6 +42,18 @@ export function createDispatcher(initialize, {
+   const imports = Object.freeze({
+     open: (id, value) => post(id, 'open', value),
+     read: id => post(id, 'read'),
++    pull: id => post(id, 'pull'),
++    cancelPull(id) {
++      const box = owners.get(id);
++      if (box && !box.closed) box.cancelInput = true;
++    },
++    consume(id) {
++      const box = owners.get(id);
++      if (!box || box.closed || !(box.bytes instanceof Uint8Array)) throw Error('Expired pull');
++      const bytes = box.bytes;
++      box.bytes = null;
++      return bytes;
++    },
+     http(id, key, op, value) {
+       const box = owners.get(id);
+       if (!box || box.closed || !box.createClient) throw Error('Inactive HTTP owner');
+@@ -60,16 +73,19 @@ export function createDispatcher(initialize, {
+     timeoutMs, onFailure: onStartupFailure
+   });
+
+-  function run(id, box, execute, signal) {
+-    const job = box.job;
++  function run(id, box, execute, signal, lane = 'job') {
++    const job = box[lane];
+     job.started = true;
+     queued--;
+     running++;
+     observe('run', id, job.op);
+     function finish(complete, result) {
+       running--;
+-      box.job = null;
+-      if (!box.closed) complete(result);
++      box[lane] = null;
++      if (!box.closed && job.op === 'pull' && complete === job.resolve) {
++        box.bytes = result;
++        complete();
++      } else if (!box.closed) complete(result);
+     }
+     // Never block this owner's scheduler on an outbound request. Another
+     // managed request may need this turn while the origin is suspended.
+@@ -116,11 +132,13 @@ export function createDispatcher(initialize, {
+       }
+       io.abort();
+       box.client?.close();
+-      if (box.job) {
+-        box.job.reject(Error('Invocation canceled'));
+-        if (!box.job.started) {
++      for (const lane of ['job', 'input']) {
++        const job = box[lane];
++        if (!job) continue;
++        job.reject(Error('Invocation canceled'));
++        if (!job.started) {
+           queued--;
+-          box.job = null;
++          box[lane] = null;
+         }
+       }
+       interrupted.resolve(null);
+@@ -149,11 +167,11 @@ export function createDispatcher(initialize, {
+       // Only a first tick without pending I/O may run immediately. Let
+       // cancellation reach a queued import and yield on every later turn.
+       let first = guardedDispatch;
+-      while (!settled || box.job) {
+-        if (!first || box.job || box.client) await wait();
++      while (!settled || box.job || box.input) {
++        if (!first || box.job || box.input || box.client) await wait();
+         first = false;
+         if (box.aborted) stop(499);
+-        if (box.closed && Date.now() - cancelAt >= graceMs && (!settled || box.job)) {
++        if (box.closed && Date.now() - cancelAt >= graceMs && (!settled || box.job || box.input)) {
+           // A timeout cannot stop arbitrary managed code. Fail closed instead
+           // of reusing an instance whose request failed to drain.
+           retired = true;
+@@ -161,6 +179,15 @@ export function createDispatcher(initialize, {
+           break;
+         }
+         if (!box.closed && box.job && !box.job.started) run(id, box, execute, io.signal);
++        // The input lane can overlap a service binding call. Only this
++        // invocation touches its own stream and cancellation controller.
++        if (!box.closed && box.input) {
++          if (!box.input.started) {
++            box.inputAbort = new AbortController();
++            run(id, box, execute, AbortSignal.any([io.signal, box.inputAbort.signal]), 'input');
++          }
++          if (box.cancelInput) box.inputAbort.abort();
++        }
+         if (box.client) {
+           deliver();
+           if (!box.closed) box.client.advance();
