@@ -18,7 +18,7 @@ bash -n experiments/hosting/run.sh
 for probe in experiments/hosting/*.mjs; do node --check "$probe"; done
 node experiments/hosting/report.mjs
 node --test tests/providers/*.test.mjs
-node --test tests/http/*.test.mjs tests/dispatch/*.test.mjs tests/startup/*.test.mjs deploy/cloudflare/*.test.mjs
+node --test tests/http/*.test.mjs tests/dispatch/*.test.mjs tests/startup/*.test.mjs deploy/cloudflare/*.test.mjs experiments/private-pressure/*.test.mjs
 bash test.sh --foundation
 bash tests/compatibility/run.sh
 bash tests/sdk/run.sh

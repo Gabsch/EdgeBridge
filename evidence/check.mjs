@@ -41,3 +41,4 @@ assert.equal(read('site-burst.txt').match(/Burst 8: 256 distinct scopes verified
 console.log('Offline record check passed. Hosted observation matches local replay ID ' + local.assemblyId);
 
 await import('./qualification/check.mjs');
+await import('./private-pressure/check.mjs');
