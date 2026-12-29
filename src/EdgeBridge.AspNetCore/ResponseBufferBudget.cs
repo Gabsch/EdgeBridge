@@ -36,6 +36,7 @@ public sealed class ResponseBufferBudget
                Interlocked.CompareExchange(ref counter, value, seen) != seen) { }
     }
 
+    internal const int SmallBytes = 1024;
     internal enum Kind { Body, Scratch, Snapshot, Transfer }
 
     private bool TryCharge(Kind kind, long size, bool small)
@@ -69,17 +70,21 @@ public sealed class ResponseBufferBudget
         private readonly long[] held = new long[4];
         private bool closed;
         public bool Denied { get; private set; }
+        // A hint for choosing an allocation strategy only. Every allocation
+        // still needs its own atomic charge, even if a sibling has just freed space.
+        public bool BulkWouldExceed(int capacity) => capacity > budget.Limit - budget.SmallReserve - budget.Live;
+
         public void Charge(Kind kind, int size)
         {
             ObjectDisposedException.ThrowIf(closed, this);
             if (Denied) throw new CapacityException();
             if (size == 0) return;
-            Reserve(kind, size, size <= 1024);
+            Reserve(kind, size, size <= SmallBytes);
             if (kind == Kind.Snapshot && transfer)
             {
                 // Two UTF-16 Base64 payloads plus the decoded body. This is a
                 // reservation model, not an assertion about VM string layouts.
-                Reserve(Kind.Transfer, 16L * ((size + 2L) / 3) + size, size <= 1024);
+                Reserve(Kind.Transfer, 16L * ((size + 2L) / 3) + size, size <= SmallBytes);
             }
         }
 

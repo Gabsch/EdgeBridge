@@ -13,6 +13,7 @@ internal static class AggregateTests
 
     public static async Task RunAsync()
     {
+        await CheckSmallReplies();
         var budget = new ResponseBufferBudget(4096, 1024);
         var server = new FetchServer(maxResponseBytes: 2048, maxReservationBytes: 8192) { ResponseBuffers = budget };
         var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions());
@@ -162,5 +163,68 @@ internal static class AggregateTests
         Check(budget.Peak <= budget.Limit && budget.Rejected == 7);
         await app.StopAsync();
         Console.WriteLine("PASS aggregate body, scratch, resize, snapshot, transfer, pressure, cancellation and retirement");
+    }
+
+    private static async Task CheckSmallReplies()
+    {
+        // Saturate the bulk allowance. Leave room for a small response plus
+        // its snapshot and transfer, but no replacement larger than 1 KiB.
+        var budget = new ResponseBufferBudget(20 * 1024, 16 * 1024);
+        var server = new FetchServer(maxResponseBytes: 2048, maxReservationBytes: 4096) { ResponseBuffers = budget };
+        var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions());
+        builder.Services.AddSingleton<IServer>(server);
+        await using var app = builder.Build();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        app.Run(async http =>
+        {
+            http.Response.Headers["X-Probe"] = "small";
+            if (http.Request.Path == "/hold")
+            {
+                http.Response.BodyWriter.GetMemory(4096);
+                await release.Task;
+            }
+            else if (http.Request.Path == "/odd")
+            {
+                var writer = http.Response.BodyWriter;
+                writer.GetSpan(601).Fill(42);
+                writer.Advance(601);
+                writer.GetSpan(423).Fill(77);
+                writer.Advance(423);
+            }
+            else if (http.Request.Path == "/commit")
+            {
+                var writer = http.Response.BodyWriter;
+                writer.GetSpan(1024).Fill(42);
+                writer.Advance(1023);
+                writer.GetSpan(6)[0] = 77;
+                writer.Advance(1);
+            }
+            else await http.Response.WriteAsync(new string('x', int.Parse(http.Request.Path.Value![1..])));
+        });
+        await app.StartAsync();
+        FetchRequest Get(string path) => new(1, "GET", "https", path, "", path, "", new(), [], false);
+        var held = server.DispatchAsync("hold", Get("/hold"), default);
+        try
+        {
+            Check(budget.Live == 4096);
+            foreach (var size in new[] { 1018, 1019, 1024, 1025 })
+            {
+                var reply = await server.DispatchForTransferAsync("small", Get("/" + size), default);
+                server.ReleaseTransfer("small");
+                Check(size <= 1024
+                    ? reply.Status == 200 && reply.Body.Length == size && !reply.Body.AsSpan().ContainsAnyExcept((byte)'x')
+                    : reply is { Status:503, Body.Length:0, Headers.Count:0 });
+                Check(budget.Live == 4096);
+            }
+            var odd = await server.DispatchAsync("odd", Get("/odd"), default);
+            Check(odd.Status == 200 && odd.Body.Length == 1024 &&
+                !odd.Body.AsSpan(0, 601).ContainsAnyExcept((byte)42) &&
+                !odd.Body.AsSpan(601).ContainsAnyExcept((byte)77));
+            var partial = await server.DispatchAsync("commit", Get("/commit"), default);
+            Check(partial.Body.Length == 1024 && partial.Body[^1] == 77 && budget.Rejected == 1);
+        }
+        finally { release.SetResult(); await held; }
+        Check(budget.Live == 0 && budget.Abandoned == 0 && budget.Peak <= budget.Limit);
+        await app.StopAsync();
     }
 }

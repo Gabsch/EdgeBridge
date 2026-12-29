@@ -12,6 +12,8 @@ bash experiments/documents/run.sh
 
 The [runner](run.sh) packs an isolated local feed, creates an SDK consumer and compares the two Release API DLLs byte for byte **before trimming**. The Worker publish still emits IL2104 for System.Private.Xml. The [driver](verify.mjs) generates credentials after the builds and removes its private temporary directory on exit. The two launchers use one [ASP.NET Core application](Documents.cs). None of the test issuers, loopback credentials or diagnostic endpoints should be deployed.
 
+An optional [combined pressure run](pressure.md) overlaps protected document operations, 64 KiB synthetic uploads, 256 KiB replies and upstream cancellation. It reproduces a six-byte writer hint that caused 1,019-byte document reads to fail under load and checks recovery on both local Worker modes.
+
 ## What runs
 
 1. A separate native [ticket authority](../authority/README.md) issues synthetic cookies to the driver. Its certificate-protected key ring and protected ticket store persist across process restarts. The [existing handler](../bound-auth/Probe.cs) authenticates tickets through a named client. ASP.NET Core enforces access. The reader and editor own separate documents, each under the same two allowed names. The editor alone can use the separate edit-policy route. A third, short-lived ticket has no document permission.
