@@ -32,6 +32,30 @@ Three unnumbered observer requests put a barrier before pressure, release the ho
 
 Only the 15 holders return early **test envelope** headers to the caller. Their two-byte bodies consist of an acknowledgement and one validated managed reply byte. This keeps the barrier independent of how many pending header waits the host permits. The caller drains every holder. Denied, cancelled and recovery replies use the actual SDK status and bytes. The envelope establishes neither general response streaming nor public ingress behavior. The two aborts are initiated by the application. They do not model a lost client socket or prove that remote work stops immediately.
 
+## Distinguish placement from the managed workload
+
+After the original local replay, use its exact output and the same pinned workerd. All three commands below use the original managed assembly and dependency. The two derived stages each need a fresh directory. Nothing here contacts a provider.
+
+```bash
+export WORKERD="$PWD/eng/node_modules/@cloudflare/workerd-linux-64/bin/workerd"
+kit=experiments/private-pressure
+node "$kit/local.mjs" "$out" --split
+for mode in single paced; do
+  node "$kit/variant.mjs" "$mode" "$out" "$out-$mode"
+  node "$kit/local.mjs" "$out-$mode"
+done
+node --test "$kit"/*.test.mjs
+```
+
+| Case | What changes | Meaning |
+| --- | --- | --- |
+| Original | The caller starts 15 independent holder requests together. | Only a verified single-isolate result measures the intended overlap. |
+| Local split | A local binding routes slots 11 and 15 to the original app, the other holders and the barrier to a second copy, and varies only where release lands. | An extra observer queries the first copy after the wave. This tests one possible cause of expiry. Never deploy this local router. |
+| Single | One outer request enters the app. A test module drives the original wave through 35 local calls sharing its execution context. The app still calls the separate dependency. | Checks the managed workload and binding under pressure. Independent inbound invocations and placement are outside this control. |
+| Paced | A caller adapter waits for each holder's early response headers before opening the next. It leaves the bodies pending and waits for the same barrier. The app and dependency are byte-identical to the original. | Still independent calls. All 15 reservations must overlap before the five pressure calls. A 421 stops new admissions. No slot is retried and a split remains inconclusive. |
+
+The derived manifests retain the source revision of the base consumer. Compare the full module maps and entrypoints to identify each variant. Never use the base revision alone to identify an adapter. Use a fresh deployment for each run. Both the single control and the original have a file named `wave.mjs` in the caller, with different meanings. The single control places the original wave in the app.
+
 ## Controlled private run
 
 1. Rehearse locally first. Use the resulting files without repacking. Create three fresh, private services in dependency, app, caller order with workers.dev, previews and routes disabled. Never attach these fixtures to an existing app. The wrangler.json files specify the graph and settings. For multipart script upload use the basenames inside each server directory as module names, the basename of main as main_module, and the Wasm and ES module MIME types.

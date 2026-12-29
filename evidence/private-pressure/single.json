@@ -1,0 +1,253 @@
+{
+  "observedAtUTC": "2026-12-29T21:56:20.717000+00:00",
+  "provider": "Cloudflare Workers",
+  "entry": "scheduled",
+  "source": "6585117c4ab5516b6b002b3a555c689177bee318",
+  "buildSha256": "7b187375a6d8db7a5a8eea49db0ec3efcca42395754e6da34a51778406b0e5ba",
+  "bindings": {
+    "APP": "app",
+    "HTTP_ORIGIN": "dependency"
+  },
+  "deployments": {
+    "dependency": {
+      "deploymentDigest": "7f092e40f79a3ace2cf691eff9393e159396465197cd3b605cc0bcb00ea2fe44",
+      "versionDigest": "e15f5da3be9cb85f734dc7ce2819e75d238f05ef1c65d98374a4503a0ddb5e4a",
+      "urlsDisabled": true
+    },
+    "app": {
+      "deploymentDigest": "c0d5079bda434e99f581bfe3974519a6e2799fab35551c80948b912ab53ee119",
+      "versionDigest": "d6b4bebfc978581c73f59ca12679289afb51672d78b5b202c40104f74cac31b8",
+      "urlsDisabled": true
+    },
+    "caller": {
+      "deploymentDigest": "c34791433d3b6bf9fdc713e9dba4131cafed9b8a659e75741b6bf6a475b98090",
+      "versionDigest": "16a3f578fcc1ab19dac8dcd80e76683fe3485f8cca14d31606d92cd902517fdf",
+      "urlsDisabled": true
+    }
+  },
+  "observed": {
+    "outcome": "PASS",
+    "wave": "fe0d673d-f33e-4b4d-8730-8f8ede63c3b9",
+    "warm": [
+      13,
+      13,
+      14,
+      16,
+      13,
+      13,
+      15,
+      14
+    ],
+    "ms": [
+      47,
+      13,
+      13,
+      14,
+      16,
+      13,
+      13,
+      15,
+      14,
+      94,
+      94,
+      94,
+      94,
+      94,
+      94,
+      94,
+      94,
+      94,
+      94,
+      94,
+      94,
+      94,
+      94,
+      94,
+      2,
+      30,
+      83,
+      90,
+      11,
+      2,
+      13,
+      13
+    ],
+    "intact": 15,
+    "statuses": [
+      503,
+      200,
+      499,
+      499,
+      502,
+      200,
+      200,
+      200
+    ],
+    "isolate": "ecd21dae-5f5a-4005-98dc-1afa80911e21",
+    "first": 47,
+    "ready": "15 15728640 0",
+    "siblingMs": 30,
+    "budget": {
+      "active": 0,
+      "live": 0,
+      "abandoned": 0,
+      "peak": 15729492,
+      "rejected": 1,
+      "limit": 16777216,
+      "reserve": 1048576,
+      "body": 0,
+      "scratch": 0,
+      "snapshot": 0,
+      "transfer": 0,
+      "bodyPeak": 3932928,
+      "scratchPeak": 11796480,
+      "snapshotPeak": 262144,
+      "transferPeak": 1660256,
+      "started": 4294967295,
+      "completed": 4294967295,
+      "disposed": 4294967295,
+      "duplicates": 0,
+      "during": 520093696,
+      "canceled": 3,
+      "partial": 1,
+      "delays": 1,
+      "expired": 0,
+      "denied": 1,
+      "assembly": "14732d13-fd0c-46d5-aa3a-82054d3c554f"
+    },
+    "dispatch": {
+      "starts": 35,
+      "finishes": 35,
+      "peak": 20,
+      "cancels": 2,
+      "timeouts": 0,
+      "retires": 0,
+      "sends": 15,
+      "before": 1,
+      "during": 1,
+      "selected": "base64-v1",
+      "pending": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "waveMs": 282,
+    "isolates": 1
+  },
+  "events": {
+    "dependency": [
+      {
+        "operation": "ok/0",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 1,
+        "wallMs": 1
+      },
+      {
+        "operation": "ok/6",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/5",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/2",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/4",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/1",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/3",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/7",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/8",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "fault/28",
+        "status": 503,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/25",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      }
+    ],
+    "app": [
+      {
+        "operation": "single",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 883,
+        "wallMs": 1053
+      }
+    ],
+    "caller": [
+      {
+        "operation": "scheduled",
+        "status": null,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 1145
+      }
+    ]
+  },
+  "cleanupVerified": true
+}

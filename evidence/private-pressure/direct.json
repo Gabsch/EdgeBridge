@@ -1,0 +1,253 @@
+{
+  "observedAtUTC": "2026-12-29T21:11:46.957000+00:00",
+  "provider": "Cloudflare Workers",
+  "entry": "scheduled",
+  "source": "6585117c4ab5516b6b002b3a555c689177bee318",
+  "buildSha256": "2383ca1fef199a7ecfdb8c2fb9015dfe6db781863dad30b8f9a455db02b824d1",
+  "bindings": {
+    "APP": "app",
+    "HTTP_ORIGIN": "dependency"
+  },
+  "deployments": {
+    "dependency": {
+      "deploymentDigest": "f52d11d72e97be2948020c878cf88f359a686b4b3e0d6b74e784b3eeb3437011",
+      "versionDigest": "7588f00b407e074c442bb0bd7a82b1bb15316cdd140d3d36f35a1fbf23191eb2",
+      "urlsDisabled": true
+    },
+    "app": {
+      "deploymentDigest": "36cfb3ee3e3bdafb41b38fc4b8d6e0f8a2eecea91bc47c0a8857677aa681de11",
+      "versionDigest": "85c7d1e7199421b496ef45cc4de3fb7a4fe35e808da4194e7e080d75a9739979",
+      "urlsDisabled": true
+    },
+    "caller": {
+      "deploymentDigest": "ed5ba20400a27574b05fcde977c1faf3a832dbeb314271346142734bf74391ee",
+      "versionDigest": "f3956a943fe83a016a34be81010249ccd203f3c3497913142d3fc689c99d8761",
+      "urlsDisabled": true
+    }
+  },
+  "observed": {
+    "wave": "ef928171-75e1-42be-9f1b-05d3644a8734",
+    "warm": [
+      19,
+      18,
+      17,
+      14,
+      16,
+      14,
+      17,
+      19
+    ],
+    "ms": [
+      794,
+      19,
+      18,
+      17,
+      14,
+      16,
+      14,
+      17,
+      19
+    ],
+    "intact": 0,
+    "statuses": [],
+    "isolate": "b26de92c-1335-4e70-950d-d5133e6b0a2d",
+    "first": 794,
+    "isolates": 2,
+    "phase": "hold",
+    "reason": "split",
+    "outcome": "INCONCLUSIVE"
+  },
+  "events": {
+    "dependency": [
+      {
+        "operation": "ok/0",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/6",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/2",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/5",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/3",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/7",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/4",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/1",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/8",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      }
+    ],
+    "app": [
+      {
+        "operation": "work/1",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 6,
+        "wallMs": 17
+      },
+      {
+        "operation": "work/3",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 5,
+        "wallMs": 15
+      },
+      {
+        "operation": "work/4",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 3,
+        "wallMs": 13
+      },
+      {
+        "operation": "work/6",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 2,
+        "wallMs": 12
+      },
+      {
+        "operation": "work/0",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 675,
+        "wallMs": 698
+      },
+      {
+        "operation": "work/2",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 4,
+        "wallMs": 15
+      },
+      {
+        "operation": "work/7",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 5,
+        "wallMs": 15
+      },
+      {
+        "operation": "work/8",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 6,
+        "wallMs": 16
+      },
+      {
+        "operation": "work/5",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 3,
+        "wallMs": 13
+      },
+      {
+        "operation": "work/9",
+        "status": 421,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "work/12",
+        "status": 421,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 1
+      },
+      {
+        "operation": "work/15",
+        "status": null,
+        "outcome": "exception",
+        "exceptions": 1,
+        "cpuMs": 243,
+        "wallMs": 7029
+      },
+      {
+        "operation": "work/11",
+        "status": null,
+        "outcome": "exception",
+        "exceptions": 1,
+        "cpuMs": 197,
+        "wallMs": 7033
+      }
+    ],
+    "caller": [
+      {
+        "operation": "scheduled",
+        "status": null,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 4,
+        "wallMs": 7967
+      }
+    ]
+  },
+  "cleanupVerified": true
+}
