@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 kit="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$kit/../.." && pwd)"
-if [[ $# -gt 1 || ( $# -eq 1 && $1 != --controls ) ]]; then echo "Usage: bash $0 [--controls]" >&2; exit 2; fi
+if [[ $# -gt 1 || ( $# -eq 1 && $1 != --controls && $1 != --affinity ) ]]; then echo "Usage: bash $0 [--controls|--affinity]" >&2; exit 2; fi
 source "$kit/../consumer.sh"
 stage=inputs
 trap 'echo "Interactive Server check failed during $stage at line $LINENO" >&3' ERR
@@ -30,7 +30,14 @@ sed -i 's/Sdk="Microsoft.NET.Sdk"/Sdk="Microsoft.NET.Sdk.Razor"/' app/App/App.cs
 sed -i '/<ItemGroup>/a\    <TrimmerRootAssembly Include="RazorProbe.Api" />' app/Worker/Worker.csproj
 cp "$kit"/{*.razor,Site.cs} "$kit"/../cookies/Ring.cs app/App/
 cp "$kit"/Kestrel.cs app/Kestrel/Program.cs
-cp "$kit"/Worker.cs app/Worker/Program.cs
+driver="$kit/verify.cjs"
+if [[ "${1:-}" == --affinity ]]; then
+  cp "$kit/../affinity/Worker.cs" app/Worker/Program.cs
+  cp "$kit/../affinity/partition.mjs" .
+  driver="$kit/../affinity/verify.cjs"
+else
+  cp "$kit/Worker.cs" app/Worker/Program.cs
+fi
 cp "$kit"/../cookies/NativeCipher.cs app/Kestrel/
 cp "$kit"/../cookies/WorkerCipher.cs app/Worker/
 cp "$kit"/../cookies/{entry,provider}.mjs .
@@ -53,4 +60,4 @@ sed -i '/<TrimmerRootAssembly Include="RazorProbe.Api"/a\    <TrimmerRootAssembl
 publish interactive
 
 stage=browser
-timeout 150s node "$kit/verify.cjs" "$@" >&3 2>&1
+timeout 150s node "$driver" "$@" >&3 2>&1

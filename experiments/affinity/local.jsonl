@@ -1,0 +1,10 @@
+{"mode":"per-object","firstMs":746.79,"duplicateWorkerHost":[503,503],"firstStillHealthy":true}
+{"mode":"shared","negotiateEast":200,"firstPollWest":200,"deleteWest":202}
+{"mode":"shared","objectRecreated":true,"moduleReused":true,"firstPollWithPreResetToken":200,"westStillHealthy":true}
+{"mode":"shared","addresses":2,"moduleStamps":1,"managedStaticStamps":1,"observedApps":1,"distinctSampledScopes":16,"firstMs":855.06,"secondObjectMs":11.76,"alternating12MedianMs":10.21,"workerdPeakRssKiB":274372}
+{"mode":"split","negotiateEast":200,"firstPollWest":404,"deleteWest":404,"firstPollEast":200}
+{"mode":"split","browser":"149.0.7827.0","frontDoor":[401,401,403],"clients":[2,2],"wrongPolls":[404,404,404,404],"independentCounters":[1,2,3,4],"closed":[2,3],"restored":2,"wrongResume":false,"scopesDrained":true}
+{"mode":"split","objectRecreated":true,"moduleReused":true,"firstPollWithPreResetToken":503,"westStillHealthy":true}
+{"mode":"split","addresses":2,"moduleStamps":1,"managedStaticStamps":1,"observedApps":2,"distinctSampledScopes":22,"firstMs":813.68,"secondObjectMs":9.76,"alternating12MedianMs":8.44,"workerdPeakRssKiB":294144}
+{"mode":"admission","pollLimit":2,"extraEast":429,"west":200,"retryAfterRelease":200}
+{"mode":"admission","addresses":2,"moduleStamps":1,"managedStaticStamps":1,"observedApps":2,"distinctSampledScopes":17,"firstMs":579.76,"secondObjectMs":11.17,"alternating12MedianMs":7.76,"workerdPeakRssKiB":288936}
