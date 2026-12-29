@@ -23,6 +23,9 @@ export function buildBundle(read, sdk, mode, consumer) {
   const { main, resources: r, assets, loader } = inspect(read, sdk);
   const app = mode === 'consumer';
   const sample = mode === 'sample';
+  const bodyTransport = consumer?.bodyTransport ?? 'base64-v1';
+  requireCheck(bodyTransport === 'base64-v1' || (app && bodyTransport === 'binary-v2'),
+    'Expected base64-v1 or binary-v2 body transport');
   const expected = app ? consumer?.assembly : sample ? 'EdgeBridge.Sample.Worker' : 'MonoLab';
   requireCheck(main === expected, 'Wrong entry assembly for ' + mode + '. Expected ' + expected + ', got ' + main);
   if (app) requireCheck(consumer.runtime && consumer.provider && consumer.packageVersion,
@@ -56,6 +59,7 @@ export function buildBundle(read, sdk, mode, consumer) {
   const wakes = sample || app ? wakeNames(assets.get(r.jsModuleRuntime[0].name).toString()) : null;
   add('assemblies.js', Buffer.from('export const version = ' + JSON.stringify(version) +
     (app ? ';\nexport const mainAssembly = ' + JSON.stringify(main) : '') +
+    (bodyTransport === 'binary-v2' ? ';\nexport const bodyTransport = "binary-v2"' : '') +
     (wakes ? ';\nexport const wakeCallbacks = ' + JSON.stringify(wakes) : '') +
     ';\nexport const nativeName = ' + JSON.stringify(native) +
     ';\nexport default ' + JSON.stringify(encoded) + ';\n'));
@@ -71,6 +75,7 @@ export function buildBundle(read, sdk, mode, consumer) {
   }));
   const manifest = {
     version, mode, main, native,
+    ...(bodyTransport === 'binary-v2' ? {bodyTransport} : {}),
     ...(app ? { packageVersion: consumer.packageVersion, entry: 'index.js',
       compatibilityDate: '2026-01-01', compatibilityFlags: ['new_module_registry', 'enable_request_signal'] } : {}),
     assemblies: Object.keys(encoded),
@@ -142,9 +147,9 @@ export function pack(framework, sdk, mode, destination, consumer) {
 }
 
 if (import.meta.main) {
-  const [framework, sdk, mode, output, assembly, runtime, provider, packageVersion, httpClient] = process.argv.slice(2);
+  const [framework, sdk, mode, output, assembly, runtime, provider, packageVersion, httpClient, bodyTransport] = process.argv.slice(2);
   if (!output) throw Error('Usage: node pack.mjs <_framework> <sdk> <mode> <directory> [assembly runtime provider version]');
-  const manifest = pack(framework, sdk, mode, output, {assembly, runtime, provider, packageVersion, httpClient: httpClient?.toLowerCase() === 'true'});
+  const manifest = pack(framework, sdk, mode, output, {assembly, runtime, provider, packageVersion, bodyTransport, httpClient: httpClient?.toLowerCase() === 'true'});
   console.log('Verified ' + version + ', packaged ' + manifest.main + ' (' + mode + '), ' +
     manifest.files.length + ' modules, one local import and zero replacements.');
 }

@@ -14,6 +14,8 @@ The [runner](run.sh) packs an isolated local feed, creates an SDK consumer and c
 
 An optional [combined pressure run](pressure.md) overlaps protected document operations, 64 KiB synthetic uploads, 256 KiB replies and upstream cancellation. It reproduces a six-byte writer hint that caused 1,019-byte document reads to fail under load and checks recovery on both local Worker modes.
 
+An optional [transport comparison](transport.md) runs each workflow against the default envelope and the opt-in binary body transport with a single SDK publish. It checks which transport each Worker actually selected, including replacements after restart.
+
 ## What runs
 
 1. A separate native [ticket authority](../authority/README.md) issues synthetic cookies to the driver. Its certificate-protected key ring and protected ticket store persist across process restarts. The [existing handler](../bound-auth/Probe.cs) authenticates tickets through a named client. ASP.NET Core enforces access. The reader and editor own separate documents, each under the same two allowed names. The editor alone can use the separate edit-policy route. A third, short-lived ticket has no document permission.

@@ -10,6 +10,24 @@ import { gzipSync } from 'node:zlib';
 import { bundle, managed, call } from '../bound-state/consumer.mjs';
 import { startBackend } from './backend.mjs';
 
+// In comparison mode record the actual SDK handshake on each fresh isolate.
+// Do not set bodyTransport for the default control.
+const mode = process.argv.find(arg=>arg.startsWith('--transport='))?.slice('--transport='.length);
+if (mode !== undefined) assert.ok(['base64-v1','binary-v2'].includes(mode));
+const front = mode && `
+  import {createWorker} from './index.js';
+  let selected, handshakes = 0, requests = 0;
+  const app = createWorker({
+    ${mode === 'binary-v2' ? "bodyTransport:'binary-v2'," : ""}
+    onTransportSelected(value) { selected = value; handshakes++; }
+  });
+  export default {fetch(r,e,c) {
+    if (new URL(r.url).pathname === '/_transport')
+      return Response.json({selected, handshakes, requests});
+    requests++;
+    return app.fetch(r,e,c);
+  }};
+`;
 const authority = 'authority/bin/Release/net10.0/Authority.dll';
 const output = host => 'app/' + host + '/bin/Release/net10.0/';
 const credential = () => randomBytes(32).toString('hex');
@@ -32,9 +50,14 @@ function artifacts() {
   const manifest = JSON.parse(readFileSync(bundle + '/manifest.json','utf8'));
   const hash = createHash('sha256');
   let bytes = 0, gzipBytes = 0;
-  for (const {name} of manifest.files) {
+  if (mode) assert.equal(manifest.entry,'index.js');
+  for (const {name, bytes:size, sha256} of manifest.files) {
     assert.match(name,/^[a-zA-Z0-9._-]+$/);
     const data = readFileSync(bundle + '/server/' + name);
+    if (mode) {
+      assert.equal(data.length,size);
+      assert.equal(createHash('sha256').update(data).digest('hex'),sha256);
+    }
     hash.update(name + '\0' + data.length + '\0').update(data);
     bytes += data.length;
     gzipBytes += gzipSync(data).length;
@@ -72,6 +95,10 @@ async function launch(promise) {
 }
 
 async function stop(service) {
+  if (mode && service.label && service.label !== 'Kestrel') {
+    assert.ok(service.confirmed.requests >= service.scopes.size && service.scopes.size > 0);
+    console.log(JSON.stringify({label:service.label,...service.confirmed}));
+  }
   await service.stop();
   live.delete(service);
 }
@@ -88,7 +115,7 @@ async function open(label) {
   const host = await launch(label === 'Kestrel'
     ? native([output(label)+'Kestrel.dll'],{VERIFIER_TOKEN:env.AUTH_CLIENT, VERIFIER_PORT:String(auth.port),
         DOCUMENT_TOKEN:backend.token, DOCUMENT_PORT:String(backend.port)})
-    : managed(backend.gateway,label === 'workerd+node'));
+    : managed(backend.gateway,label === 'workerd+node',front));
   return Object.assign(host,{label, scopes:new Set(), listenMs:performance.now()-start});
 }
 
@@ -249,6 +276,12 @@ async function diagnostics(app, expected, suppressed = 0) {
   const created = app.scopes.size + suppressed; // Admission failures suppress all app headers.
   assert.deepEqual(snapshot,{created,active:1,disposed:created-1,logged:created-1,
     canceledBeforeHeaders:expected,canceledDuringBody:expected});
+  if (mode && app.label !== 'Kestrel') {
+    const proof = await call(app,'/_transport');
+    assert.equal(proof.status,200);
+    app.confirmed = JSON.parse(proof.text);
+    assert.deepEqual(app.confirmed, {selected:mode, handshakes:1, requests:created});
+  }
   return snapshot;
 }
 
@@ -339,6 +372,7 @@ async function workflow(initial) {
     await check(app,reader,'GET',draft,404);
     await diagnostics(app,0);
   }
+  if (mode) for (const app of replacements) await stop(app);
   console.log(JSON.stringify({hosts,writers:[200,409],outage:503,fullRestart:true,persisted:true,
     staleWriter:409,staleDeleteAfterRecreate:409,revoked:401,independentWorkers:'unverified',privateSites:'unverified'}));
 }
@@ -363,7 +397,8 @@ try {
     for (const label of hosts.slice(1)) {
       stage = label + ' mixed pressure';
       const app = await open(label);
-      await pressure({app, editor, reader, note, sample, check, upload, read, cancellation, diagnostics});
+      await pressure({app, editor, reader, note, sample, check, upload, read, cancellation, diagnostics,
+        measureLarge:mode && distribution});
       await stop(app);
     }
   } else await workflow(initial);

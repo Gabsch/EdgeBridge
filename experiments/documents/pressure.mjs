@@ -16,7 +16,7 @@ function processMemory(pid) {
   return {rssKiB:rss, peakRssKiB:peak};
 }
 
-export async function pressure({app, editor, reader, note, sample, check, upload, read, cancellation, diagnostics}) {
+export async function pressure({app, editor, reader, note, sample, check, upload, read, cancellation, diagnostics, measureLarge}) {
   const held = [], memory = {};
   const request = (path, method = 'GET') => check(app, editor, method, '/pressure/' + path, 200);
   const marker = (id, ticket) => String.fromCharCode((ticket === editor ? 65 : 97) + id);
@@ -120,6 +120,14 @@ export async function pressure({app, editor, reader, note, sample, check, upload
   assert.ok(budget.peak > 15*MiB && budget.body >= 15*replyBytes);
   assert.ok(budget.scratch >= 15*786432);
   assert.ok(budget.snapshot >= replyBytes && budget.transfer >= 16*Math.ceil(replyBytes/3)+replyBytes);
+  if (measureLarge) {
+    // Time only after all holders have released, before the forced collection.
+    const timings = [];
+    for (let i=0; i<24; i++) timings.push((await large(i%2 ? reader : editor)).wallMs);
+    await stats('timed',0,15,rejected);
+    console.log(JSON.stringify({label:app.label, operation:'authenticated-transfer', uploadBytes,
+      replyBytes, warm:timings.length, warmMs:measureLarge(timings)}));
+  }
   await request('collect','POST');
   await stats('afterForcedGC',0,15,rejected);
   await diagnostics(app,1,rejected);

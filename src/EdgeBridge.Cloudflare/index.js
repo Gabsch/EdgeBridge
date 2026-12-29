@@ -1,15 +1,18 @@
 import { installMonoWakes } from './mono-wakes.mjs';
-import { mainAssembly, version, wakeCallbacks } from './assemblies.js';
+import * as settings from './assemblies.js';
 import { createDispatcher } from './dispatch.mjs';
+import { createBodyChannel } from './http.mjs';
 import { createFetchHost } from './worker-host.mjs';
 import { loadRuntime } from './load.mjs';
 
+const {mainAssembly, version, wakeCallbacks} = settings;
+
 // Only the current invocation advances its managed continuation queue.
-function ownerDriver(host, advance) {
+function ownerDriver(host, advance, channel) {
   return {
     begin(id, request) {
       advance();
-      host.Start(id, JSON.stringify(request));
+      channel.begin(host, id, request);
       const completion = Promise.withResolvers();
       return {
         response: completion.promise,
@@ -23,7 +26,8 @@ function ownerDriver(host, advance) {
           }
           if (wire === null) return;
           if (!wire) throw Error('Managed scheduler failed');
-          completion.resolve(JSON.parse(wire));
+          try { completion.resolve(channel.finish(host, id, wire)); }
+          catch (error) { completion.reject(error); }
         }
       };
     },
@@ -90,7 +94,9 @@ function originOperations(env) {
   };
 }
 
-export function createWorker({prepare, hostStarted, ...options} = {}) {
+export function createWorker({prepare, hostStarted, bodyTransport = settings.bodyTransport, onTransportSelected, ...options} = {}) {
+  const channel = createBodyChannel(bodyTransport, onTransportSelected);
+  options.bodyChannel = channel;
   let stage;
   async function initialize(imports, signal) {
     stage = 'mono';
@@ -117,7 +123,9 @@ export function createWorker({prepare, hostStarted, ...options} = {}) {
       signal.throwIfAborted();
       advance();
     }
-    return ownerDriver(host, advance);
+    stage = 'body-transport';
+    channel.bind(host);
+    return ownerDriver(host, advance, channel);
   }
   const dispatch = createDispatcher(initialize, {
     ...options,

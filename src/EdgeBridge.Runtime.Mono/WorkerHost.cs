@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Runtime.InteropServices.JavaScript;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -106,6 +107,31 @@ public static partial class WorkerHost
     public static void Start(string id, string wire) =>
         Requests.Start(id, aborted => DispatchAsync(id, wire, aborted));
 
+    // Mono runs these exports on a single thread. Keep an owned response
+    // array until its caller takes it, or cleanup discards it on failure.
+    private static Dictionary<string, byte[]?>? transfers;
+
+    [JSExport]
+    public static int BodyTransportVersion() => 2;
+
+    [JSExport]
+    public static void StartBinary(string id, string wire, byte[] body)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        var slots = transfers ??= new(StringComparer.Ordinal);
+        slots.Add(id, null);
+        try { Requests.Start(id, aborted => DispatchAsync(id, wire, aborted, body)); }
+        catch { slots.Remove(id); throw; }
+    }
+
+    [JSExport]
+    public static byte[] TakeBody(string id)
+    {
+        if (transfers is null || !transfers.Remove(id, out var body) || body is null)
+            throw new InvalidOperationException("No completed response for this invocation.");
+        return body;
+    }
+
     [JSExport]
     public static string? Tick(string id) => Requests.Tick(id);
 
@@ -113,20 +139,38 @@ public static partial class WorkerHost
     public static void Cancel(string id) => Requests.Cancel(id);
 
     [JSExport]
-    public static void ReleaseTransfer(string id, bool retired) =>
+    public static void ReleaseTransfer(string id, bool retired)
+    {
+        transfers?.Remove(id);
         Host.Value.GetAwaiter().GetResult().ReleaseTransfer(id, retired);
+    }
 
     [JSExport]
     public static int ActiveCount() => Requests.ActiveCount;
 
-    private static async Task<string> DispatchAsync(string id, string wire, CancellationToken aborted)
+    private static async Task<string> DispatchAsync(string id, string wire, CancellationToken aborted, byte[]? body = null)
     {
         if (!Host.IsValueCreated || !Host.Value.IsCompletedSuccessfully)
             throw new InvalidOperationException("The ASP.NET Core host is not ready.");
         var request = JsonSerializer.Deserialize(wire, WorkerWireJson.Default.FetchRequest)
             ?? throw new JsonException("Missing HTTP request.");
+        if (body is not null)
+        {
+            if (request.Version != 2 || request.Body is not { Length: 0 })
+                throw new JsonException("Invalid binary HTTP metadata.");
+            // FetchServer owns the common HTTP checks and the application contract.
+            request = request with { Version = 1, Body = body };
+        }
         var server = await Host.Value;
         var response = await server.DispatchForTransferAsync(id, request, aborted);
+        if (body is not null)
+        {
+            aborted.ThrowIfCancellationRequested();
+            if (transfers is null || !transfers.ContainsKey(id))
+                throw new InvalidOperationException("Expired response transfer.");
+            transfers[id] = response.Body;
+            response = response with { Version = 2, Body = [] };
+        }
         return JsonSerializer.Serialize(response, WorkerWireJson.Default.FetchReply);
     }
 

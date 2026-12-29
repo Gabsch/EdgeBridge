@@ -2,6 +2,8 @@
 
 This loopback experiment for [#25](https://github.com/Gabsch/EdgeBridge/issues/25) and [#33](https://github.com/Gabsch/EdgeBridge/issues/33) uses a single instrumented application and four transport variants. It leaves the SDK, package feed and wire contract in the checkout unchanged. The application exposes diagnostics and controls. Keep it on loopback.
 
+For the subsequent SDK implementation, use [the SDK property](../../sdk/README.md#choose-the-body-transport). This historical overlay replaces the SDK transport in the temporary checkout to keep the original four variants comparable. Its results describe those variants, including their diagnostic hooks.
+
 ## Reproduce
 
 Use the [repository toolchain](../../README.md#run-all-development-checks) on Linux x64 with Python 3.11 or later, Node, GNU patch and procfs. Use a fresh directory for each build. The harness refuses to overwrite a measurement.

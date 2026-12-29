@@ -81,24 +81,75 @@ index 75437b9..4e0628a 100644
          remaining[..count].CopyTo(buffer);
          remaining = remaining[count..];
 diff --git a/src/EdgeBridge.Cloudflare/http.mjs b/src/EdgeBridge.Cloudflare/http.mjs
-index ab5e004..0bb545a 100644
+index 4910b58..4636858 100644
 --- a/src/EdgeBridge.Cloudflare/http.mjs
 +++ b/src/EdgeBridge.Cloudflare/http.mjs
-@@ -46,11 +46,11 @@ function decode(body) {
+@@ -1,4 +1,5 @@
+-// Both protocols are buffered. Only the owning invocation touches the stream.
++// HTTP v1 is a buffered transport. Only the owning invocation touches the stream.
++// Uint8Array is encoded exactly as System.Text.Json represents a byte[].
+ export class HttpError extends Error {
+   constructor(status) {
+     super('HTTP adapter error ' + status);
+@@ -45,55 +46,11 @@ function decode(body) {
    return Uint8Array.from(text, c => c.charCodeAt(0));
  }
 
--async function readBytes(stream, signal, limit, expected) {
+-// Negotiate once during startup, after the first request may already have
+-// been read. Only an absent or incompatible capability can select fallback.
+-// Never replay a managed invocation after an interop failure.
+-export function createBodyChannel(requested = 'base64-v1', onSelected) {
+-  if (requested !== 'base64-v1' && requested !== 'binary-v2')
+-    throw TypeError('Unknown EdgeBridge body transport');
+-  if (onSelected !== undefined && typeof onSelected !== 'function')
+-    throw TypeError('Expected a transport observer');
+-  const wantBytes = requested === 'binary-v2';
+-  let bound = false, binary = false;
+-  return {
+-    wantBytes,
+-    get binary() { return binary; },
+-    bind(host) {
+-      if (bound) throw Error('Body transport already selected');
+-      bound = true;
+-      binary = wantBytes && typeof host.BodyTransportVersion === 'function' &&
+-        typeof host.StartBinary === 'function' && typeof host.TakeBody === 'function' &&
+-        host.BodyTransportVersion() === 2;
+-      onSelected?.(binary ? 'binary-v2' : 'base64-v1');
+-    },
+-    begin(host, id, request) {
+-      if (!bound) throw Error('Unbound body transport');
+-      if (binary) {
+-        const {body, ...metadata} = request;
+-        if (!(body instanceof Uint8Array)) throw TypeError('Expected a request byte array');
+-        host.StartBinary(id, JSON.stringify({...metadata, version:2, body:''}), body);
+-      } else {
+-        const input = wantBytes ? {...request, body:encode(request.body)} : request;
+-        host.Start(id, JSON.stringify(input));
+-      }
+-    },
+-    finish(host, id, wire) {
+-      const reply = JSON.parse(wire);
+-      if (reply?.version !== (binary ? 2 : 1)) throw new HttpError(500);
+-      if (binary) {
+-        if (reply.body !== '') throw new HttpError(500);
+-        reply.body = host.TakeBody(id);
+-      }
+-      return reply;
+-    }
+-  };
+-}
+-
+-async function readBytes(stream, signal, limit, expected, binary) {
 +async function readBytes(stream, signal, limit, expected, stats) {
    if (expected > limit) throw new HttpError(413);
    if (!stream) {
      if (expected) throw new HttpError(400);
--    return '';
+-    return binary ? new Uint8Array() : '';
 +    return new Uint8Array();
    }
    const reader = stream.getReader();
    const cancel = () => { reader.cancel().catch(() => {}); };
-@@ -62,6 +62,7 @@ async function readBytes(stream, signal, limit, expected) {
+@@ -105,6 +62,7 @@ async function readBytes(stream, signal, limit, expected, binary) {
        const {done, value} = await reader.read();
        signal.throwIfAborted();
        if (done) break;
@@ -106,25 +157,28 @@ index ab5e004..0bb545a 100644
        const end = used + value.byteLength;
        if (end > limit) throw new HttpError(413);
        if (expected !== undefined && end > expected) throw new HttpError(400);
-@@ -74,7 +75,7 @@ async function readBytes(stream, signal, limit, expected) {
+@@ -117,8 +75,7 @@ async function readBytes(stream, signal, limit, expected, binary) {
        used = end;
      }
      if (expected !== undefined && expected !== used) throw new HttpError(400);
--    return encode(bytes.subarray(0, used));
+-    const data = bytes.subarray(0, used);
+-    return binary ? data : encode(data);
 +    return bytes.subarray(0, used);
    } catch (error) {
      signal.throwIfAborted();
      cancel();
-@@ -86,7 +87,7 @@ async function readBytes(stream, signal, limit, expected) {
+@@ -148,8 +105,8 @@ function requestOrigin(input, host) {
  }
 
  export function createHttpCodec({
 -  maxRequestBytes = 65536, maxResponseBytes = 262144, maxHeaderBytes = 16384,
+-  maxTargetBytes = 8192, pathBase = '', bodyChannel
 +  transport, stats, maxRequestBytes = 65536, maxResponseBytes = 262144, maxHeaderBytes = 16384,
-   maxTargetBytes = 8192, pathBase = ''
++  maxTargetBytes = 8192, pathBase = ''
  } = {}) {
    for (const limit of [maxRequestBytes, maxResponseBytes, maxHeaderBytes, maxTargetBytes]) {
-@@ -95,7 +96,7 @@ export function createHttpCodec({
+     if (!Number.isSafeInteger(limit) || limit < 0) throw RangeError('Invalid HTTP limit');
+@@ -157,7 +114,7 @@ export function createHttpCodec({
    if (typeof pathBase !== 'string' || (pathBase && (!pathBase.startsWith('/') || pathBase.endsWith('/'))))
      throw TypeError('Expected an empty path base or a prefix such as /app');
 
@@ -133,11 +187,11 @@ index ab5e004..0bb545a 100644
      signal.throwIfAborted();
      const {method, headers: source} = request;
      if (method === 'CONNECT' || source.has('upgrade') || source.has('trailer')) throw new HttpError(501);
-@@ -134,16 +135,25 @@ export function createHttpCodec({
+@@ -196,18 +153,25 @@ export function createHttpCodec({
      const transfer = source.get('transfer-encoding');
      if (length !== null && (!/^\d+$/.test(length) || transfer !== null)) throw new HttpError(400);
      if (transfer !== null && transfer.toLowerCase() !== 'chunked') throw new HttpError(501);
--    const body = await readBytes(request.body, signal, maxRequestBytes, length === null ? undefined : Number(length));
+-    const body = await readBytes(request.body, signal, maxRequestBytes, length === null ? undefined : Number(length), bodyChannel?.wantBytes);
 +    const expected = length === null ? undefined : Number(length);
 +    if (expected > maxRequestBytes) throw new HttpError(413);
 +    const fetchBytes = (token = signal) => readBytes(request.body, token, maxRequestBytes, expected, stats);
@@ -153,38 +207,49 @@ index ab5e004..0bb545a 100644
 
    function buildResponse(reply, method) {
      const {version, status, headers: fields, body} = reply;
-     if (version !== 1 || !Number.isInteger(status) || status < 200 || status > 599 ||
+-    const binary = bodyChannel?.binary;
+-    if (version !== (binary ? 2 : 1) || !Number.isInteger(status) || status < 200 || status > 599 ||
++    if (version !== 1 || !Number.isInteger(status) || status < 200 || status > 599 ||
          !fields || typeof fields !== 'object' || Array.isArray(fields) ||
--        typeof body !== 'string' || body.length % 4 || body.length > 4 * Math.ceil(maxResponseBytes / 3))
+-        (binary ? !(body instanceof Uint8Array) :
+-          typeof body !== 'string' || body.length % 4 || body.length > 4 * Math.ceil(maxResponseBytes / 3)))
 +        (transport === 'binary' || transport === 'lazy'
 +          ? !(body instanceof Uint8Array)
 +          : typeof body !== 'string' || body.length % 4 || body.length > 4 * Math.ceil(maxResponseBytes / 3)))
        throw new HttpError(500);
      const headers = new Headers();
      const charge = budget(maxHeaderBytes, 500);
-@@ -156,7 +166,7 @@ export function createHttpCodec({
+@@ -220,7 +184,7 @@ export function createHttpCodec({
          headers.append(name, value);
        }
      }
--    const bytes = decode(body);
+-    const bytes = binary ? body : decode(body);
 +    const bytes = typeof body === "string" ? decode(body) : body;
      if (bytes.length > maxResponseBytes) throw new HttpError(500);
      const empty = method === 'HEAD' || status === 204 || status === 205 || status === 304;
      const length = headers.get('content-length');
 diff --git a/src/EdgeBridge.Cloudflare/index.js b/src/EdgeBridge.Cloudflare/index.js
-index 39e8c49..4c5058d 100644
+index 962efb4..4c5058d 100644
 --- a/src/EdgeBridge.Cloudflare/index.js
 +++ b/src/EdgeBridge.Cloudflare/index.js
-@@ -5,25 +5,39 @@ import { createFetchHost } from './worker-host.mjs';
+@@ -1,33 +1,43 @@
+ import { installMonoWakes } from './mono-wakes.mjs';
+-import * as settings from './assemblies.js';
++import { mainAssembly, version, wakeCallbacks } from './assemblies.js';
+ import { createDispatcher } from './dispatch.mjs';
+-import { createBodyChannel } from './http.mjs';
+ import { createFetchHost } from './worker-host.mjs';
  import { loadRuntime } from './load.mjs';
 
+-const {mainAssembly, version, wakeCallbacks} = settings;
+-
  // Only the current invocation advances its managed continuation queue.
--function ownerDriver(host, advance) {
+-function ownerDriver(host, advance, channel) {
 +function ownerDriver(host, advance, stats) {
    return {
      begin(id, request) {
        advance();
--      host.Start(id, JSON.stringify(request));
+-      channel.begin(host, id, request);
 +      const binary = request.body instanceof Uint8Array;
 +      stats.started++;
 +      if (binary) {
@@ -208,7 +273,8 @@ index 39e8c49..4c5058d 100644
            }
            if (wire === null) return;
            if (!wire) throw Error('Managed scheduler failed');
--          completion.resolve(JSON.parse(wire));
+-          try { completion.resolve(channel.finish(host, id, wire)); }
+-          catch (error) { completion.reject(error); }
 +          const reply = JSON.parse(wire);
 +          if (binary) {
 +            if (reply.body !== '') throw Error('Inline bytes on the binary path');
@@ -219,27 +285,33 @@ index 39e8c49..4c5058d 100644
          }
        };
      },
-@@ -91,7 +105,8 @@ function originOperations(env) {
+@@ -94,10 +104,9 @@ function originOperations(env) {
+   };
  }
 
- export function createWorker({prepare, hostStarted, ...options} = {}) {
+-export function createWorker({prepare, hostStarted, bodyTransport = settings.bodyTransport, onTransportSelected, ...options} = {}) {
+-  const channel = createBodyChannel(bodyTransport, onTransportSelected);
+-  options.bodyChannel = channel;
 -  let stage;
++export function createWorker({prepare, hostStarted, ...options} = {}) {
 +  let stage, sample;
 +  const stats = options.stats = {pulled:0, started:0, ticks:0, takes:0, pulls:0, unread:0};
    async function initialize(imports, signal) {
      stage = 'mono';
      const runtime = await loadRuntime({...imports, hostStarted() {
-@@ -117,7 +132,8 @@ export function createWorker({prepare, hostStarted, ...options} = {}) {
+@@ -123,9 +132,8 @@ export function createWorker({prepare, hostStarted, bodyTransport = settings.bod
        signal.throwIfAborted();
        advance();
      }
--    return ownerDriver(host, advance);
+-    stage = 'body-transport';
+-    channel.bind(host);
+-    return ownerDriver(host, advance, channel);
 +    sample = () => host.Metrics().split(' ').map(Number);
 +    return ownerDriver(host, advance, stats);
    }
    const dispatch = createDispatcher(initialize, {
      ...options,
-@@ -131,7 +147,11 @@ export function createWorker({prepare, hostStarted, ...options} = {}) {
+@@ -139,7 +147,11 @@ export function createWorker({prepare, hostStarted, bodyTransport = settings.bod
        console.error('EDGEBRIDGE_STARTUP=' + JSON.stringify({version, stage, attempt, retryable, timedOut}));
      }
    });
@@ -304,22 +376,88 @@ index 345b34b..addd68b 100644
      }
    };
 diff --git a/src/EdgeBridge.Runtime.Mono/WorkerHost.cs b/src/EdgeBridge.Runtime.Mono/WorkerHost.cs
-index 0dd1b1b..e347d86 100644
+index 84e342e..e347d86 100644
 --- a/src/EdgeBridge.Runtime.Mono/WorkerHost.cs
 +++ b/src/EdgeBridge.Runtime.Mono/WorkerHost.cs
-@@ -113,8 +113,11 @@ public static partial class WorkerHost
-     public static void Cancel(string id) => Requests.Cancel(id);
+@@ -1,7 +1,6 @@
+ #nullable enable
+ using System;
+ using System.IO;
+-using System.Collections.Generic;
+ using System.Runtime.InteropServices.JavaScript;
+ using System.Text.Json;
+ using System.Text.Json.Serialization;
+@@ -107,31 +106,6 @@ public static partial class WorkerHost
+     public static void Start(string id, string wire) =>
+         Requests.Start(id, aborted => DispatchAsync(id, wire, aborted));
 
+-    // Mono runs these exports on a single thread. Keep an owned response
+-    // array until its caller takes it, or cleanup discards it on failure.
+-    private static Dictionary<string, byte[]?>? transfers;
+-
+-    [JSExport]
+-    public static int BodyTransportVersion() => 2;
+-
+-    [JSExport]
+-    public static void StartBinary(string id, string wire, byte[] body)
+-    {
+-        ArgumentNullException.ThrowIfNull(body);
+-        var slots = transfers ??= new(StringComparer.Ordinal);
+-        slots.Add(id, null);
+-        try { Requests.Start(id, aborted => DispatchAsync(id, wire, aborted, body)); }
+-        catch { slots.Remove(id); throw; }
+-    }
+-
+-    [JSExport]
+-    public static byte[] TakeBody(string id)
+-    {
+-        if (transfers is null || !transfers.Remove(id, out var body) || body is null)
+-            throw new InvalidOperationException("No completed response for this invocation.");
+-        return body;
+-    }
+-
      [JSExport]
--    public static void ReleaseTransfer(string id, bool retired) =>
-+    public static void ReleaseTransfer(string id, bool retired)
-+    {
+     public static string? Tick(string id) => Requests.Tick(id);
+
+@@ -141,36 +115,21 @@ public static partial class WorkerHost
+     [JSExport]
+     public static void ReleaseTransfer(string id, bool retired)
+     {
+-        transfers?.Remove(id);
 +        slots.Remove(id);
          Host.Value.GetAwaiter().GetResult().ReleaseTransfer(id, retired);
-+    }
+     }
 
      [JSExport]
      public static int ActiveCount() => Requests.ActiveCount;
+
+-    private static async Task<string> DispatchAsync(string id, string wire, CancellationToken aborted, byte[]? body = null)
++    private static async Task<string> DispatchAsync(string id, string wire, CancellationToken aborted)
+     {
+         if (!Host.IsValueCreated || !Host.Value.IsCompletedSuccessfully)
+             throw new InvalidOperationException("The ASP.NET Core host is not ready.");
+         var request = JsonSerializer.Deserialize(wire, WorkerWireJson.Default.FetchRequest)
+             ?? throw new JsonException("Missing HTTP request.");
+-        if (body is not null)
+-        {
+-            if (request.Version != 2 || request.Body is not { Length: 0 })
+-                throw new JsonException("Invalid binary HTTP metadata.");
+-            // FetchServer owns the common HTTP checks and the application contract.
+-            request = request with { Version = 1, Body = body };
+-        }
+         var server = await Host.Value;
+         var response = await server.DispatchForTransferAsync(id, request, aborted);
+-        if (body is not null)
+-        {
+-            aborted.ThrowIfCancellationRequested();
+-            if (transfers is null || !transfers.ContainsKey(id))
+-                throw new InvalidOperationException("Expired response transfer.");
+-            transfers[id] = response.Body;
+-            response = response with { Version = 2, Body = [] };
+-        }
+         return JsonSerializer.Serialize(response, WorkerWireJson.Default.FetchReply);
+     }
+
 diff --git a/src/EdgeBridge.Runtime.Mono/dispatch.mjs b/src/EdgeBridge.Runtime.Mono/dispatch.mjs
 index b52f5e3..266ff78 100644
 --- a/src/EdgeBridge.Runtime.Mono/dispatch.mjs
