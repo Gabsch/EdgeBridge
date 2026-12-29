@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-29",
+  "provider": "ChatGPT Sites",
+  "visibility": "private",
+  "revision": 8,
+  "source": "c079d68c4ad4ca27242cf6e6e4a6b2304ab10f61",
+  "transport": "binary-v2",
+  "origin": "in-Worker fixture",
+  "framework": ".NET 10.0.16",
+  "rid": "browser-wasm",
+  "assemblyId": "093fa702-2fda-4736-984c-4b83aa123bd8",
+  "challengePair": [
+    {
+      "input": "Edge37",
+      "synchronous": "73EGDE",
+      "asynchronous": "773EGDE",
+      "routeOutput": "773EGDE",
+      "httpStatus": 200,
+      "aspNetCoreStatus": 200,
+      "hostedScope": 73,
+      "disposals": 1,
+      "matchingLocalReplays": 4
+    },
+    {
+      "input": "Worker92",
+      "synchronous": "29REKROW",
+      "asynchronous": "729REKROW",
+      "routeOutput": "729REKROW",
+      "httpStatus": 200,
+      "aspNetCoreStatus": 200,
+      "hostedScope": 74,
+      "disposals": 1,
+      "matchingLocalReplays": 4
+    }
+  ],
+  "bodyChecks": [
+    {
+      "requestBytes": 65536,
+      "status": 200,
+      "exactEcho": true,
+      "disposals": 1
+    },
+    {
+      "requestBytes": 65537,
+      "status": 413,
+      "responseBytes": 0,
+      "disposals": 0
+    },
+    {
+      "responseBytes": 262144,
+      "status": 200,
+      "exactText": true,
+      "disposals": 1
+    }
+  ],
+  "cases": [
+    "Two managed challenges",
+    "64 KiB binary echo",
+    "65,537 byte rejection",
+    "256 KiB UTF-8 response",
+    "Timer disposal, immediate",
+    "Timer disposal, 150 ms",
+    "Timer cancellation",
+    "Periodic timer",
+    "Timer timeout",
+    "HTTP overlap and cancellation",
+    "HTTP recovery",
+    "Empty POST",
+    "Zero-byte POST",
+    "Two concurrent orders",
+    "Cancel before headers",
+    "Cancel during body",
+    "Isolation, identical targets",
+    "Isolation, distinct targets",
+    "Isolation, upstream fault",
+    "Completion fault and recovery",
+    "Final cleanup"
+  ],
+  "legend": {
+    "P": "passed",
+    "F": "failed",
+    "I": "inconclusive because same-isolate overlap, continuity or cleanup could not be established"
+  },
+  "runs": [
+    {
+      "verdicts": "PPPPPPPPPPPPPPPPPPPIP",
+      "isolates": 3,
+      "sent": 33,
+      "reportStatus": 204
+    },
+    {
+      "verdicts": "PPPPPPPPPIPPPPPPIIIPP",
+      "isolates": 4,
+      "sent": 33,
+      "reportStatus": 204
+    },
+    {
+      "verdicts": "PPPPPPPPPPPPPPPPPIIII",
+      "isolates": 3,
+      "sent": 33,
+      "reportStatus": 204
+    }
+  ],
+  "browser": {
+    "passed": 17,
+    "failed": 0,
+    "inconclusive": 4,
+    "isolates": 4,
+    "sent": 33,
+    "reported": true
+  },
+  "totals": {
+    "runs": 4,
+    "passedObservations": 71,
+    "inconclusiveObservations": 13,
+    "failedObservations": 0,
+    "fullPassRuns": 0
+  }
+}

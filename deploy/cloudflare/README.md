@@ -1,5 +1,7 @@
 # Direct Cloudflare reproduction
 
+The [29 December 2026 hosted run](../../evidence/qualification/README.md) used these local inputs with a temporary scheduled caller and private service bindings. It records both the setup failures and the verified responses.
+
 These commands run locally. They check the integrated Worker, preserve the seven module bytes and optionally ask Wrangler to package them in dry-run mode. They require no Cloudflare credentials. A successful dry run establishes packaging only. Count an independent direct deployment separately from the private ChatGPT Sites observation.
 
 ## Stage a private rehearsal

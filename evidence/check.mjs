@@ -39,3 +39,5 @@ assert.ok(failure.includes('Unrecognized boot asset assembly ' + app[0]));
 assert.match(failure, /HTTP 500/);
 assert.equal(read('site-burst.txt').match(/Burst 8: 256 distinct scopes verified/g)?.length, 2);
 console.log('Offline record check passed. Hosted observation matches local replay ID ' + local.assemblyId);
+
+await import('./qualification/check.mjs');

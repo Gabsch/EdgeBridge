@@ -1,0 +1,258 @@
+{
+  "observedAtUTC": "2026-12-29T05:13:40.325906+00:00",
+  "provider": "Cloudflare Workers, direct",
+  "inputCommit": "e8a3d2c110a5cd6d0ae64bc464fa984a4126b6f8",
+  "harnessCommit": "a022819e234f142c2e6f74be090d1e3102283e67",
+  "control": {
+    "case": "Clean bash test.sh integrated and Mono-only",
+    "status": "passed",
+    "environment": "Linux x64, SDK 10.0.405, .NET 10.0.16, workerd 2026-12-17, Node 24.24.0"
+  },
+  "compatibilityDate": "2026-01-01",
+  "deploymentMethod": "Cloudflare Workers multipart script API, service bindings",
+  "callerType": "Scheduled handler with no fetch entry point",
+  "transport": "base64-v1 for SDK Orders, original integrated Lab for the two fixed challenges",
+  "serviceBindings": {
+    "caller": {
+      "LAB": "lab",
+      "ORDERS": "orders"
+    },
+    "orders": {
+      "ORIGIN": "inventory"
+    }
+  },
+  "scripts": {
+    "lab": {
+      "compatibilityFlags": [],
+      "workersDev": false,
+      "previewURLs": false,
+      "uploaded": true,
+      "downloadedHashesMatch": true,
+      "verifiedModuleCount": 7,
+      "moduleHashes": {
+        "assemblies.js": "2246106124445b61d6961e93283856ae08ac8927bddd04043e65879b17095087",
+        "index.js": "0bb8a29ef79abdd3aeb659d8c3dc878c759fb4f288b37708ec46f831951b3ea8",
+        "loader.js": "77befbaa9b5c5efc1d5d1d8aef83db4c2d1e626abb80340b79257ec9d3f9efc4",
+        "mono.wasm": "27d20b204f83228937660f3c9339246dccd5fedcd2ccdc807bba00ccd985bc18",
+        "native.js": "973ee490ae14881f8c7bdb58b5985093c160162f5ba34ed5158c8f6ff96ee134",
+        "page.js": "1f9ae364d9672bf209c1238154e8533ce34fb962ac3651776d239aeb32f27ce0",
+        "runtime.js": "911d818296eab4efee4db3bc733d795f8787bf509a9ae4e1de046c82ddbaf00c"
+      }
+    },
+    "inventory": {
+      "compatibilityFlags": [],
+      "workersDev": false,
+      "previewURLs": false,
+      "uploaded": true,
+      "downloadedHashesMatch": true,
+      "verifiedModuleCount": 1,
+      "moduleHashes": {
+        "index.js": "1c7d84e6d4a312b7a31e5543452aaab65e74b5519908be521af7d9081c1047ac"
+      }
+    },
+    "orders": {
+      "compatibilityFlags": [
+        "new_module_registry",
+        "enable_request_signal"
+      ],
+      "workersDev": false,
+      "previewURLs": false,
+      "uploaded": true,
+      "downloadedHashesMatch": true,
+      "verifiedModuleCount": 13,
+      "moduleHashes": {
+        "precompiled.mjs": "5ef1624567ca6b304c48479266e37f97d70cdb366ccf11a60a43cb761b1a0dbc",
+        "dotnet.native.bbiwzaak48.js": "49d0e5bc4bbc7348871b198babcec5ef6f7f6ff655e0c5ec46260f101787ba02",
+        "http.mjs": "80a46cbd740ea487443ffaaca21d314b7222069fa907378fc895164ea05b9dc1",
+        "mono-wakes.mjs": "4444d127d9160dbe1381c3a8cce38904c5b8b0d7180f235982c3696c75cd3a64",
+        "startup.mjs": "7b07b92ce2937e2968a792c48b3633d73bec606e1a1865c60450da4f7ed6c851",
+        "worker-host.mjs": "0177f945603632f2abc17b2a2aa31f336075184852c542364a16ae7522b2431c",
+        "assemblies.js": "089209c538156c62b0a0221ff79a8c191b418b8ecfb87c69d01229f4e8743c9e",
+        "dispatch.mjs": "1bccc98bb80b2829c0a41948c6ec996be1d313b57178cc60c915dc1bd684d0ab",
+        "dotnet.js": "94015d8ad1a453575ead2915bd5c875151232fa48d787fc63c597ec610d6f731",
+        "dotnet.runtime.l54crp4aof.js": "095f75b34aab81e457e98409b5931cdd302395950760916f5cf126bf69c88231",
+        "index.js": "c618996602d93405138b81efe039dec70bade63714f3c81a8656942fc4b55903",
+        "load.mjs": "c2e64da22a2e92f71ad8b7e61e6682aad182760850fb569f4d80f2b051467416",
+        "mono.wasm": "27d20b204f83228937660f3c9339246dccd5fedcd2ccdc807bba00ccd985bc18"
+      }
+    },
+    "caller": {
+      "compatibilityFlags": [],
+      "workersDev": false,
+      "previewURLs": false,
+      "uploaded": true,
+      "downloadedHashesMatch": true,
+      "verifiedModuleCount": 2,
+      "moduleHashes": {
+        "capture.mjs": "b2aec4b63bcfec663d78a61a223eda2ade62140b6e9d09c01de5392cfc7bd0bf",
+        "caller.mjs": "0b14fcd6273cb1339c3b54ee81d82ada0d907ddd2056e42e4e20e02a9cd32c7d"
+      }
+    }
+  },
+  "localReference": {
+    "assemblyId": "c991c8ab-cc5e-44f6-a75f-01fece3d86c1",
+    "labManifestSha256": "258668fced2a4211d1208adee3666b5397ae5f3921dd93c4f2cb8cf9c3e44035",
+    "ordersManifestSha256": "b9f0dfcb162d47c1e3e35aa8c751e7065367a1b08067e1c3160354c5bbedb899",
+    "ordersStatuses": [
+      405,
+      201,
+      409,
+      502,
+      201
+    ]
+  },
+  "observed": {
+    "lab": [
+      {
+        "status": 200,
+        "body": {
+          "framework": ".NET 10.0.16",
+          "rid": "browser-wasm",
+          "architecture": "Wasm",
+          "assemblyId": "c991c8ab-cc5e-44f6-a75f-01fece3d86c1",
+          "input": "Edge37",
+          "seq": 1,
+          "output": "73EGDE",
+          "asyncOutput": "773EGDE",
+          "route": {
+            "input": "Edge37",
+            "output": "773EGDE",
+            "status": 200,
+            "scope": 1,
+            "disposals": 1
+          }
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "framework": ".NET 10.0.16",
+          "rid": "browser-wasm",
+          "architecture": "Wasm",
+          "assemblyId": "c991c8ab-cc5e-44f6-a75f-01fece3d86c1",
+          "input": "Worker92",
+          "seq": 4,
+          "output": "29REKROW",
+          "asyncOutput": "729REKROW",
+          "route": {
+            "input": "Worker92",
+            "output": "729REKROW",
+            "status": 200,
+            "scope": 2,
+            "disposals": 1
+          }
+        }
+      }
+    ],
+    "orders": [
+      405,
+      201,
+      409,
+      502,
+      201
+    ]
+  },
+  "callerEvent": {
+    "outcome": "ok",
+    "cpuMs": 2,
+    "wallMs": 1485
+  },
+  "sampledEvents": {
+    "lab": [
+      {
+        "target": "lab",
+        "outcome": "ok",
+        "cpuMs": 664,
+        "wallMs": 676,
+        "status": 200,
+        "exceptions": 0
+      },
+      {
+        "target": "lab",
+        "outcome": "ok",
+        "cpuMs": 9,
+        "wallMs": 13,
+        "status": 200,
+        "exceptions": 0
+      }
+    ],
+    "orders": [
+      {
+        "target": "orders",
+        "outcome": "ok",
+        "cpuMs": 39,
+        "wallMs": 60,
+        "status": 201,
+        "exceptions": 0
+      },
+      {
+        "target": "orders",
+        "outcome": "ok",
+        "cpuMs": 496,
+        "wallMs": 506,
+        "status": 405,
+        "exceptions": 0
+      },
+      {
+        "target": "orders",
+        "outcome": "ok",
+        "cpuMs": 3,
+        "wallMs": 10,
+        "status": 201,
+        "exceptions": 0
+      },
+      {
+        "target": "orders",
+        "outcome": "ok",
+        "cpuMs": 14,
+        "wallMs": 20,
+        "status": 409,
+        "exceptions": 0
+      },
+      {
+        "target": "orders",
+        "outcome": "ok",
+        "cpuMs": 6,
+        "wallMs": 10,
+        "status": 502,
+        "exceptions": 0
+      }
+    ],
+    "inventory": [
+      {
+        "target": "inventory",
+        "outcome": "ok",
+        "cpuMs": 0,
+        "wallMs": 0,
+        "status": 200,
+        "exceptions": 0
+      },
+      {
+        "target": "inventory",
+        "outcome": "ok",
+        "cpuMs": 0,
+        "wallMs": 0,
+        "status": 200,
+        "exceptions": 0
+      },
+      {
+        "target": "inventory",
+        "outcome": "ok",
+        "cpuMs": 0,
+        "wallMs": 0,
+        "status": 200,
+        "exceptions": 0
+      },
+      {
+        "target": "inventory",
+        "outcome": "ok",
+        "cpuMs": 0,
+        "wallMs": 0,
+        "status": 503,
+        "exceptions": 0
+      }
+    ]
+  },
+  "cleanupVerified": true,
+  "triggerRemoved": true
+}

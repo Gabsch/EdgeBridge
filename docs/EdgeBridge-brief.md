@@ -2,6 +2,8 @@
 
 ## ASP.NET Core on Cloudflare Workers with Mono WebAssembly
 
+This brief records the original experiment. See [the later hosted results](../evidence/qualification/README.md) for the independent Cloudflare reproduction and additional Sites challenges.
+
 This brief records the original feasibility decision. See the [roadmap](../ROADMAP.md) for the current plan and the [shared sample](../samples/README.md) for work on application portability.
 
 **Product exploration and proof of concept · 27 December 2026**

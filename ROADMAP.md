@@ -1,6 +1,6 @@
 # EdgeBridge roadmap
 
-**29 December 2026.** The hosting boundary, scheduling experiments, native Base64 and compatibility probes are on main. Keep the existing scheduler as the default. The [timer adapter](docs/decisions/0008-managed-wakes.md) and [opt-in HTTP handler](docs/decisions/0009-owner-http.md) pass local request lifetime checks. The [response budget](docs/decisions/0010-response-admission.md) also passes local pressure checks. [Private Sites observations](docs/hosted-qualification.md) cover timers and a synthetic HTTP responder. Verify combined resource use and a real deployed service binding separately. Continue source trials and hold the public package preview.
+**29 December 2026.** The hosting boundary, scheduling experiments, native Base64 and compatibility probes are on main. Keep the existing scheduler as the default. The [timer adapter](docs/decisions/0008-managed-wakes.md) and [opt-in HTTP handler](docs/decisions/0009-owner-http.md) pass local request lifetime checks. The [response budget](docs/decisions/0010-response-admission.md) also passes local pressure checks. [Private Sites observations](docs/hosted-qualification.md) cover timers and a synthetic HTTP responder. [Direct Workers](evidence/qualification/README.md) reproduced both Lab challenges and the Orders inventory binding. Combined pressure, cancellation and deployment resource budgets remain open. Continue source trials and hold the public package preview.
 
 ## Delivery sequence
 
@@ -21,7 +21,7 @@ The protected document workflow in #58 landed at `9728f13`. PRs #53 through #57 
 
 The 25 pinned upstream cases in #48 now cover authority handling. The [protected workflow](experiments/documents/transport.md) exercises mixed pressure, cancellation and recovery on both body transports. The [lifecycle measurements](experiments/lifecycle/README.md) support keeping eager origin resolution. Keep pooling and deferred reads out of the default path.
 
-For #25, the SDK now offers [opt-in binary transfer](docs/decisions/0012-body-transport.md). The [size sweep](experiments/size-sweep/README.md) favors direct transfer on the largest bodies and Base64 on tiny replies. Repeat the boundary checks on the target host before changing defaults. Track the independent direct Workers deployment (#1) separately from private Sites tests and local service bindings.
+For #25, the SDK now offers [opt-in binary transfer](docs/decisions/0012-body-transport.md). The [size sweep](experiments/size-sweep/README.md) favors direct transfer on the largest bodies and Base64 on tiny replies. Repeat the boundary checks on the target host before changing defaults. Private Sites passed the binary boundary checks. The independent direct Workers run (#1) used the default Base64 transport. No hosted comparison justifies changing the default.
 
 ## First application case study
 
@@ -55,7 +55,7 @@ The [Kestrel and workerd run](docs/results/first-parity.json) compared eight HTT
 
 The [owner scheduler](docs/decisions/0002-request-ownership.md) extends the experiment to the actual launcher. The sample now advances each request through synchronous managed exports. Local tests check two service operations, identical inputs, faults and TCP resets. Additional binding types, work outside the synchronization context, and the cost of polling still need independent evidence. The [inventory experiment](docs/decisions/0005-portable-inventory.md) adds real client disconnects on Kestrel, workerd and a private Site.
 
-The [new loader](docs/decisions/0003-loader-and-startup.md) uses the Worker module registry and one local import to consume precompiled Mono. The sample checks SDK inputs before packaging, shares managed startup and retries one transient preflight failure. A private [ChatGPT Sites run](docs/results/http-v1.json) matched the shared application on 18 HTTP cases, including empty POSTs, binary data and JSON orders. The [extended corpus](docs/results/portability.json) compares 25 cases including asynchronous inventory and records separate cancellation trials. The independent direct Workers deployment remains open.
+The [new loader](docs/decisions/0003-loader-and-startup.md) uses the Worker module registry and one local import to consume precompiled Mono. The sample checks SDK inputs before packaging, shares managed startup and retries one transient preflight failure. A private [ChatGPT Sites run](docs/results/http-v1.json) matched the shared application on 18 HTTP cases, including empty POSTs, binary data and JSON orders. The [extended corpus](docs/results/portability.json) compares 25 cases including asynchronous inventory and records separate cancellation trials. The [direct Workers run](evidence/qualification/README.md) covered the two Lab challenges and five Orders calls. It did not repeat the full parity corpus.
 
 ## Milestones and exit criteria
 
@@ -111,7 +111,7 @@ The [local experiments](experiments/hosting/README.md) use the same application 
 
 ### 4. Decide whether to distribute
 
-Require the independent direct Workers reproduction in [#1](https://github.com/Gabsch/EdgeBridge/issues/1), a clean consumer outside the sample, a fresh hosted parity check and a measured resource budget for the target deployment. Record compatibility flags, unsupported HTTP features, notices, provenance and an upgrade policy. Keep deployment credentials out of CI. Version tags, public packages and a live demo each need a separate decision.
+The independent direct Workers reproduction in [#1](https://github.com/Gabsch/EdgeBridge/issues/1) is complete. Still require a clean consumer outside the sample, a fresh hosted parity check and a measured resource budget for the target deployment. Record compatibility flags, unsupported HTTP features, notices, provenance and an upgrade policy. Keep deployment credentials out of CI. Version tags, public packages and a live demo each need a separate decision.
 
 ## Decisions after the first experiments
 
