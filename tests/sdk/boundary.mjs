@@ -69,8 +69,10 @@ async function probe(port, worker) {
 
   const allowed = await check('/hello/Check', 200, {authority: 'alternate.invalid'});
   assert.equal(allowed.headers['x-entered'], 'yes');
-  const denied = await check('/hello/Check', 400, {authority: 'other.invalid'});
-  assert.equal(denied.headers['x-entered'], undefined);
+  for (const authority of ['other.invalid', '9000.0.0.1:5001']) {
+    const denied = await check('/hello/Check', 400, {authority});
+    assert.equal(denied.headers['x-entered'], undefined);
+  }
   for (const [path, accept] of [
     ['/dynamic', 'gzip'], ['/dynamic', 'identity'], ['/dynamic', 'gzip;q=0'], ['/asset', 'gzip']
   ]) {

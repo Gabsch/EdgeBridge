@@ -9,3 +9,9 @@
 {"suite": "authorization", "target": "Kestrel", "cases": 2, "expected": "Passed", "matched": 2}
 {"suite": "authorization", "target": "workerd", "cases": 2, "expected": "Passed", "matched": 2}
 {"suite": "authorization", "target": "workerd-node", "cases": 2, "expected": "Passed", "matched": 2}
+{"suite": "hosts", "target": "TestServer", "cases": 10, "expected": "Passed", "matched": 10}
+{"suite": "hosts", "target": "NegativeControl", "cases": 10, "expected": "Failed", "matched": 10}
+{"suite": "hosts", "target": "MissingMatch", "cases": 10, "expected": "Failed", "matched": 10}
+{"suite": "hosts", "target": "Kestrel", "cases": 10, "expected": "Passed", "matched": 10}
+{"suite": "hosts", "target": "workerd", "cases": 10, "expected": "Passed", "matched": 10}
+{"suite": "hosts", "target": "workerd-node", "cases": 10, "expected": "Passed", "matched": 10}

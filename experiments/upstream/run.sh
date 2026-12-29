@@ -19,25 +19,33 @@ mkdir upstream
   sha256sum --strict --check "$kit/sources.sha256"
 )
 
-for suite in routing authorization; do
+for suite in routing authorization hosts; do
   stage="$suite consumer"
   dotnet new edgebridge -n EdgeBridgeStarter -o "$suite" --edgebridgeVersion "$version"
   cd "$suite"
   cp ../upstream/LICENSE.txt .
   rm App/HelloApi.cs
   mkdir Original External
-  if [[ "$suite" == routing ]]; then
+  if [[ "$suite" != authorization ]]; then
     assets=../upstream/src/Http/Routing/test
-    cp "$assets"/testassets/RoutingWebSite/{MapFallbackStartup.cs,HelloExtension/*.cs} App/
-    cat > App/Launch.cs <<'CS'
+    site="$assets/testassets/RoutingWebSite"
+    if [[ "$suite" == hosts ]]; then
+      startup=UseEndpointRoutingStartup
+      test="$assets/FunctionalTests/HostMatchingTests.cs"
+      cp "$site"/EndsWithStringRouteConstraint.cs App/
+    else
+      startup=MapFallbackStartup
+      test="$assets/FunctionalTests/MapFallbackTest.cs"
+    fi
+    cp "$site/$startup.cs" "$site"/HelloExtension/*.cs App/
+    cat > App/Launch.cs <<CS
 public sealed class Launch
 {
-    private readonly RoutingWebSite.MapFallbackStartup startup = new();
+    private readonly RoutingWebSite.$startup startup = new();
     public void Configure(WebApplicationBuilder builder) => startup.ConfigureServices(builder.Services);
     public void Map(WebApplication app) => startup.Configure(app);
 }
 CS
-    test="$assets/FunctionalTests/MapFallbackTest.cs"
     cp "$assets/FunctionalTests/RoutingTestFixture.cs" Original/
   else
     assets=../upstream/src/Security/samples/CustomAuthorizationFailureResponse
