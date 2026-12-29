@@ -15,6 +15,17 @@ The protected document workflow in #58 landed at `9728f13`. PRs #53 through #57 
 | 0.9 migration | #34, #46, #48, #49 | Analyze an existing project. Run an authenticated document workflow and pinned upstream tests. Minimize private runtime hooks. |
 | 1.0 preview decision | All above | Repeat the deployment and support checks below with a clean consumer. Record exactly which configurations are supported. |
 
+## Investigation order
+
+**Cloudflare → Microsoft → EdgeBridge.** The delivery targets above describe product areas. Use this sequence to decide what to build across them. Keep the current application contract and tests active throughout.
+
+| Step | Evidence to carry forward |
+| --- | --- |
+| [#28 hosted control](https://github.com/Gabsch/EdgeBridge/issues/28) | Establish the uncached baseline with pressure, cancellation, a real dependency and recovery on the same revision. |
+| [#47 Cloudflare passes](https://github.com/Gabsch/EdgeBridge/issues/47) | Check the full capability inventory. Measure [avoided invocations](https://github.com/Gabsch/EdgeBridge/issues/71), [work on remaining requests](https://github.com/Gabsch/EdgeBridge/issues/72) and [state across invocations](https://github.com/Gabsch/EdgeBridge/issues/45). Repeat for gaps in coverage. Record what still needs to cross into .NET. |
+| [#49 Microsoft implementation](https://github.com/Gabsch/EdgeBridge/issues/49) and [#48 upstream tests](https://github.com/Gabsch/EdgeBridge/issues/48) | Match the remaining work to Microsoft JS, public .NET APIs and verified framework behavior. Identify any missing guarantee. |
+| [#73 EdgeBridge decision](https://github.com/Gabsch/EdgeBridge/issues/73) | Change the internal envelope only for a remaining, measured problem. No new code is a valid outcome. |
+
 ## Readiness decision
 
 [Current evidence and remaining risks](docs/hosting-readiness.md) place the project at 0.5 hosting qualification. Continue bounded source trials. Scope public support to the hosts and entry paths that pass. The later authentication, state and migration experiments inform that decision but remain separate from release qualification.

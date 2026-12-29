@@ -17,7 +17,17 @@ A provider should implement the smallest public Microsoft abstraction that can c
 
 ## Decide at the deployment boundary
 
-1. Inventory both sides. Start with a Microsoft contract or a platform service. Assign policy, mechanism, state scope and the failure response separately. TLS and HTTP framing are already handled by Fetch. A host-supplied identity still needs a verifiable issuer, audience, freshness, trusted ingress and an ASP.NET Core scheme before authorization.
+### Cloudflare → Microsoft → EdgeBridge
+
+1. **Cloudflare.** Inventory the configured host first. Which requests can it serve entirely? Which work does it already perform when the application must run? Test delivery, in-Worker operations and state separately. Repeat the review after each change that affects the remaining work.
+2. **Microsoft.** For the remaining responsibilities, check existing Microsoft JS, public .NET contracts and upstream behavior. Compare against Kestrel where appropriate. Preserve the shared application and its explicit policies during every pass.
+3. **EdgeBridge.** Document the unresolved guarantee or measured cost before adding an adapter. Use the smallest change that passes the same tests. If the earlier layers cover the work, stop.
+
+This is an investigation order. Provider selection remains explicit. The [current program](https://github.com/Gabsch/EdgeBridge/issues/47) records per-deployment evidence and unresolved choices.
+
+### Verify the selected provider
+
+1. Assign policy, mechanism, state scope and the failure response separately. TLS and HTTP framing are already handled by Fetch. A host-supplied identity still needs a verifiable issuer, audience, freshness, trusted ingress and an ASP.NET Core scheme before authorization.
 2. Select a provider in the launcher. Bind trusted deployment configuration there. Do not select by caller-supplied headers, a runtime name, the mere existence of a binding or a latency result. Reject missing required guarantees before publishing. Check that the actual binding exists before using it. The report cannot prove runtime wiring.
 3. Identify the deployment, combined build and configuration revision, runtime, ingress, method, literal route, feature and policy. Preserve the probe run reference. Every reachable ingress needs its own evidence. A public HTTPS result cannot authorize a service binding, preview route or private gateway.
 4. Require the complete behavioral checklist and negative controls. Spoofed forwarding, cache leakage between users, stale invalidation, wrong authority, duplicate compression, cancellation, revocation and quota scope matter more than median latency. Keep security controls on by default. Do not remove developer middleware automatically.
