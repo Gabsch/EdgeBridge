@@ -41,6 +41,9 @@
     <Error Code="EB010" Condition="'$(EdgeBridgeCompatibilityReport)' != '' and '$(EdgeBridgeCompatibilityReport)' != 'true'
              and '$(EdgeBridgeCompatibilityReport)' != 'false'"
            Text="EdgeBridgeCompatibilityReport accepts true or false." />
+    <Error Code="EB012" Condition="'$(EdgeBridgeBodyTransport)' != '' and '$(EdgeBridgeBodyTransport)' != 'base64-v1'
+             and '$(EdgeBridgeBodyTransport)' != 'binary-v2'"
+           Text="EdgeBridgeBodyTransport accepts base64-v1 or binary-v2." />
     <!-- The SDK excludes private packages and their dependencies from publish by default. -->
     <Error Code="EB006" Condition="'%(PackageReference.Identity)' == 'EdgeBridge.Sdk'
              and '%(PackageReference.PrivateAssets)' == 'all' and '%(PackageReference.Publish)' != 'true'"
@@ -64,6 +67,8 @@
   <Target Name="EdgeBridgePublishWorker" AfterTargets="Publish" DependsOnTargets="ResolveFrameworkReferences"
           Condition="'$(EdgeBridgePublish)' == 'true'">
     <PropertyGroup>
+      <_EdgeBridgeBodyTransport>base64-v1</_EdgeBridgeBodyTransport>
+      <_EdgeBridgeBodyTransport Condition="'$(EdgeBridgeBodyTransport)' == 'binary-v2'">binary-v2</_EdgeBridgeBodyTransport>
       <_EdgeBridgePublishDir>$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))</_EdgeBridgePublishDir>
       <EdgeBridgeOutput Condition="'$(EdgeBridgeOutput)' == ''">$(_EdgeBridgePublishDir)edgebridge</EdgeBridgeOutput>
       <_EdgeBridgeDest>$([System.IO.Path]::TrimEndingDirectorySeparator('$(EdgeBridgeOutput)'))</_EdgeBridgeDest>
@@ -79,7 +84,7 @@
           DestinationFolder="$(_EdgeBridgeNotices)/mono" />
     <Copy SourceFiles="$(PkgMicrosoft_NET_Sdk_WebAssembly_Pack)/THIRD-PARTY-NOTICES.TXT"
           DestinationFolder="$(_EdgeBridgeNotices)/wasm-sdk" />
-    <Exec Command="node &quot;$(_EdgeBridgeSdk)/pack.mjs&quot; &quot;$(_EdgeBridgePublishDir)wwwroot/_framework&quot; &quot;$(NETCoreSdkVersion)&quot; consumer &quot;$(_EdgeBridgeDest)&quot; &quot;$(AssemblyName)&quot; &quot;$(_EdgeBridgeMono)/modules&quot; &quot;$(_EdgeBridgeCloudflare)/modules&quot; &quot;@VERSION@&quot; &quot;$(EdgeBridgeHttpClient)&quot;" />
+    <Exec Command="node &quot;$(_EdgeBridgeSdk)/pack.mjs&quot; &quot;$(_EdgeBridgePublishDir)wwwroot/_framework&quot; &quot;$(NETCoreSdkVersion)&quot; consumer &quot;$(_EdgeBridgeDest)&quot; &quot;$(AssemblyName)&quot; &quot;$(_EdgeBridgeMono)/modules&quot; &quot;$(_EdgeBridgeCloudflare)/modules&quot; &quot;@VERSION@&quot; &quot;$(EdgeBridgeHttpClient)&quot; &quot;$(_EdgeBridgeBodyTransport)&quot;" />
     <!-- Only the final bundle is evidence. Never add the report to the publish items. -->
     <Exec Condition="'$(EdgeBridgeCompatibilityReport)' == 'true' or Exists('$(IntermediateOutputPath)edgebridge-compatibility.json')"
           Command="node &quot;$(_EdgeBridgeTools)/compatibility/publish.mjs&quot; &quot;$(IntermediateOutputPath).&quot; &quot;$(_EdgeBridgePublishDir).&quot; &quot;$(_EdgeBridgeDest)&quot; &quot;$(EdgeBridgeCompatibilityReport)&quot;" />

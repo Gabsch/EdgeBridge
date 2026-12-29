@@ -9,6 +9,7 @@ import { gunzipSync } from 'node:zlib';
 
 const root = process.argv[2];
 const manifest = JSON.parse(readFileSync(root + '/manifest.json', 'utf8'));
+assert.equal(manifest.bodyTransport, 'binary-v2');
 const address = '127.0.0.1';
 const host = 'sample.invalid';
 const greeting = n => Buffer.from(JSON.stringify({message: 'a'.repeat(n)}));
@@ -119,7 +120,7 @@ async function probe(port, worker) {
   assert.equal((await check('/echo', 200, {body: small})).bytes.toString(), small);
 }
 
-async function run(flags) {
+async function run(flags, override) {
   const options = {timeout: 45000, killSignal: 'SIGKILL', stdio: ['ignore', 'pipe', 'inherit', 'pipe']};
   let child;
   if (flags) {
@@ -127,6 +128,14 @@ async function run(flags) {
       const type = name.endsWith('.wasm') ? 'wasm' : 'esModule';
       return `(name = "${name}", ${type} = embed "${root}/server/${name}")`;
     });
+    // Require the advertised transport in the real generated consumer.
+    // Also cover an explicit v1 override without republishing the application.
+    const entry = `import {createWorker} from './index.js';
+      export default createWorker({${override ? "bodyTransport:'base64-v1'," : ''}
+        onTransportSelected(mode) {
+          if (mode !== '${override ?? manifest.bodyTransport}') throw Error('Wrong transport');
+        }});`;
+    modules.unshift('(name="entry.mjs", esModule=' + JSON.stringify(entry) + ')');
     writeFileSync('boundary.capnp', `using W = import "/workerd/workerd.capnp";
 const config :W.Config = (
   services = [(name = "app", worker = (
@@ -156,7 +165,7 @@ const config :W.Config = (
       if (socket === 'binding') await probeHost(port);
       else await probe(Number(port), Boolean(flags));
       if (pending.size) continue;
-      console.log('PASS SDK HTTP boundary', flags?.join(',') ?? 'Kestrel');
+      console.log('PASS SDK HTTP boundary', flags?.join(',') ?? 'Kestrel', flags ? override ?? manifest.bodyTransport : '');
       return;
     }
     assert.fail('No HTTP listener');
@@ -164,5 +173,7 @@ const config :W.Config = (
 }
 
 await run();
-await run(manifest.compatibilityFlags);
-await run([...manifest.compatibilityFlags, 'nodejs_compat']);
+for (const mode of [undefined, 'base64-v1']) {
+  await run(manifest.compatibilityFlags, mode);
+  await run([...manifest.compatibilityFlags, 'nodejs_compat'], mode);
+}

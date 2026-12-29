@@ -129,6 +129,33 @@ up to 256 KiB per response. No automatic redirects, cookies or decompression.
 See the [contract and local evidence](../docs/decisions/0009-owner-http.md)
 before trying an existing application. Hosted qualification is still open.
 
+## Choose the body transport
+
+The Worker uses `base64-v1` by default. To try direct body transfer, set the following property in the **Worker** project or its publish profile. The shared ASP.NET Core endpoints and Kestrel project need no edits.
+
+```xml
+<PropertyGroup>
+  <EdgeBridgeBodyTransport>binary-v2</EdgeBridgeBodyTransport>
+</PropertyGroup>
+```
+
+You can also use `dotnet publish -c Release -p:PublishProfile=Cloudflare -p:EdgeBridgeBodyTransport=binary-v2`. The resulting manifest records the requested binary mode. To revert, omit the property or set it to `base64-v1` and republish. Keep each release's modules together.
+
+For a custom entry, import the packaged Worker as a module. The option below overrides the publish setting. The optional callback reports the actual selection once during successful startup. Keep the callback synchronous and avoid throwing.
+
+```js
+import { createWorker } from './index.js';
+
+export default createWorker({
+  bodyTransport: 'binary-v2',
+  onTransportSelected(mode) { console.log('EdgeBridge body transport', mode); }
+});
+```
+
+The two modes share HTTP validation, request ownership and response admission. Version 2 sends owned arrays through Mono and keeps only metadata in JSON. A 64 KiB upload and a 256 KiB reply remain the limits. Input is still buffered eagerly and the reservation model still charges its conservative transfer estimate. An older host missing the required exports or advertising another version uses v1 before dispatch. A failed handshake or invocation never triggers a retry through another transport.
+
+See the [protocol decision](../docs/decisions/0012-body-transport.md) and [authenticated comparison](../experiments/documents/transport.md). Use explicit qualification for your target runtime.
+
 ## Response admission
 
 A Worker shares a provisional 16 MiB response budget across active requests.
@@ -270,6 +297,7 @@ can also read a build log, resolve private symbols or match deployment evidence.
 | EB007 through EB009 | Check the [route profile and required capabilities](capabilities.md). |
 | EB010 | Set EdgeBridgeCompatibilityReport to true or false. |
 | EB011 | Check the packaged inspector, the completed Worker and write access to a private intermediate directory outside the publish tree. |
+| EB012 | Set EdgeBridgeBodyTransport to base64-v1 or binary-v2, or leave it unset. |
 | Changed SDK input | Compare the pinned loader, runtime and boot data before updating the adapter. |
 | Modified output | Keep your changes and choose a fresh directory with `-p:EdgeBridgeOutput=...`. |
 

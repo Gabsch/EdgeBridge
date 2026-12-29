@@ -1,5 +1,4 @@
-// HTTP v1 is a buffered transport. Only the owning invocation touches the stream.
-// Uint8Array is encoded exactly as System.Text.Json represents a byte[].
+// Both protocols are buffered. Only the owning invocation touches the stream.
 export class HttpError extends Error {
   constructor(status) {
     super('HTTP adapter error ' + status);
@@ -46,11 +45,55 @@ function decode(body) {
   return Uint8Array.from(text, c => c.charCodeAt(0));
 }
 
-async function readBytes(stream, signal, limit, expected) {
+// Negotiate once during startup, after the first request may already have
+// been read. Only an absent or incompatible capability can select fallback.
+// Never replay a managed invocation after an interop failure.
+export function createBodyChannel(requested = 'base64-v1', onSelected) {
+  if (requested !== 'base64-v1' && requested !== 'binary-v2')
+    throw TypeError('Unknown EdgeBridge body transport');
+  if (onSelected !== undefined && typeof onSelected !== 'function')
+    throw TypeError('Expected a transport observer');
+  const wantBytes = requested === 'binary-v2';
+  let bound = false, binary = false;
+  return {
+    wantBytes,
+    get binary() { return binary; },
+    bind(host) {
+      if (bound) throw Error('Body transport already selected');
+      bound = true;
+      binary = wantBytes && typeof host.BodyTransportVersion === 'function' &&
+        typeof host.StartBinary === 'function' && typeof host.TakeBody === 'function' &&
+        host.BodyTransportVersion() === 2;
+      onSelected?.(binary ? 'binary-v2' : 'base64-v1');
+    },
+    begin(host, id, request) {
+      if (!bound) throw Error('Unbound body transport');
+      if (binary) {
+        const {body, ...metadata} = request;
+        if (!(body instanceof Uint8Array)) throw TypeError('Expected a request byte array');
+        host.StartBinary(id, JSON.stringify({...metadata, version:2, body:''}), body);
+      } else {
+        const input = wantBytes ? {...request, body:encode(request.body)} : request;
+        host.Start(id, JSON.stringify(input));
+      }
+    },
+    finish(host, id, wire) {
+      const reply = JSON.parse(wire);
+      if (reply?.version !== (binary ? 2 : 1)) throw new HttpError(500);
+      if (binary) {
+        if (reply.body !== '') throw new HttpError(500);
+        reply.body = host.TakeBody(id);
+      }
+      return reply;
+    }
+  };
+}
+
+async function readBytes(stream, signal, limit, expected, binary) {
   if (expected > limit) throw new HttpError(413);
   if (!stream) {
     if (expected) throw new HttpError(400);
-    return '';
+    return binary ? new Uint8Array() : '';
   }
   const reader = stream.getReader();
   const cancel = () => { reader.cancel().catch(() => {}); };
@@ -74,7 +117,8 @@ async function readBytes(stream, signal, limit, expected) {
       used = end;
     }
     if (expected !== undefined && expected !== used) throw new HttpError(400);
-    return encode(bytes.subarray(0, used));
+    const data = bytes.subarray(0, used);
+    return binary ? data : encode(data);
   } catch (error) {
     signal.throwIfAborted();
     cancel();
@@ -105,7 +149,7 @@ function requestOrigin(input, host) {
 
 export function createHttpCodec({
   maxRequestBytes = 65536, maxResponseBytes = 262144, maxHeaderBytes = 16384,
-  maxTargetBytes = 8192, pathBase = ''
+  maxTargetBytes = 8192, pathBase = '', bodyChannel
 } = {}) {
   for (const limit of [maxRequestBytes, maxResponseBytes, maxHeaderBytes, maxTargetBytes]) {
     if (!Number.isSafeInteger(limit) || limit < 0) throw RangeError('Invalid HTTP limit');
@@ -152,16 +196,18 @@ export function createHttpCodec({
     const transfer = source.get('transfer-encoding');
     if (length !== null && (!/^\d+$/.test(length) || transfer !== null)) throw new HttpError(400);
     if (transfer !== null && transfer.toLowerCase() !== 'chunked') throw new HttpError(501);
-    const body = await readBytes(request.body, signal, maxRequestBytes, length === null ? undefined : Number(length));
+    const body = await readBytes(request.body, signal, maxRequestBytes, length === null ? undefined : Number(length), bodyChannel?.wantBytes);
     return {version:1, method, scheme:url.protocol.slice(0, -1), rawTarget, pathBase,
       path:path.slice(pathBase.length), queryString, headers, body, canHaveBody:body.length > 0 || transfer !== null};
   }
 
   function buildResponse(reply, method) {
     const {version, status, headers: fields, body} = reply;
-    if (version !== 1 || !Number.isInteger(status) || status < 200 || status > 599 ||
+    const binary = bodyChannel?.binary;
+    if (version !== (binary ? 2 : 1) || !Number.isInteger(status) || status < 200 || status > 599 ||
         !fields || typeof fields !== 'object' || Array.isArray(fields) ||
-        typeof body !== 'string' || body.length % 4 || body.length > 4 * Math.ceil(maxResponseBytes / 3))
+        (binary ? !(body instanceof Uint8Array) :
+          typeof body !== 'string' || body.length % 4 || body.length > 4 * Math.ceil(maxResponseBytes / 3)))
       throw new HttpError(500);
     const headers = new Headers();
     const charge = budget(maxHeaderBytes, 500);
@@ -174,7 +220,7 @@ export function createHttpCodec({
         headers.append(name, value);
       }
     }
-    const bytes = decode(body);
+    const bytes = binary ? body : decode(body);
     if (bytes.length > maxResponseBytes) throw new HttpError(500);
     const empty = method === 'HEAD' || status === 204 || status === 205 || status === 304;
     const length = headers.get('content-length');

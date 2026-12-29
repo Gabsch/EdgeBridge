@@ -25,7 +25,9 @@ cmp app/Kestrel/bin/Release/net10.0/DocumentCheck.Api.dll app/Worker/bin/Release
 mkdir authority
 cp "$kit"/../authority/{Authority.cs,Authority.csproj} authority/
 dotnet build authority -c Release
-node "$kit/verify.mjs" "${args[@]}" >&3 2>&1
+driver=verify.mjs
+if [[ "${DOCUMENT_TRANSPORT_COMPARE:-0}" == 1 ]]; then driver=compare.mjs; fi
+node "$kit/$driver" "${args[@]}" >&3 2>&1
 if [[ "${CHECK_REPORT:-0}" == 1 ]]; then
   node "$repo/tests/compatibility-report/bundle.mjs" \
     app/Worker/bin/Release/net10.0/publish/edgebridge "$scratch/build.log" \

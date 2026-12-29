@@ -84,6 +84,7 @@ reject() {
 reject EB001 -t:EdgeBridgeValidate -p:NETCoreSdkVersion=10.0.404
 reject EB002 -t:EdgeBridgeValidate -p:RuntimeFrameworkVersion=10.0.15
 reject EB003 -t:EdgeBridgeValidate -p:AspNetShared="$scratch/missing"
+reject EB012 -t:EdgeBridgeValidate -p:EdgeBridgeBodyTransport=experimental
 reject EB010 -t:EdgeBridgeValidate -p:EdgeBridgeCompatibilityReport=tru
 # Simulate an incomplete SDK in this disposable consumer's private cache.
 inspector="$NUGET_PACKAGES/edgebridge.sdk/$second/tools/compatibility/bin/Release/net10.0/Inspector.dll"
@@ -119,10 +120,12 @@ using TransportCheck;
 WorkerHost.Configure(BoundaryProbe.Configure, BoundaryProbe.Map);
 CS
 dotnet build Kestrel -c Release
-dotnet publish Worker -c Release -p:PublishProfile=Cloudflare
+dotnet publish Worker -c Release -p:PublishProfile=Cloudflare -p:EdgeBridgeBodyTransport=binary-v2
 cmp Kestrel/bin/Release/net10.0/TransportCheck.Api.dll Worker/bin/Release/net10.0/TransportCheck.Api.dll
 node "$root/tests/sdk/boundary.mjs" "Worker/$bundle"
 if [[ -n "${EDGEBRIDGE_CODEC_OUTPUT:-}" ]]; then
+  # The historical Base64 comparison needs the default entry.
+  dotnet publish Worker -c Release -p:PublishProfile=Cloudflare -p:EdgeBridgeBodyTransport=base64-v1
   cp -R "Worker/$bundle" "$scratch/transport"
   python3 -B "$root/benchmarks/codec.py" "$scratch" "$EDGEBRIDGE_CODEC_OUTPUT"
 fi
