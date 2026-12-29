@@ -1,0 +1,9 @@
+{"browser":"149.0.7827.0","clientHash":"765ac868f5c2b32eb8dadc5d1d9b804d0e90ac7ace179deb2997dc2e5444215b"}
+{"bundle":"stock","status":500,"control":"reflection-disabled"}
+{"bundle":"reflection","status":200,"control":"missing-descriptor"}
+{"kind":"Kestrel","isolated":true,"pausedClosures":3,"liveAtStop":0,"scopedEvents":4,"resumed":2,"ordinary":0,"webAssembly":false}
+{"webSocketPair":"ack","bufferedUpgrade":501}
+{"kind":"worker","isolated":true,"pausedClosures":3,"liveAtStop":1,"scopedEvents":4,"resumed":2,"ordinary":0,"webAssembly":false,"sdkRaw":16077253,"sdkGzip":6119652}
+{"kind":"worker","freshProcess":true,"stalePoll":404,"resumed":true,"resumedWithOtherKey":false}
+{"kind":"object","isolated":true,"pausedClosures":3,"liveAtStop":1,"scopedEvents":4,"resumed":2,"ordinary":0,"webAssembly":false,"sharedAcrossObjects":true,"sdkRaw":16077253,"sdkGzip":6119652}
+{"kind":"object","freshProcess":true,"stalePoll":404,"resumed":true,"resumedWithOtherKey":false}

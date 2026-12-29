@@ -1,0 +1,16 @@
+@page "/greet/{Name}"
+@inject Stamp Stamp
+<p data-page="@Stamp.Id">Hello @Name</p>
+<form method="post" @onsubmit="Submit" @formname="greet">
+    <AntiforgeryToken />
+    <input name="Word" />
+    <button type="submit">Greet</button>
+</form>
+<output>@result</output>
+
+@code {
+    [Parameter] public string Name { get; set; } = "";
+    [SupplyParameterFromForm] private string? Word { get; set; }
+    private string? result;
+    private void Submit() => result = $"{Name} says {Word}";
+}

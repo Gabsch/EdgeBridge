@@ -1,0 +1,14 @@
+@page "/live"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inject Stamp Stamp
+<p id="owner">@Stamp.Id</p>
+<CounterComponent />
+<button id="scoped" @onclick="Increment">Visit</button>
+<output>@Stamp.Calls</output>
+@code {
+    private void Increment()
+    {
+        Stamp.Calls++;
+        Interlocked.Increment(ref Observe.Clicks);
+    }
+}
