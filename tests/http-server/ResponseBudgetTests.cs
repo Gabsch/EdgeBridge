@@ -46,6 +46,17 @@ internal static class ResponseBudgetTests
         Check(escaped.Body.AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(
             "{\"message\":\"" + string.Concat(Enumerable.Repeat("\\u0001", 43_688)) + "\"}")), "Escaped JSON body");
         await ExpectLimit(() => Json(new string('a', BodyLimit - envelope + 1)));
+        // The text encoder asks for the next segment even after its final
+        // Advance. A hint alone must not count as another committed byte.
+        Task<FetchReply> Text(int size) =>
+            Run(http => Results.Text(new string('x', size), "text/plain", Encoding.UTF8).ExecuteAsync(http));
+        foreach (int length in new[] { BodyLimit - 6, BodyLimit - 5, BodyLimit })
+        {
+            var text = await Text(length);
+            Check(text.Body.Length == length && !text.Body.AsSpan().ContainsAnyExcept((byte)'x'),
+                "UTF-8 response at the committed limit");
+        }
+        await ExpectLimit(() => Text(BodyLimit + 1));
         await ExpectLimit(() => Json(new string('\u0001', 43_689)));
 
         var mixed = await Run(async http =>

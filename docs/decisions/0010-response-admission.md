@@ -18,6 +18,12 @@ These defaults were selected for local qualification. They are **not a hosted sa
 - Aggregate pressure faults the writer and produces an empty 503 without application headers. Catching the writer exception cannot expose partial output. Existing single-response overflow behavior is unchanged. Application exceptions and cancellation still run normal cleanup.
 - A non-draining owner can leave application references behind. Retirement closes admission to new requests. Outstanding capacity on an abandoned lease remains charged to Live and is also reported as Abandoned. Already-admitted siblings cannot borrow it. Discarding the runtime is the final reclamation boundary.
 
+## Segment hints at the boundary
+
+The [protected document experiment](../../experiments/documents/pressure.md) found that the framework UTF-8 writer can request six more bytes after its final segment. When a producer requests space beyond the committed limit, a configured reservation allowance lets it borrow a charged scratch span. This applies even when no more bytes can be committed. `Advance` checks the actual byte count. One byte over the limit still faults the response.
+
+Body growth up to 1 KiB stops at that boundary, even when doubling an odd capacity would overshoot. If the next small hint would cross the boundary and the bulk budget appears full, use charged scratch until the producer commits. This observation is advisory. Each allocation still requires atomic admission, and competing allocations can change the outcome.
+
 ## Reproduce
 
 From the repository root with the pinned tools, run the following checks.

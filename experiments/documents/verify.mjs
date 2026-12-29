@@ -218,7 +218,7 @@ async function waitFor(ready) {
 
 // Wait for the origin's observed phase, then overlap a different account.
 // A 499 alone does not demonstrate upstream cancellation or request isolation.
-async function cancellation(app, mode) {
+async function cancellation(app, mode, overlap) {
   const before = backend.stats();
   const aborted = mode === 'slow' ? 'abortedBeforeHeaders' : 'abortedDuringBody';
   const [timeout] = await Promise.all([
@@ -226,7 +226,7 @@ async function cancellation(app, mode) {
     (async () => {
       await waitFor(()=>backend.stats()[mode] === before[mode]+1);
       assert.deepEqual(backend.stats().matches,[before.matches[0]+1,before.matches[1]]);
-      await review(app,reader);
+      await Promise.all([review(app,reader), overlap?.()]);
       assert.equal(backend.stats().active,1);
       assert.deepEqual(backend.stats().matches,before.matches.map(count=>count+1));
     })()
@@ -242,11 +242,11 @@ async function cancellation(app, mode) {
   return ms(timeout.wallMs);
 }
 
-async function diagnostics(app, expected) {
+async function diagnostics(app, expected, suppressed = 0) {
   const reply = await check(app,reader,'GET','/diagnostics',200,{text:null});
   const snapshot = JSON.parse(reply.text);
   // Diagnostics is itself in flight. All earlier scopes must be finalized.
-  const created = app.scopes.size;
+  const created = app.scopes.size + suppressed; // Admission failures suppress all app headers.
   assert.deepEqual(snapshot,{created,active:1,disposed:created-1,logged:created-1,
     canceledBeforeHeaders:expected,canceledDuringBody:expected});
   return snapshot;
@@ -283,21 +283,7 @@ async function exercise(app, tag) {
     ...counters}));
 }
 
-try {
-  artifacts();
-  stage = 'authority';
-  const result = spawnSync('dotnet',[authority,'prepare'],{env:{...process.env,...env},stdio:'ignore',timeout:30000});
-  assert.equal(result.status,0);
-  await services();
-  editor = await issue('editor');
-  reader = await issue('reader');
-
-  // Use a separate seed process. All three measured listeners start fresh
-  // against the same already-running services and the same stored document.
-  stage = 'seed';
-  const seed = await open('Kestrel');
-  const initial = await check(seed,editor,'POST',draft,201,upload(sample));
-  await stop(seed);
+async function workflow(initial) {
   const clients = [];
   for (const label of hosts) {
     stage = label + ' analysis';
@@ -355,10 +341,36 @@ try {
   }
   console.log(JSON.stringify({hosts,writers:[200,409],outage:503,fullRestart:true,persisted:true,
     staleWriter:409,staleDeleteAfterRecreate:409,revoked:401,independentWorkers:'unverified',privateSites:'unverified'}));
+}
+
+try {
+  artifacts();
+  stage = 'authority';
+  const result = spawnSync('dotnet',[authority,'prepare'],{env:{...process.env,...env},stdio:'ignore',timeout:30000});
+  assert.equal(result.status,0);
+  await services();
+  editor = await issue('editor');
+  reader = await issue('reader');
+
+  // Use a separate seed process. All three measured listeners start fresh
+  // against the same already-running services and the same stored document.
+  stage = 'seed';
+  const seed = await open('Kestrel');
+  const initial = await check(seed,editor,'POST',draft,201,upload(sample));
+  await stop(seed);
+  if (process.argv[2] === '--pressure') {
+    const {pressure} = await import('./pressure.mjs');
+    for (const label of hosts.slice(1)) {
+      stage = label + ' mixed pressure';
+      const app = await open(label);
+      await pressure({app, editor, reader, note, sample, check, upload, read, cancellation, diagnostics});
+      await stop(app);
+    }
+  } else await workflow(initial);
 } catch (error) {
   // Errors can include tickets or response bodies. Emit only static stage labels,
   // source coordinates and numeric status/count information.
-  const lines = [...(error?.stack ?? '').matchAll(/verify\.mjs:(\d+):/g)].map(match=>match[1]);
+  const lines = [...(error?.stack ?? '').matchAll(/(?:pressure|verify)\.mjs:(\d+):/g)].map(match=>match[1]);
   console.error('Document check failed at ' + stage + (lines.length ? ' lines ' + lines.join(',') : '') +
     (Number.isSafeInteger(error?.actual) ? ' (' + error.actual + ')' : ''));
   process.exitCode = 1;

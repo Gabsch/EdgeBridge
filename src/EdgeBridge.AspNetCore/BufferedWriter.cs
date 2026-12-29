@@ -55,8 +55,19 @@ internal sealed class BufferedWriter(Lease lease, int limit, Func<CancellationTo
         int size = Math.Max(1, sizeHint);
         if (size > limit - Length)
         {
-            if (maxReservationBytes is not int ceiling || size > ceiling || Length == limit)
+            // Even at the committed limit the producer may request another
+            // span and leave it unused. Advance enforces the byte limit.
+            if (maxReservationBytes is not int ceiling || size > ceiling)
                 throw ExceededLimit();
+            scratch = Allocate(Kind.Scratch, size);
+            return scratch;
+        }
+        // A producer can ask for its next segment even after the last byte.
+        // Under pressure defer crossing the small-response boundary until
+        // Advance actually commits data. Charge this temporary span too.
+        if (bytes.Length <= SmallBytes && size <= SmallBytes && size > SmallBytes - Length &&
+            lease.BulkWouldExceed(Capacity(size)))
+        {
             scratch = Allocate(Kind.Scratch, size);
             return scratch;
         }
@@ -64,13 +75,20 @@ internal sealed class BufferedWriter(Lease lease, int limit, Func<CancellationTo
         return bytes.AsMemory(Length);
     }
 
+    private int Capacity(int size)
+    {
+        int required = Length + size;
+        long growth = Math.Max(required, Math.Max(256, bytes.Length * 2L));
+        // Doubling an odd-sized buffer must not itself consume the bulk pool.
+        return (int)Math.Min(required <= SmallBytes ? Math.Min(limit, SmallBytes) : limit, growth);
+    }
+
     private void EnsureCapacity(int size)
     {
         if (size > bytes.Length - Length)
         {
-            long capacity = Math.Max(Length + size, Math.Max(256, bytes.Length * 2L));
             // Both arrays are live during the copy. Admit the entire replacement.
-            var replacement = Allocate(Kind.Body, (int)Math.Min(limit, capacity));
+            var replacement = Allocate(Kind.Body, Capacity(size));
             bytes.AsSpan(0, Length).CopyTo(replacement);
             var prior = bytes.Length;
             bytes = replacement;

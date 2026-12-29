@@ -29,7 +29,7 @@ export async function startWorker(config, {cwd = process.cwd()} = {}) {
     timeout = setTimeout(() => child.kill('SIGKILL'), 15000);
     for await (const line of createInterface({input: child.stdio[3]})) {
       const {port} = JSON.parse(line);
-      if (Number.isSafeInteger(port) && port > 0) return {port, stop};
+      if (Number.isSafeInteger(port) && port > 0) return {port, stop, pid:child.pid};
     }
     throw Error('Missing socket');
   } catch {
