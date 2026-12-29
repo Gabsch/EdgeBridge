@@ -48,6 +48,7 @@ Use a fresh destination outside the publish directory. A failed build that produ
 | `analysis.findings` | One-based image index, MethodDef token, IL byte offset, framework category, reachability and optional JSON details. Numeric locations refer only to this build. DLL order follows the command. Selected Worker modules follow manifest assembly order. |
 | `analysis.json` | Counts for possible call paths and the actions for each rule. Review unlinked findings separately in `analysis.findings`. |
 | `analysis.json.contexts` | Per-context inventory of typed getters, object factories and delegate assignments in all selected images. It is independent of the chosen root. |
+| `analysis.json.readerRisks` | Generated property references to writer-only objects in the same context. These relationships are independent of call reachability. |
 | `analysis.json.setup` | Separate construction sites for options and contexts. `options` and `contexts` count sites on possible paths. `unlinked` counts the others. `findings` carries both sets of locations with the same reachability and symbol policy. |
 | `capabilities` | Operator-supplied route controls evaluated by the same SDK policy as publish. The route and evidence indexes point into the private input arrays. An omitted log or profile has `supplied: false`. |
 
@@ -89,6 +90,18 @@ Use `analysis.json.contexts` to compare builds of the same application. Each row
 The pinned generator can supply property metadata and an optimized writer together. A nonzero writer count cannot prove fast-path execution. A zero count can also reflect trimming, a different compiler pattern, collections, indirect assignments or a custom resolver. Calls hidden inside another type are outside this inventory. One context can mix modes across contracts.
 
 If the first write is slow, measure context access, the first typed getter and the write separately. For dedicated synchronous writes, compare [source generation modes](https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/source-generation-modes) under identical options. Serialization-only contracts lack the metadata needed for reading and some fallback paths. Keep metadata wherever needed and test exact output from the trimmed artifact. The inspector never changes the chosen mode.
+
+### Reader metadata
+
+An explicit `JsonTypeInfo<T>` argument can still lead to an unreadable child. On the pinned SDK, a snapshot requesting metadata and a forecast requesting serialization share an optional settings record. Registering the forecast first leaves the shared record with a writer and no property metadata. The snapshot reads successfully when the member is absent. Populating it throws. The [transport checks](../../tests/json-contracts/README.md) exercise this on Kestrel and the linked Worker.
+
+Inspect `analysis.json.readerRisks.findings` separately from the call counts. Each row represents a generated member on a metadata-bearing object. In the **same context**, the inspector found a child object factory with an explicit null property initializer and a directly constructed writer. It follows up to 32 emitted collection factories for supported arrays, lists, enumerable collections and dictionary values. For nested objects it reports the immediate member at the missing dependency. Separate read and write contexts do not produce a cross-context finding.
+
+* `module` and `type` identify the context. `method` and `ilOffset` locate the property creation call. `writerMethod` is the MethodDef token of the child factory. `collectionDepth` is zero for a direct member.
+* `--symbols` adds `context`, `parent` and `child` type names for local investigation. It does not emit the JSON field name or read model data.
+* A finding asks for a populated read test. It cannot establish that the application actually reads the property. A serialization-only context used independently for output is a valid configuration. Explicitly requesting both modes on a shared child or using separate contexts can preserve a reader. Verify the generated and linked results independently of declaration order.
+
+The detector recognizes the pinned compiler's `typeof`, delegate, converter and ignore-condition sequences. It skips ignored reads and property converters it recognizes. It does not evaluate arbitrary IL, custom resolvers, runtime options, dictionary keys, polymorphic contracts or all collection forms. Computed properties without an input binding, inherited members, type names shared across assemblies and unfamiliar compiler or linker output can affect results. A clean run still needs tests of omitted and populated members, rejected inputs and exact bytes.
 
 ### Options and context lifetime
 

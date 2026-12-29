@@ -28,6 +28,8 @@ internal sealed class Inspector
     private sealed class Context(int module, int token, string name)
     {
         internal int Accessors;
+        internal readonly ReaderContracts Contracts = new();
+        internal IEnumerable<object> ReaderRisks(bool symbols) => Contracts.Findings(module + 1, token, name, symbols);
         private int factories, properties, writers, unresolved;
 
         internal void Inspect(Target call, OpCode previous, Target? producer)
@@ -127,6 +129,8 @@ internal sealed class Inspector
         var il = image.IL(definition);
         if (il is null) return;
         inventory.TryGetValue((method.Module, definition.GetDeclaringType()), out var context);
+        var body = context == null ? null : new ReaderContracts.Body(context.Contracts,
+            MetadataTokens.GetToken(method.Handle), reader, types);
         OpCode previous = default;
         Target? producer = null;
         foreach (var instruction in Instruction.Read(il))
@@ -134,6 +138,7 @@ internal sealed class Inspector
             if (instruction.IsCall)
             {
                 var call = Target.Decode(reader, types, MetadataTokens.EntityHandle(instruction.Operand));
+                body?.Step(instruction, call);
                 Link(method, call, instruction.Code == OpCodes.Callvirt || instruction.Code == OpCodes.Ldvirtftn);
                 // Start<TStateMachine> retains the actual state-machine type even when the
                 // linker drops attributes. This distinguishes overloads and async lambdas.
@@ -155,7 +160,11 @@ internal sealed class Inspector
                 if (match is not null) method.Sites.Add((instruction.Offset, match));
                 producer = capture ? null : call;
             }
-            else producer = null;
+            else
+            {
+                body?.Step(instruction, null);
+                producer = null;
+            }
             previous = instruction.Code;
         }
     }
@@ -205,6 +214,7 @@ internal sealed class Inspector
             images = images.Length, roots = roots.Count, methods = methods.Count,
             possibleMethods = methods.Count(m => m.Linked),
             contextTypes = inventory.Count, typedAccessors = inventory.Values.Sum(c => c.Accessors), findings,
+            readerRisks = inventory.Values.SelectMany(c => c.ReaderRisks(symbols)).ToArray(),
             contextInventory = inventory.Values.Select(c => c.Describe(symbols)).ToArray()
         };
     }

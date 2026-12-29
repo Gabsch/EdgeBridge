@@ -40,6 +40,8 @@ try {
     console.log(`EdgeBridge found ${json.possibleCalls} JSON calls on possible paths. ` +
       `Explicit metadata ${json.explicitMetadata}, anonymous defaults ${json.anonymousDefaults}, ` +
       `defaults with reflection disabled ${json.disabledDefaults}, resolver review ${json.resolverReview}.`);
+    if (json.readerRisks.findings.length)
+      console.log(`Review ${json.readerRisks.findings.length} generated JSON member(s) with a writer-only dependency. Test populated inputs.`);
     if (json.setup.options || json.setup.contexts)
       console.log(`Review JSON construction sites on possible paths. Options ${json.setup.options}, contexts ${json.setup.contexts}.`);
   }

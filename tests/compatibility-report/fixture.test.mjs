@@ -111,3 +111,30 @@ test('object contract bindings are assembly evidence independent of invocation o
   assert.ok(redacted.every(c=>c.module===1 && c.type>0 && c.typedAccessors>0));
   assert.equal(new Set(redacted.map(c=>c.type)).size, 3);
 });
+
+test('reader inventory follows emitted collection factories and keeps contexts separate', () => {
+  const members = join(import.meta.dirname, 'members/bin/Release/net10.0/Members.dll');
+  const args = ['--dll',members, '--root','Fixture.RevisionStamp::Create'];
+  const inspect = (...params) => scan(...args,...params).analysis.json;
+  const full = inspect('--symbols');
+  const rows = full.readerRisks.findings;
+  const mixed = full.contexts.find(c=>c.symbol==='MemberFixture.Mixed');
+  assert.equal(full.possibleCalls,1);
+  // Two direct members, List<T>, T[], and an IReadOnlyDictionary<string,List<T>>.
+  // Ignore, WhenReading, the property converter, the recursive Folder and a
+  // second context with complete metadata must contribute no finding.
+  assert.deepEqual(rows.map(f=>f.collectionDepth),[0,0,1,1,2]);
+  assert.equal(new Set(rows.map(f=>f.ilOffset)).size,5);
+  for (const row of rows) {
+    assert.equal(row.module,2);
+    assert.equal(row.type,mixed.type);
+    assert.equal(row.context,'MemberFixture.Mixed');
+    assert.equal(row.parent,'MemberFixture.Folder');
+    assert.equal(row.child,'MemberFixture.Leaf');
+    assert.ok(row.method>0 && row.writerMethod>0 && row.method!==row.writerMethod);
+  }
+  const clean = inspect();
+  assert.deepEqual(clean.readerRisks.findings, rows.map(({context,parent,child,...location})=>location));
+  assert.doesNotMatch(JSON.stringify(clean),/MemberFixture|Mixed|Folder|Leaf|MemberNameCanary|Converted/);
+  assert.deepEqual(scan().analysis.json.readerRisks.findings,[]);
+});
