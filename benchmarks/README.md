@@ -5,8 +5,9 @@ The unmodified template produced the right bytes on every request. On this
 machine the median first HTTP request took 403 ms. A warm serial request took
 5.590 ms. Changing only when the dispatcher checks for completion cut most of
 that second number in a separate experiment. At eight outstanding requests the
-benefit was smaller. The managed host still needs a measured deployment budget
-and a direct Workers reproduction under #1.
+benefit was smaller. The managed host still needs a measured deployment budget.
+
+**29 December follow-up.** The [direct Workers reproduction](https://github.com/Gabsch/EdgeBridge/issues/1#issuecomment-8188972330) succeeded. The [first-request experiments](startup/README.md) separate local runtime loading, host startup and first dispatch. The original measurements below remain unchanged.
 
 These are observations for one tiny JSON API. They say little about an
 application that uses a database, waits on a binding or serves large documents.
