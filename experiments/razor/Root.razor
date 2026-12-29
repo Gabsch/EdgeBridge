@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><base href="/" /><title>Razor probe</title></head>
+<body>
+    <Router AppAssembly="typeof(Root).Assembly">
+        <Found Context="page">
+            <RouteView RouteData="page" DefaultLayout="typeof(Shell)" />
+        </Found>
+    </Router>
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>
