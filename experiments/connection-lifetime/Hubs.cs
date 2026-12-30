@@ -68,6 +68,9 @@ public static class Hubs
 
     public static void Map(WebApplication app)
     {
+#if EXPIRY_CHECK
+        Expiry.Map(app);
+#endif
         app.Use(async (http, next) =>
         {
             if (http.Request.Path != "/probe") { await next(http); return; }
@@ -95,7 +98,11 @@ public static class Hubs
             previousObject = new WeakReference(new object());
             int connections = Markers.Count(w => w?.IsAlive is true);
             int requests = FirstRequests.Count(w => w?.IsAlive is true);
-            return Results.Text(FormattableString.Invariant($"{collected},{connections},{requests},{previous}"));
+            var row = FormattableString.Invariant($"{collected},{connections},{requests},{previous}");
+#if EXPIRY_CHECK
+            row += Expiry.Sample();
+#endif
+            return Results.Text(row);
         });
         app.MapGet("/stats", () =>
         {
@@ -122,6 +129,9 @@ public sealed class LifetimeHub : Hub
     {
         var clone = Context.GetHttpContext()!;
         var connection = clone.RequestServices.GetRequiredService<ConnectionStamp>();
+#if EXPIRY_CHECK
+        Expiry.Track(Context, connection.Id);
+#endif
         Hubs.Markers[connection.Id - 1] = new WeakReference(connection);
         Hubs.FirstRequests[connection.Id - 1] = new WeakReference(clone.Items[typeof(RequestStamp)]);
         Context.Items["scope"] = connection.Id;

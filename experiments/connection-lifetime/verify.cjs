@@ -11,6 +11,7 @@ const { chromium } = require('playwright');
 
 const gateway = '(name="gateway",worker=(compatibilityDate="2026-01-01",modules=[' +
   '(name="scope.mjs",esModule="export default {fetch(r){return new URL(r.url).pathname === \'/io/scope\' ? new Response(\'bound\') : new Response(null,{status:404})}}")]))';
+const expiry=process.env.HUB_EXPIRY==='1';
 const front = `
 import {createWorker} from './index.js';
 const stats = {start:0,finish:0,cancel:0,timeout:0,retire:0,enqueue:0,active:0,managed:0,closed:0,disposed:0};
@@ -163,7 +164,9 @@ async function eventually(read,ready,limit=6000) {
   throw Error('Observation deadline elapsed');
 }
 async function run(host,label,browser,call,scenario) {
-  const solo=scenario==='idle';
+  const [profile,trial]=expiry?scenario.split('/'):[null,scenario];
+  const lease=trial==='wake' || trial==='short';
+  const solo=['idle','wake','short'].includes(trial);
   const control=scenario==='no-hub-io';
   const worker=label!=='Kestrel';
   const status=control?'skipped':worker?'owner-missing':'native';
@@ -185,13 +188,24 @@ async function run(host,label,browser,call,scenario) {
   const sample=async afterResets=>{
     const r=await call(host,'/memory');
     assert.equal(r.status,200);
-    const [collected,connectionMarkers,firstRequestMarkers,previousObject]=r.text.split(',').map(Number);
+    const [collected,connectionMarkers,firstRequestMarkers,previousObject,starts,stops,contexts,owners,first]=r.text.split(',').map(Number);
     assert.equal(previousObject,0);
     assert([connectionMarkers,firstRequestMarkers].every(x=>Number.isSafeInteger(x) && x>=0 && x<=7));
     const {allocated}=await read();
     assert(Number.isSafeInteger(collected) && collected>0);
     assert(allocated>(report.memory.at(-1)?.allocated??0));
     const point={afterResets,allocated,collected,connectionMarkers,firstRequestMarkers,previousObject};
+    if (expiry) {
+      assert([starts,stops,contexts,owners,first].every(Number.isSafeInteger));
+      assert.equal(first,seen.size);
+      Object.assign(point,{starts,stops,contexts,owners,first});
+      const retained=profile==='wrapped';
+      const live=Number(!solo && afterResets!==null);
+      const n=retained ? seen.size : live;
+      assert.deepEqual([starts,stops,contexts,connectionMarkers,firstRequestMarkers],
+        [seen.size,seen.size-n,(1<<n)-1,n,n]);
+      if (afterResets===null) assert.equal(owners,0);
+    }
     if(afterResets!==null) report.memory.push(point);
     return point;
   };
@@ -247,12 +261,27 @@ async function run(host,label,browser,call,scenario) {
           assert.equal(report.beforeIdle.closed,0);
           assert.equal(report.beforeIdle.disposed,0);
         }
+        if (lease) {
+          mark('bounded live invocation');
+          const startLease=performance.now();
+          const reply=await call(host,trial==='short'?'/lease?short':'/lease','POST');
+          report.lease={status:reply.status,elapsedMs:Math.round(performance.now()-startLease)};
+          assert.equal(reply.text,'bound');
+          const completed=trial==='wake' && profile!=='wrapped';
+          assert.equal(reply.status,completed?200:408);
+          assert(report.lease.elapsedMs<(trial==='short'?1000:4500));
+          assert.equal((await call(host,'/lease','POST')).status,409);
+          report.afterLease=await owners();
+          assert.equal(report.afterLease.enqueue,4);
+          assert.equal(report.afterLease.stops,Number(completed));
+          assert.equal(report.afterLease.disposed,Number(trial==='wake'));
+        }
         // Three heartbeat intervals, no traffic to the app or its observer.
         mark('idle');
         await delay(3200);
         if(worker){
           report.afterIdle=await owners();
-          assert.deepEqual(report.afterIdle,report.beforeIdle);
+          assert.deepEqual(report.afterIdle,lease?report.afterLease:report.beforeIdle);
         }
       }
       mark('expiry '+i);
@@ -316,8 +345,12 @@ async function run(host,label,browser,call,scenario) {
     assert.equal(summary.running,0);
     assert.equal(summary.exchanges,0);
     assert.equal(summary.cancel,report.final.canceled);
-    // Only the two live HTTP origin calls each enqueue a fetch and body read.
-    assert.equal(summary.enqueue,4);
+    if (expiry) {
+      assert.equal(summary.starts,seen.size);
+      assert.equal(summary.stops,profile==='wrapped'?0:seen.size);
+    }
+    // Each positive HTTP call enqueues a fetch and a body read, including the optional lease.
+    assert.equal(summary.enqueue,lease?6:4);
     report.owners=summary;
   }
   console.log(JSON.stringify(report));
@@ -333,11 +366,16 @@ async function main(){
     console.log(JSON.stringify({version,packageVersion,compatibilityDate,compatibilityFlags,
       chromium:browser.version(),node:process.version,
       playwright:require('playwright/package.json').version,signalR:require(process.cwd()+'/package/package.json').version}));
-    const labels=linger?['plain']:['Kestrel','plain','node'];
-    const scenarios=linger?['no-hub-io']:['idle','overlap','no-hub-io'];
+    assert(!(linger && expiry));
+    const labels=expiry?['plain','node']:linger?['plain']:['Kestrel','plain','node'];
+    const scenarios=expiry?['wrapped','first','stock-first'].flatMap(profile=>
+      ['idle','short','wake','overlap'].map(name=>profile+'/'+name)):linger?['no-hub-io']:['idle','overlap','no-hub-io'];
     for(const label of labels)for(const scenario of scenarios){
       stage=label+' startup';
-      const host=label==='Kestrel'?await native():await managed(gateway,label==='node',front);
+      const module=expiry?front+
+        "Object.defineProperty(globalThis,'hubProfile',{value:()=>"+JSON.stringify(scenario.split('/')[0])+"});"+
+        "Object.defineProperty(globalThis,'observeHubMetrics',{value:(starts,stops)=>Object.assign(stats,{starts,stops})});":front;
+      const host=label==='Kestrel'?await native():await managed(gateway,label==='node',module);
       let watchdog;
       try {
         await Promise.race([run(host,label,browser,call,scenario),new Promise((_,reject)=>{

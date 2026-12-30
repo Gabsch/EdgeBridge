@@ -9,6 +9,9 @@ WorkerHost.Configure(builder =>
     Hubs.Snapshot = Witness.Record;
     Hubs.Configure(builder);
     builder.Services.AddScoped<IExchange, WorkerExchange>();
+#if EXPIRY_CHECK
+    if (!Expiry.ConfigureWorker(Witness.Profile(), Witness.Metrics)) return;
+#endif
     builder.Services.AddSingleton(typeof(HubConnectionHandler<>), typeof(ConnectionOwner<>));
 }, Hubs.Map);
 
@@ -31,6 +34,12 @@ internal sealed class WorkerExchange(IWorkerOrigin origin) : IExchange
 
 internal static partial class Witness
 {
+#if EXPIRY_CHECK
+    [JSImport("globalThis.hubProfile")]
+    internal static partial string Profile();
+    [JSImport("globalThis.observeHubMetrics")]
+    internal static partial void Metrics(int starts, int stops);
+#endif
     [JSImport("globalThis.observeHubCleanup")]
     internal static partial void Record(int disconnected, int disposed);
 }
