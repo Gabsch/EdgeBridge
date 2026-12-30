@@ -1,0 +1,51 @@
+{
+  "revision": "6585117c4ab5516b6b002b3a555c689177bee318",
+  "sdk": "SDK 10.0.405 / Mono 10.0.16",
+  "packageVersion": "0.4.0-alpha.2",
+  "date": "2026-01-01",
+  "consumer": "b107924e9ca722221b0ece7cc98439fd2a208aa52c4793dfd066017a98ca55de",
+  "modules": {
+    "dependency": {
+      "index.mjs": "10afab0d57b6ba8346474053ebcc10d3f61b9d5d4be6ce92faa8d1c737284a3e"
+    },
+    "app": {
+      "index.js": "ad458cc3e041e7e17e2dca10440c93a3f3c70a0a33487516821ddc066aa070bf",
+      "app.mjs": "ced0e81a9a15967b87ef66782caf4d792e6d53f4215464c92050d85dcc7412e5",
+      "outbound.mjs": "00f8cf9d75c0035a067990ffda0da8852e50dbd10d0763e560791a876a1254c5",
+      "dotnet.js": "fd9c09069847f00bd02faf2eaf58b2d2d1363fb9da7de76b3ccda035a970abd1",
+      "dotnet.runtime.l54crp4aof.js": "095f75b34aab81e457e98409b5931cdd302395950760916f5cf126bf69c88231",
+      "dotnet.native.bbiwzaak48.js": "49d0e5bc4bbc7348871b198babcec5ef6f7f6ff655e0c5ec46260f101787ba02",
+      "mono.wasm": "27d20b204f83228937660f3c9339246dccd5fedcd2ccdc807bba00ccd985bc18",
+      "assemblies.js": "e7b9697d345905e727423140ebb3f2155f82e51deb4e73752b490f5db8fa1a22",
+      "load.mjs": "c2e64da22a2e92f71ad8b7e61e6682aad182760850fb569f4d80f2b051467416",
+      "precompiled.mjs": "5ef1624567ca6b304c48479266e37f97d70cdb366ccf11a60a43cb761b1a0dbc",
+      "dispatch.mjs": "1bccc98bb80b2829c0a41948c6ec996be1d313b57178cc60c915dc1bd684d0ab",
+      "startup.mjs": "7b07b92ce2937e2968a792c48b3633d73bec606e1a1865c60450da4f7ed6c851",
+      "mono-wakes.mjs": "4444d127d9160dbe1381c3a8cce38904c5b8b0d7180f235982c3696c75cd3a64",
+      "http.mjs": "5e9b68f45811676b2c5812e54c5a7ef7a9ccd57e768197ba4725f40b924b40ab",
+      "worker-host.mjs": "0177f945603632f2abc17b2a2aa31f336075184852c542364a16ae7522b2431c",
+      "front.mjs": "747cdffe10043733f7155c489361f13b6c907c9c4092888978551856fd2711ab",
+      "wave.mjs": "125b2a3b27a3e682d3f6dc91433468d3892eab1339a7bcc05975d6cd8c918991",
+      "check.mjs": "199a40c989029fd6429cb1224e4a9610698b8ccfd8e78ac978e4b2a16cfc42df",
+      "contexts.mjs": "e17b3f9062850a28bb9c11f542f17cce2d16a827ca4a87a2b6f4226fa79ac17b",
+      "trace.mjs": "16be8c9c057211dfaf193d66021f45d9e02e6eeef75232ca5817757aca8cd279",
+      "single.mjs": "51d1d655a1cd1e5da03bbf725e5936be3bc13bbfc5a4862ddbfd4407aa4dd272"
+    },
+    "caller": {
+      "index.mjs": "f010d8f19ea2c4e997bbdc99618e429accc95df3f224470e3cd54bba10880fe2",
+      "wave.mjs": "8fdf07ef502eabf99d2c7b7caea22c2084a9f1f46a320b92498ad4060ae9dfd7"
+    }
+  },
+  "flags": {
+    "dependency": [
+      "enable_request_signal"
+    ],
+    "app": [
+      "new_module_registry",
+      "enable_request_signal"
+    ],
+    "caller": [
+      "enable_request_signal"
+    ]
+  }
+}

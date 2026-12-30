@@ -71,3 +71,18 @@ All three private reports matched a second caller observer. Captured event versi
 ## Offline verification
 
 Run `node evidence/check.mjs` and `node --test experiments/private-pressure/*.test.mjs`. They compare the recorded inputs and observations, including the managed masks, binding phases, per-slot timing consistency and cleanup. Negative cases cover a split, missing markers, partial headers and leaked bytes including a UTF-8 BOM. A split cannot hide a separately observed corrupt response. The checks cannot authenticate the original host.
+
+## Local context comparison, 30 December 2026
+
+[Reproduce the two arms](../../experiments/private-pressure/README.md#measure-nested-entries-separately) from the same base. These four isolated local trials reuse the managed assembly of the earlier private runs. Each starts in a fresh workerd process. One outer entry initiates the wave in both arms. Only the loopback arm calls a named Worker entrypoint.
+
+| workerd | Arm | Distinct JS contexts | Outer uses | Peak owners | Intact holders | Binding sends | Peak charged bytes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| plain | [inline](inline-local.json) | 1 | 35 | 20 | 15 | 15 | 15,729,492 |
+| plain | [loopback](loopback-local.json) | 35 | 0 | 20 | 15 | 15 | 15,729,492 |
+| nodejs_compat | inline | 1 | 35 | 20 | 15 | 15 | 15,729,492 |
+| nodejs_compat | loopback | 35 | 0 | 20 | 15 | 15 | 15,729,492 |
+
+All four had one app marker and 35 complete responses. The release response was 200 with the expected two bytes. Each binding route matched the originating adapter. The two aborts occurred on slots 26 and 27 in the expected phases. A denied reservation returned an empty 503. All 32 work scopes disposed once, all dispatches finished, and live and abandoned reservations returned to zero. The first call and eight repeats are stored per run. These small local samples support no comparative latency or billing claim.
+
+The observation distinguishes JavaScript contexts inside one outer request. Ordinary service binding placement remains unresolved. The [binding limits](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#limits) and the host's scheduling policy require separate hosted evidence. There is no hosted loopback observation in this local control.

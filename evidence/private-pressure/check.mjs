@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {verify} from '../../experiments/private-pressure/check.mjs';
+import {verifyTrace} from '../../experiments/private-pressure/trace.mjs';
 import {checkSplit} from '../../experiments/private-pressure/check-split.mjs';
 
 const read=file=>readFileSync(new URL(file,import.meta.url));
@@ -54,6 +55,29 @@ for (const mode of ['single','paced']) {
   assert.deepEqual(runs.map(r=>r.compat),[false,true]);
   runs.forEach(checkRun);
 }
+
+// Pin the observer and generated entry in addition to the unmodified wave.
+function checkTraced({trace,...row},mode) {
+  checkRun(row);
+  keys(trace,'mode rows');
+  for(const entry of trace.rows) keys(entry,'id context marker status bytes end sends abort wrong');
+  verifyTrace(trace,mode);
+}
+for (const mode of ['inline','loopback']) {
+  const script="export {Probe} from './contexts.mjs';\nimport {measure} from './contexts.mjs';\n"+
+    "export default {fetch(r,env,ctx){return measure(r,env,ctx,'"+mode+"');}};\n";
+  const adapter={...single.modules.app,'single.mjs':digest(script),
+    'trace.mjs':hash('trace.mjs'),'contexts.mjs':hash('contexts.mjs')};
+  assert.deepEqual(json(mode+'-build.json'),{...single,modules:{...single.modules,app:adapter}});
+  const runs=json(mode+'-local.json');
+  assert.deepEqual(runs.map(r=>r.compat),[false,true]);
+  for (const row of runs) {
+    checkTraced(row,mode);
+    const stats=row.trace.rows.find(r=>r.id===34);
+    assert.deepEqual([row.dispatch.peak,row.budget.peak,stats.bytes],[20,15729492,165]);
+  }
+}
+console.log('Verified shared and loopback context controls on both local runtimes.');
 
 const split=json('split.json');
 assert.deepEqual(split.map(r=>[r.compat,r.route]),
