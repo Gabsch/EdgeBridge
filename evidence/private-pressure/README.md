@@ -25,10 +25,49 @@ Elapsed time covers the call through consuming and checking the body. The eight 
 
 Category peaks occur at different times. The 16 MiB ceiling includes a 1 MiB small allocation reserve. There were 35 dispatcher starts and finishes, 15 sends, 2 cancellations, zero timeouts, zero retired owners and zero abandoned bytes. The 32 tracked requests each completed and disposed once. Signal observations concern the request passed into the binding. Downstream cancellation, process RSS, managed heap retention, per-isolate memory and a safe production capacity remain unmeasured.
 
-## Direct Workers
+## Private Workers with independent inbound calls
 
-Awaiting a private run of this exact build. The earlier [direct Orders observation](../qualification/README.md) and private Sites observations cover different workloads. Neither supplies the missing pressure evidence. Keep #28 open.
+The [29 December 21:11 UTC capture](direct.json) used all 20 original modules. The caller saw **794 ms** for the first successful bound request. Its eight successful repeats took 19, 18, 17, 14, 16, 14, 17 and 19 ms (median 17 ms, nearest-rank p95 19 ms). The app event for the first request reported 675 ms CPU and 698 ms wall time. The eight following app events reported 2 to 6 ms CPU and 12 to 17 ms wall time. These are individual samples. The initial call includes startup and the binding round trip.
+
+**Inconclusive at the holder barrier.** The caller observed two app instances. Slots 9 and 12 returned 421. Slots 11 and 15 reported exceptions after 7,033 and 7,029 ms. The caller entered no pressure slots and received no final managed counters. The captured 13 app events and nine dependency events are partial. There is no evidence for the destination of the release request. The caller's zero verified holders is a count of validated replies, not a count of allocated buffers. No hosted memory or capacity estimate follows.
+
+### Vary only the release destination locally
+
+The [forced split](split.json) uses the original app twice in a local workerd process. Slots 0 through 8, 11 and 15 go to the claimed instance. The other holders and the barrier reach the second instance. Both configurations produced these outcomes.
+
+| Release destination | Release status | Intact holders | Expired holders | Live charged bytes after settling |
+| --- | ---: | ---: | ---: | ---: |
+| Claimed instance | 200 | 2 | 0 | 0 |
+| Other instance | 421 | 0 | 2 | 0 |
+
+All eleven admitted slots completed and disposed once in both cases. Both outcomes remain inconclusive for the full workload. A misdirected release is sufficient to cause two expiries here. The control cannot establish that this happened remotely.
+
+### Separate the two follow-ups
+
+The [single manifest](single-build.json) moves the original wave and verifier into the app. The 16 original app modules are unchanged. Both [local single-invocation controls](single-local.json) passed. The [paced manifest](paced-build.json) changes only the caller and preserves independent inbound calls. Both [local paced controls](paced-local.json) passed. All four local runs used the original managed assembly ID, reached the 15 MiB barrier, verified all 32 tracked lifetimes and drained all 35 dispatches.
+
+### One real inbound invocation on private Workers
+
+The [21:56 UTC control](single.json) passed. The observer saw 35 starts and finishes, 20 simultaneous owners, both cancellation phases and no pending dispatches, exchanges, retired owners or timeouts. All 15 holders returned intact bytes. One large reservation was denied with an empty 503. The sibling returned 200, two aborts returned empty 499s, the upstream error became 502 and all three recovery slots succeeded. Each of the 32 managed slots completed and disposed once. The combined high water mark was 15,729,492 charged bytes. No live or abandoned reservations remained.
+
+The app event reported **883 ms CPU and 1,053 ms wall time**. The caller event reported 1,145 ms wall time. The internal JavaScript clock reported 282 ms for the wave, 47 ms for the first dispatch and 13 to 16 ms for the eight repeats. Those internal measurements exclude time captured by the provider. Use the provider event for the whole invocation. Comparing 47 ms to the original caller's 794 ms would confound different measurement points.
+
+The app observed 15 outbound sends, including an abort before headers and one during a body read. The separate dependency stream captured only 11 events. It lacks slots 26, 27, 30 and 31. The result verifies the binding signals and caller-visible recovery. It cannot establish when downstream work stopped. The same execution context served all inbound dispatches. This result cannot qualify independent Worker invocations.
+
+### Independent calls with paced admission
+
+The [22:17 UTC capture](paced.json) used a fresh deployment with the original 16 app modules and dependency. Only the scheduled caller changed. In both local modes the paced control passed with 15 simultaneous holders. A holder’s elapsed time includes waiting for earlier headers in the caller.
+
+**Inconclusive before the barrier.** All nine initial calls succeeded. The caller measured 2,036 ms first, then 36, 29, 28, 28, 31, 26, 27 and 27 ms (median 28 ms, nearest-rank p95 36 ms). The first app event reported 1,731 ms CPU and 1,813 ms wall time. The eight repeats reported 9 to 16 ms CPU and 22 to 31 ms wall time. Different instances and small samples preclude a performance comparison.
+
+The second holder (slot 10) and the cleanup request to `/release` both returned 421. The capture contains no final event for slot 9. There were 11 app events, nine dependency events and a caller event with 9,365 ms wall time. No pressure slot ran. The release missed the claimed instance in this trial. This confirms that the local failure scenario can occur on the service graph. It does not show whether slot 9 expired, nor where the earlier burst's release landed.
+
+### Decision
+
+Leave #28 open. A second split with paced admission warrants a placement experiment before more ordinary burst retries. Require independently observed invocation lifetimes, a single app instance, the original managed build and all pressure assertions. Distinguish any explicit affinity mechanism from the ordinary service-binding route. Preserve the single-invocation pass as a separate functional result.
+
+All three private reports matched a second caller observer. Captured event versions matched the respective deployment digests. The evidence omits account identifiers, Worker names, private URLs and raw logs. Each schedule was removed and the temporary Workers were verified absent.
 
 ## Offline verification
 
-Run `node evidence/check.mjs` and `node --test experiments/private-pressure/check.test.mjs`. They compare the recorded inputs and observations, including the managed masks, binding phases, per-slot timing consistency and cleanup. Negative cases cover a split, missing markers, partial headers and leaked bytes including a UTF-8 BOM. A split cannot hide a separately observed corrupt response. The checks cannot authenticate the original host.
+Run `node evidence/check.mjs` and `node --test experiments/private-pressure/*.test.mjs`. They compare the recorded inputs and observations, including the managed masks, binding phases, per-slot timing consistency and cleanup. Negative cases cover a split, missing markers, partial headers and leaked bytes including a UTF-8 BOM. A split cannot hide a separately observed corrupt response. The checks cannot authenticate the original host.
