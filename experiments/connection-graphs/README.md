@@ -28,9 +28,26 @@ In the affected cases surviving connection counts progressed through 1, 2, 3, 4 
 - [DELETE](https://github.com/dotnet/aspnetcore/blob/da0018c2d2c9d66ceb4a1e4427b1e786c1554d1b/src/SignalR/common/Http.Connections/src/Internal/HttpConnectionDispatcher.cs#L547-L578) starts disposal and returns 202. The [connection](https://github.com/dotnet/aspnetcore/blob/da0018c2d2c9d66ceb4a1e4427b1e786c1554d1b/src/SignalR/common/Http.Connections/src/Internal/HttpConnectionContext.cs#L254-L399) can dispose its DI scope before the application finishes. The [manager](https://github.com/dotnet/aspnetcore/blob/da0018c2d2c9d66ceb4a1e4427b1e786c1554d1b/src/SignalR/common/Http.Connections/src/Internal/HttpConnectionManager.cs#L243-L266) awaits disposal before [removing the connection and emitting stop metrics](https://github.com/dotnet/aspnetcore/blob/da0018c2d2c9d66ceb4a1e4427b1e786c1554d1b/src/SignalR/common/Http.Connections/src/Internal/HttpConnectionManager.cs#L119-L142).
 - [RequestScheduler](../../src/EdgeBridge.Runtime.Mono/RequestScheduler.cs) retires the HTTP owner's queue on completion. The phase counts, missing metric decrements and selective entry controls support a stranded continuation on that queue. They do not identify a callback by stack trace or establish a permanent GC root.
 
-[Probe.cs](Probe.cs) uses the unchanged scheduler source. In the `scheduled` case the current context is the actual owner. The optional witness forwards posts back to that same queue and counts calls after the owner has finished. It never drains or redirects late work. The entry controls temporarily set the current synchronization context to null only for the synchronous call to the next middleware. They restore it in a finally block before awaiting the transport task. The first GET is identified by request order after negotiation in a one-client-at-a-time fixture. This assumption cannot be used for overlapping clients.
+[Probe.cs](Probe.cs) uses the unchanged scheduler source. In the `scheduled` case the current context is the actual owner. The optional witness forwards posts back to that same queue and counts calls after the owner has finished. It never drains or redirects late work. The entry controls temporarily set the current synchronization context to null only for the synchronous call to the next middleware. They restore it in a finally block before awaiting the transport task. The original sequential run identified the first GET by request order. The current observer checks the transport identity separately for each test client.
 
 The [driver](verify.cjs) uses Microsoft's unmodified SignalR browser client, its long-polling transport and an in-memory HTTP client adapter. Microsoft handles negotiation, handshake, invocation, serialization and shutdown. A successful cycle requires its own scoped result, a DELETE 202, one disconnect, one disposed marker and no pending dispatch. The driver requests GC and samples weak references after each stop. The series record cumulative counters or live targets at each of the five sample points. `starts` and `stops` count positive and negative deltas from `signalr.server.active_connections`. The Mono project enables metrics explicitly. Late posts and retained objects are observations, so a change in behavior warrants comparison with the saved series.
+
+## Two clients on one runtime
+
+This follow-up to [#89](https://github.com/Gabsch/EdgeBridge/pull/89) uses the [overlap driver](overlap.cjs) to hold both successful negotiation replies until both arrive. Either client can then make its first GET. Each synthetic slot, A or B, must present a distinct transport ID and keep that ID through DELETE. The observer retains just the slot and ID until DELETE. Only weak references track the first GET's managed scheduler owner and the connection. No connection IDs appear in the evidence.
+
+The [paired run](overlap.jsonl) covers 36 cases and 72 connections on Chromium Mono and both local workerd configurations. Each case samples both clients together, then after stopping one client and invoking the survivor again, then after stopping the survivor. At the first sample both clients have a pending GET and the scheduler has two active HTTP owners. The survivor must return its original scoped marker. Both stop orders produced the same final result in each mode.
+
+| Entry control | Late posts after both stops | Framework stops | Connections still reachable |
+| --- | --- | ---: | --- |
+| Observe only | A and B | 0 | A and B |
+| Change DELETE entry only | A and B | 0 | A and B |
+| Clear A's first GET context only | B | 1 | B |
+| Clear B's first GET context only | A | 1 | A |
+| Clear both first GET contexts | None | 2 | None |
+| Clear both with the stock hub handler | None | 2 | None |
+
+The first GET's scheduler owner remained reachable while a client with the original context stayed connected. After that client stopped, the observer recorded a late post and the owner cleared, even when the connection remained reachable. The two lifetimes are distinct. All cases ended with both scopes disposed and zero active HTTP owners. Scope disposal and an empty scheduler alone would have missed the failed shutdown. Stop counts come from the aggregate Microsoft metric. The per-client evidence comes from late posts, weak references and the staged shutdown.
 
 ## Reproduce
 
@@ -51,6 +68,7 @@ Set `HUB_CHROMIUM` to an existing executable to skip browser installation. Run f
 ```bash
 export NODE_PATH="$PWD/.devtools/node_modules"
 bash experiments/connection-graphs/run.sh .devtools/microsoft-signalr-10.0.11.tgz
+OVERLAP=1 bash experiments/connection-graphs/run.sh .devtools/microsoft-signalr-10.0.11.tgz
 TESTSERVER_ONLY=1 bash experiments/connection-graphs/run.sh .devtools/microsoft-signalr-10.0.11.tgz
 ```
 
@@ -58,4 +76,4 @@ The [browser project](Browser.csproj.in) publishes one trimmed, invariant interp
 
 ## Limits
 
-This is a test of connection ownership. The adapter transports only the method, relative target and text payload required here. It bypasses the production HTTP codec, startup and request admission logic. The test drives scheduler ticks itself, makes no binding calls and exercises graceful stops. The [stock stall](../hubs/README.md), overlapping clients, lost polls and idle expiry remain separate controls. A production design must own connection work explicitly, preserve HTTP isolation and cancellation, and authorize I/O on the correct invocation. Do not copy the temporary context change into an application or globally reschedule retired callbacks.
+This is a test of connection ownership. The adapter transports only the method, relative target and text payload required here. It bypasses the production HTTP codec, startup and request admission logic. The test drives scheduler ticks itself, makes no binding calls and exercises graceful stops. The [stock stall](../hubs/README.md), lost polls and idle expiry remain separate controls. The two labels are fixtures for a single pair on one runtime. A production design must own connection work explicitly, preserve HTTP isolation and cancellation, and authorize I/O on the correct invocation. Do not copy the temporary context change into an application or globally reschedule retired callbacks.

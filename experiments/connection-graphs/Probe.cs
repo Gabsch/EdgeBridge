@@ -4,6 +4,7 @@ using System.Diagnostics.Metrics;
 using EdgeBridge.AspNetCore;
 using EdgeBridge.Runtime.Mono;
 using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.WebUtilities;
 using HubCheck;
 #endif
 using System.Runtime.InteropServices.JavaScript;
@@ -39,6 +40,8 @@ public sealed class CheckHub : Hub
             ?? throw new InvalidOperationException("Connection feature missing.");
         var stamp = clone.RequestServices.GetRequiredService<Stamp>();
         Probe.Track("connection", connection);
+        var slot = clone.Request.Query["slot"].ToString();
+        if (slot is "A" or "B") Probe.Track("connection" + slot, connection);
         Probe.Track("clone", clone);
         Probe.Track("provider", clone.RequestServices);
         Probe.Track("stamp", stamp);
@@ -102,21 +105,30 @@ public static partial class Probe
     private static FetchServer? server;
     private static RequestScheduler? scheduler;
     private static string? trace;
-    private static bool first;
+    // At most two synthetic slots per fixture. Keep no owner or connection here.
+    private static readonly Dictionary<string, string> tokens = new();
 
     // Mirror the owner's callback context without moving any queued work.
-    private sealed class Witness(SynchronizationContext owner, int phase) : SynchronizationContext
+    private sealed class Witness(SynchronizationContext owner, int phase, string slot) : SynchronizationContext
     {
         internal static readonly int[] Late = new int[4];
+        internal static int LateA, LateB;
         internal bool Retired;
         internal bool IsControl => (phase == 0 && trace is "both" or "first") ||
+                                   (phase == 0 && trace == "first-a" && slot == "A") ||
+                                   (phase == 0 && trace == "first-b" && slot == "B") ||
                                    (phase == 2 && trace is "both" or "delete");
         public override SynchronizationContext CreateCopy() => this;
         public override void OperationStarted() => owner.OperationStarted();
         public override void OperationCompleted() => owner.OperationCompleted();
         public override void Post(SendOrPostCallback d, object? state)
         {
-            if (Retired) Late[phase]++;
+            if (Retired)
+            {
+                Late[phase]++;
+                if (phase == 0 && slot == "A") LateA++;
+                if (phase == 0 && slot == "B") LateB++;
+            }
             owner.Post(s =>
             {
                 var old = Current;
@@ -126,12 +138,27 @@ public static partial class Probe
         }
     }
 
-    private static int Phase(string method, string target)
+    private static Witness Observe(SynchronizationContext owner, string method, string target)
     {
-        // Trials run sequentially. Every negotiate starts a single new client.
-        if (target.StartsWith("/probe/negotiate", StringComparison.Ordinal)) first = true;
-        if (method == "GET" && first) { first = false; return 0; }
-        return method == "GET" ? 1 : method == "DELETE" ? 2 : 3;
+        if (target.StartsWith("/probe/negotiate", StringComparison.Ordinal))
+            return new(owner, 3, "");
+        var split = target.IndexOf('?');
+        var query = QueryHelpers.ParseQuery(split < 0 ? "" : target[split..]);
+        var slot = query.TryGetValue("slot", out var label) ? label.ToString() : "";
+        var token = query.TryGetValue("id", out var id) ? id.ToString() : "";
+        if (slot is not ("" or "A" or "B") || id.Count != 1 || token.Length == 0)
+            throw new InvalidOperationException("Unexpected long-poll identity.");
+        if (!tokens.TryGetValue(slot, out var current))
+        {
+            if (method != "GET" || tokens.ContainsValue(token))
+                throw new InvalidOperationException("Expected a distinct first GET.");
+            tokens.Add(slot, token);
+            if (slot != "") Track("owner" + slot, owner);
+            return new(owner, 0, slot);
+        }
+        if (current != token) throw new InvalidOperationException("Long-poll identity changed.");
+        if (method == "DELETE") tokens.Remove(slot);
+        return new(owner, method == "GET" ? 1 : method == "DELETE" ? 2 : 3, slot);
     }
 #endif
 
@@ -164,7 +191,7 @@ public static partial class Probe
             {
                 "scheduled" => null,
                 "stock-first" => "first",
-                "observe" or "first" or "delete" or "both" => mode,
+                "observe" or "first" or "first-a" or "first-b" or "delete" or "both" => mode,
                 _ => throw new ArgumentOutOfRangeException(nameof(mode))
             };
         }
@@ -247,6 +274,8 @@ public static partial class Probe
             if (scheduler is not null) extra = $"owners={scheduler.ActiveCount},";
             if (trace is not null)
                 extra += $"lateFirst={Witness.Late[0]},latePoll={Witness.Late[1]},lateDelete={Witness.Late[2]},lateSend={Witness.Late[3]},";
+            if (tags.ContainsKey("ownerA") || tags.ContainsKey("ownerB"))
+                extra += $"lateA={Witness.LateA},lateB={Witness.LateB},slots={tokens.Count},";
 #endif
             return extra + $"starts={starts},stops={stops},opened={Stamp.Created},closed={Closed},disposed={Stamp.Released},active={active.Count},sentinel={previous}," + string.Join(",", live);
         }
@@ -281,7 +310,7 @@ public static partial class Probe
                 {
                     if (trace is null) return Dispatch(key, method, target, body, token);
                     var owner = SynchronizationContext.Current!;
-                    witness = new Witness(owner, Phase(method, target));
+                    witness = Observe(owner, method, target);
                     try
                     {
                         SynchronizationContext.SetSynchronizationContext(witness);
