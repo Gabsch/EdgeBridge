@@ -59,3 +59,30 @@ The [connection manager](https://github.com/dotnet/aspnetcore/blob/da0018c2d2c9d
 A private host still needs affinity across negotiation, sends and polls, an explicit bounded wake or expiry policy, and a valid operation owner for any host I/O. Route all requests for a connection to one live owner. Reject stale tokens on owner loss. Keep warm rotation and state recovery under [#45](https://github.com/Gabsch/EdgeBridge/issues/45). Compare any new wake policy against [Microsoft’s scheduling code](../../docs/microsoft-js.md) under [#49](https://github.com/Gabsch/EdgeBridge/issues/49). Test connection limits separately from the buffered response reservations in [#28](https://github.com/Gabsch/EdgeBridge/issues/28). [Object restart](../interactive/README.md) is a separate loss boundary.
 
 This test does not qualify hosted behavior, authentication, eviction, production resource limits or WebSockets. The application assembly is rooted for discovery and publish emitted IL2026 for SignalR custom awaitables. The client and framework are real, and the assertions are local. The upstream suite was not executed.
+
+## Expiry after the first poll, 30 December 2026
+
+The [paired graceful-stop control](../connection-graphs/README.md) isolated the synchronization context captured when the first GET enters SignalR. This follow-up uses the existing Microsoft client, TCP relay, real local binding and HTTP dispatcher. The fixture enables managed metrics in the Worker build. The SDK and its HTTP owner rules are unchanged.
+
+```bash
+# From the repository root with the tools above installed
+HUB_EXPIRY=1 NODE_PATH="$PWD/.devtools/node_modules" bash experiments/connection-lifetime/run.sh
+node experiments/connection-lifetime/check-expiry.cjs
+```
+
+For an offline client use SIGNALR_ARCHIVE with an absolute path to the same pinned tarball. Both the archive and extracted client must match the existing digests. The expiry run uses both workerd modes. Kestrel remains in the standard comparison. Use separate processes for each trial. The local fixture holds at most seven transient transport IDs to recognize the first GET and repeated stale polls. Only scalar counters and weak observations enter the report.
+
+| First GET control | Framework stops out of 20 | Connection objects reachable at final samples | Scope disposals | 3 s wake in plain and Node |
+| --- | ---: | ---: | ---: | --- |
+| Wrapped handler, unchanged context | 0 | 20 | 20 | 408, 408 |
+| Wrapped handler, clear on entry | 20 | 0 | 20 | 200, 200 |
+| Stock handler, clear on entry | 20 | 0 | 20 | 200, 200 |
+
+[Recorded run](expiry.jsonl) on workerd 2026-12-17. Six combinations of mode and handler each ran four scenarios. Scope disposal, SignalR's active-connection decrement and reachability are three separate observations. The first-GET control clears the current synchronization context only during the call to the downstream delegate. It restores the original context before awaiting. This is diagnostic. The handler and its continuations still need an explicit lifetime for production.
+
+* **Idle.** After losing the sole active poll the HTTP owner drained. During 3.2 seconds with no traffic the passive observer saw no disconnect or disposal. Further managed traffic allowed disposal in all six trials. The unchanged wrapped control still had no framework stop.
+* **Short wake.** A fresh HTTP owner used the real binding and supplied managed turns with a linked 120 ms budget. All six timed out with 408. The next 3.2 seconds of idle time produced no cleanup. A second wake was refused with 409.
+* **Long wake.** The same request with a three-second budget saw disposal in all six cases. The four first-GET interventions observed a stop and returned 200 after 1,514 to 1,580 ms. Both unchanged controls timed out waiting for the stop. This experiment supplies a fresh request manually. It establishes no autonomous wake or persistent connection owner.
+* **Active sibling.** Six lost polls per run. Each sibling preserved its scoped value across all resets and closed normally. With the intervention, one live connection remained through the overlap samples and zero after stop. The unchanged control reached seven. The managed heap estimate after requested collection rose by 89,624 bytes in both unchanged trials and 10,776 in each intervention. This single series includes the driver requests and does not measure total isolate memory.
+
+All 60 scopes disposed once, 576 transport request scopes balanced and 1,212 HTTP dispatches finished. The 54 lost polls took 4 to 23 ms to observe cancellation at the dispatcher. All 132 hub checks passed. Fresh HTTP calls reached the synthetic origin. Hub attempts using the cloned scope or the retired first request still failed as intended. No hub acquired a live binding. Keep #78 open for a bounded connection owner, deliberate scheduling of expiry and a valid I/O contract.
