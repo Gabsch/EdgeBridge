@@ -1,0 +1,1017 @@
+{
+  "version": "workerd 2026-12-17",
+  "flags": ["new_module_registry","enable_request_signal"],
+  "date": "2026-01-01",
+  "digests": {
+    "index.js": "ced0e81a9a15967b87ef66782caf4d792e6d53f4215464c92050d85dcc7412e5",
+    "dotnet.js": "7b84ffcc5a26b35410bd36fee36981a5858eabd2d06683c9e3d8a94422566981",
+    "dotnet.runtime.l54crp4aof.js": "095f75b34aab81e457e98409b5931cdd302395950760916f5cf126bf69c88231",
+    "dotnet.native.bbiwzaak48.js": "49d0e5bc4bbc7348871b198babcec5ef6f7f6ff655e0c5ec46260f101787ba02",
+    "mono.wasm": "27d20b204f83228937660f3c9339246dccd5fedcd2ccdc807bba00ccd985bc18",
+    "assemblies.js": "58e3146cb26b047afca3f43ab71c90438279e6b70b984ab30a7250919343bf2a",
+    "load.mjs": "c2e64da22a2e92f71ad8b7e61e6682aad182760850fb569f4d80f2b051467416",
+    "precompiled.mjs": "5ef1624567ca6b304c48479266e37f97d70cdb366ccf11a60a43cb761b1a0dbc",
+    "dispatch.mjs": "1bccc98bb80b2829c0a41948c6ec996be1d313b57178cc60c915dc1bd684d0ab",
+    "startup.mjs": "7b07b92ce2937e2968a792c48b3633d73bec606e1a1865c60450da4f7ed6c851",
+    "mono-wakes.mjs": "4444d127d9160dbe1381c3a8cce38904c5b8b0d7180f235982c3696c75cd3a64",
+    "http.mjs": "5e9b68f45811676b2c5812e54c5a7ef7a9ccd57e768197ba4725f40b924b40ab",
+    "worker-host.mjs": "0177f945603632f2abc17b2a2aa31f336075184852c542364a16ae7522b2431c"
+  },
+  "source": {
+    "run.mjs": "6cb0f1f8430ccf134f8d4f6a6ec164ec36817c6d6dd0b2c04433c2823a33ce69",
+    "../bursts/server.mjs": "ed2b11597f947a974716e1f1c18290a9d3c4674b66c6e53c81cbfea6f32584f6",
+    "../reconcile/Program.cs": "75279d8a6db6e954138c30c89097329ee23b1a30405d352eebe265be0082af05",
+    "observe.mjs": "0dfda68f9c4f0716600d311c069e477967f780bc5b6bf8807b76b00e2806a9f5",
+    "../reconcile/brain.mjs": "e9d5ecc7026324fd9f5e968fb1310549559b8a0bd444ff855a6cd49b0e3f53c3",
+    "job.mjs": "8b203af4cbd40fdf07c6727c3053d8b32093a594f4eb6c0b4acbf623b632a456",
+    "../reconcile/roles.mjs": "eb8c3d2b7c80f8685faf56c0fc4dd0caa23a67d45653363533830dc42ef0cb2a"
+  },
+  "runs": [
+    {
+      "node": false,
+      "results": [
+        {
+          "mode": "proof-first",
+          "initial": {"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "outcomes": [{"actor":"proof","reason":"committed"},{"actor":"timer","reason":"stale"}],
+          "history": [
+            {
+              "seq": 1,
+              "stage": "seed",
+              "actor": "setup",
+              "calls": [
+                {"tick":0,"signal":{"kind":"Timer"},"assembly":"47e6ffd5-d5c2-437b-bfde-3dd30d788617","decision":{"expected":0,"action":"Ask","next":{"revision":1,"phase":"Waiting","operation":null,"wakeAt":null,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},"trace":{"mono":1,"starts":1,"finishes":1,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},"timing":null},
+                {
+                  "tick": 1,
+                  "signal": {"kind":"Approval","subject":"reserve-one","revision":1},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":1,"action":"Schedule","next":{"revision":2,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":251,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":2,"finishes":2,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null
+                },
+                {
+                  "tick": 251,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":2,"action":"Issue","next":{"revision":3,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":551,"attempt":1,"proofRevision":3,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":3,"finishes":3,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":3,"receipt":1,"replay":false}
+                },
+                {
+                  "tick": 551,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":3,"action":"Issue","next":{"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":4,"finishes":4,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":4,"receipt":1,"replay":true}
+                }
+              ]
+            },
+            {"seq":2,"stage":"read","actor":"proof","tick":861,"revision":4},
+            {"seq":3,"stage":"read","actor":"timer","tick":863,"revision":4},
+            {
+              "seq": 4,
+              "stage": "prepared",
+              "actor": "timer",
+              "ready": 873,
+              "tick": 863,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Reconcile","next":{"revision":5,"phase":"Reconciling","operation":"job7/1/reserve-one","wakeAt":1751,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":6,"finishes":5,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[1,0,0,0,0]},
+              "timing": {"enter":2,"begin":3,"openBefore":1,"openAfter":2,"end":5}
+            },
+            {
+              "seq": 5,
+              "stage": "prepared",
+              "actor": "proof",
+              "ready": 876,
+              "tick": 861,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Finish","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":6,"finishes":6,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": {"enter":1,"begin":4,"openBefore":2,"openAfter":1,"end":6}
+            },
+            {"seq":6,"stage":"write","actor":"proof","at":876,"expected":4,"action":"Finish","before":4,"after":5,"changed":1,"reason":"committed"},
+            {"seq":7,"stage":"write","actor":"timer","at":879,"expected":4,"action":"Reconcile","before":5,"after":5,"changed":0,"reason":"stale"},
+            {
+              "seq": 8,
+              "stage": "fresh",
+              "actor": "timer",
+              "tick": 879,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Wait","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":7,"finishes":7,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 9,
+              "stage": "check",
+              "actor": "duplicate",
+              "tick": 892,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Reject","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":8,"finishes":8,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 10,
+              "stage": "check",
+              "actor": "timer",
+              "tick": 901,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Wait","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":9,"finishes":9,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            }
+          ],
+          "state": {"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1},
+          "tool": {"calls":2,"units":1,"receipts":1},
+          "reopened": {"state":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1},"tool":{"calls":2,"units":1,"receipts":1},"entries":10}
+        },
+        {
+          "mode": "timer-first",
+          "initial": {"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "outcomes": [{"actor":"proof","reason":"stale"},{"actor":"timer","reason":"committed"}],
+          "history": [
+            {
+              "seq": 1,
+              "stage": "seed",
+              "actor": "setup",
+              "calls": [
+                {"tick":0,"signal":{"kind":"Timer"},"assembly":"47e6ffd5-d5c2-437b-bfde-3dd30d788617","decision":{"expected":0,"action":"Ask","next":{"revision":1,"phase":"Waiting","operation":null,"wakeAt":null,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},"trace":{"mono":1,"starts":10,"finishes":10,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},"timing":null},
+                {
+                  "tick": 1,
+                  "signal": {"kind":"Approval","subject":"reserve-one","revision":1},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":1,"action":"Schedule","next":{"revision":2,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":251,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":11,"finishes":11,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null
+                },
+                {
+                  "tick": 251,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":2,"action":"Issue","next":{"revision":3,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":551,"attempt":1,"proofRevision":3,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":12,"finishes":12,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":3,"receipt":1,"replay":false}
+                },
+                {
+                  "tick": 551,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":3,"action":"Issue","next":{"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":13,"finishes":13,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":4,"receipt":1,"replay":true}
+                }
+              ]
+            },
+            {"seq":2,"stage":"read","actor":"proof","tick":857,"revision":4},
+            {"seq":3,"stage":"read","actor":"timer","tick":859,"revision":4},
+            {
+              "seq": 4,
+              "stage": "prepared",
+              "actor": "timer",
+              "ready": 868,
+              "tick": 859,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Reconcile","next":{"revision":5,"phase":"Reconciling","operation":"job7/1/reserve-one","wakeAt":1751,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":15,"finishes":14,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[1,0,0,0,0]},
+              "timing": {"enter":8,"begin":9,"openBefore":1,"openAfter":2,"end":11}
+            },
+            {
+              "seq": 5,
+              "stage": "prepared",
+              "actor": "proof",
+              "ready": 870,
+              "tick": 857,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Finish","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":15,"finishes":15,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": {"enter":7,"begin":10,"openBefore":2,"openAfter":1,"end":12}
+            },
+            {"seq":6,"stage":"write","actor":"timer","at":873,"expected":4,"action":"Reconcile","before":4,"after":5,"changed":1,"reason":"committed"},
+            {"seq":7,"stage":"write","actor":"proof","at":875,"expected":4,"action":"Finish","before":5,"after":5,"changed":0,"reason":"stale"},
+            {
+              "seq": 8,
+              "stage": "fresh",
+              "actor": "proof",
+              "tick": 876,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Finish","next":{"revision":6,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":16,"finishes":16,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {"seq":9,"stage":"retry","actor":"proof","at":885,"expected":5,"action":"Finish","before":5,"after":6,"changed":1,"reason":"committed"},
+            {
+              "seq": 10,
+              "stage": "check",
+              "actor": "duplicate",
+              "tick": 891,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":6,"action":"Reject","next":{"revision":6,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":17,"finishes":17,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 11,
+              "stage": "check",
+              "actor": "timer",
+              "tick": 903,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":6,"action":"Wait","next":{"revision":6,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":18,"finishes":18,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            }
+          ],
+          "state": {"revision":6,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1},
+          "tool": {"calls":2,"units":1,"receipts":1},
+          "reopened": {"state":{"revision":6,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1},"tool":{"calls":2,"units":1,"receipts":1},"entries":11}
+        },
+        {
+          "mode": "review-first",
+          "initial": {"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "outcomes": [{"actor":"proof","reason":"stale"},{"actor":"review","reason":"committed"}],
+          "history": [
+            {
+              "seq": 1,
+              "stage": "seed",
+              "actor": "setup",
+              "calls": [
+                {"tick":0,"signal":{"kind":"Timer"},"assembly":"47e6ffd5-d5c2-437b-bfde-3dd30d788617","decision":{"expected":0,"action":"Ask","next":{"revision":1,"phase":"Waiting","operation":null,"wakeAt":null,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},"trace":{"mono":1,"starts":19,"finishes":19,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},"timing":null},
+                {
+                  "tick": 1,
+                  "signal": {"kind":"Approval","subject":"reserve-one","revision":1},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":1,"action":"Schedule","next":{"revision":2,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":251,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":20,"finishes":20,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null
+                },
+                {
+                  "tick": 251,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":2,"action":"Issue","next":{"revision":3,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":551,"attempt":1,"proofRevision":3,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":21,"finishes":21,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":3,"receipt":1,"replay":false}
+                },
+                {
+                  "tick": 551,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":3,"action":"Issue","next":{"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":22,"finishes":22,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":4,"receipt":1,"replay":true}
+                }
+              ]
+            },
+            {"seq":2,"stage":"read","actor":"proof","tick":857,"revision":4},
+            {"seq":3,"stage":"read","actor":"review","tick":860,"revision":4},
+            {
+              "seq": 4,
+              "stage": "prepared",
+              "actor": "review",
+              "ready": 874,
+              "tick": 860,
+              "signal": {"kind":"RequestReview","operation":"job7/1/reserve-one","revision":4},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Stop","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":24,"finishes":23,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[1,0,0,0,0]},
+              "timing": {"enter":14,"begin":15,"openBefore":1,"openAfter":2,"end":17}
+            },
+            {
+              "seq": 5,
+              "stage": "prepared",
+              "actor": "proof",
+              "ready": 876,
+              "tick": 857,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Finish","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":24,"finishes":24,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": {"enter":13,"begin":16,"openBefore":2,"openAfter":1,"end":18}
+            },
+            {"seq":6,"stage":"write","actor":"review","at":878,"expected":4,"action":"Stop","before":4,"after":5,"changed":1,"reason":"committed"},
+            {"seq":7,"stage":"write","actor":"proof","at":883,"expected":4,"action":"Finish","before":5,"after":5,"changed":0,"reason":"stale"},
+            {
+              "seq": 8,
+              "stage": "fresh",
+              "actor": "proof",
+              "tick": 883,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Reject","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":25,"finishes":25,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 9,
+              "stage": "check",
+              "actor": "duplicate",
+              "tick": 896,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Reject","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":26,"finishes":26,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 10,
+              "stage": "check",
+              "actor": "timer",
+              "tick": 903,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Wait","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":27,"finishes":27,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            }
+          ],
+          "state": {"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "tool": {"calls":2,"units":1,"receipts":1},
+          "reopened": {"state":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},"tool":{"calls":2,"units":1,"receipts":1},"entries":10}
+        },
+        {
+          "mode": "early",
+          "initial": {"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "outcomes": [{"actor":"proof","reason":"committed"}],
+          "history": [
+            {
+              "seq": 1,
+              "stage": "seed",
+              "actor": "setup",
+              "calls": [
+                {"tick":0,"signal":{"kind":"Timer"},"assembly":"47e6ffd5-d5c2-437b-bfde-3dd30d788617","decision":{"expected":0,"action":"Ask","next":{"revision":1,"phase":"Waiting","operation":null,"wakeAt":null,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},"trace":{"mono":1,"starts":28,"finishes":28,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},"timing":null},
+                {
+                  "tick": 1,
+                  "signal": {"kind":"Approval","subject":"reserve-one","revision":1},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":1,"action":"Schedule","next":{"revision":2,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":251,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":29,"finishes":29,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null
+                },
+                {
+                  "tick": 251,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":2,"action":"Issue","next":{"revision":3,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":551,"attempt":1,"proofRevision":3,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":30,"finishes":30,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":3,"receipt":1,"replay":false}
+                },
+                {
+                  "tick": 551,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":3,"action":"Issue","next":{"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":31,"finishes":31,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":4,"receipt":1,"replay":true}
+                }
+              ]
+            },
+            {"seq":2,"stage":"read","actor":"proof","tick":853,"revision":4},
+            {
+              "seq": 3,
+              "stage": "prepared",
+              "actor": "proof",
+              "ready": 861,
+              "tick": 853,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Finish","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":32,"finishes":32,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {"seq":4,"stage":"write","actor":"proof","at":861,"expected":4,"action":"Finish","before":4,"after":5,"changed":1,"reason":"committed"},
+            {
+              "seq": 5,
+              "stage": "check",
+              "actor": "duplicate",
+              "tick": 864,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Reject","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":33,"finishes":33,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 6,
+              "stage": "check",
+              "actor": "timer",
+              "tick": 872,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Wait","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":34,"finishes":34,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            }
+          ],
+          "state": {"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1},
+          "tool": {"calls":2,"units":1,"receipts":1},
+          "reopened": {"state":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1},"tool":{"calls":2,"units":1,"receipts":1},"entries":6}
+        },
+        {
+          "mode": "crossing",
+          "initial": {"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "outcomes": [{"actor":"proof","reason":"expired"}],
+          "history": [
+            {
+              "seq": 1,
+              "stage": "seed",
+              "actor": "setup",
+              "calls": [
+                {"tick":0,"signal":{"kind":"Timer"},"assembly":"47e6ffd5-d5c2-437b-bfde-3dd30d788617","decision":{"expected":0,"action":"Ask","next":{"revision":1,"phase":"Waiting","operation":null,"wakeAt":null,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},"trace":{"mono":1,"starts":35,"finishes":35,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},"timing":null},
+                {
+                  "tick": 1,
+                  "signal": {"kind":"Approval","subject":"reserve-one","revision":1},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":1,"action":"Schedule","next":{"revision":2,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":251,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":36,"finishes":36,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null
+                },
+                {
+                  "tick": 251,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":2,"action":"Issue","next":{"revision":3,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":551,"attempt":1,"proofRevision":3,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":37,"finishes":37,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":3,"receipt":1,"replay":false}
+                },
+                {
+                  "tick": 551,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":3,"action":"Issue","next":{"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":38,"finishes":38,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":4,"receipt":1,"replay":true}
+                }
+              ]
+            },
+            {"seq":2,"stage":"read","actor":"proof","tick":854,"revision":4},
+            {
+              "seq": 3,
+              "stage": "prepared",
+              "actor": "proof",
+              "ready": 866,
+              "tick": 854,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Finish","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":39,"finishes":39,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {"seq":4,"stage":"write","actor":"proof","at":4360,"expected":4,"action":"Finish","before":4,"after":4,"changed":0,"reason":"expired"},
+            {
+              "seq": 5,
+              "stage": "fresh",
+              "actor": "proof",
+              "tick": 4362,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Stop","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":40,"finishes":40,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {"seq":6,"stage":"retry","actor":"proof","at":4377,"expected":4,"action":"Stop","before":4,"after":5,"changed":1,"reason":"committed"},
+            {
+              "seq": 7,
+              "stage": "check",
+              "actor": "duplicate",
+              "tick": 4382,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Reject","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":41,"finishes":41,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 8,
+              "stage": "check",
+              "actor": "timer",
+              "tick": 4389,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Wait","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":42,"finishes":42,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            }
+          ],
+          "state": {"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "tool": {"calls":2,"units":1,"receipts":1},
+          "reopened": {"state":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},"tool":{"calls":2,"units":1,"receipts":1},"entries":8}
+        }
+      ]
+    },
+    {
+      "node": true,
+      "results": [
+        {
+          "mode": "proof-first",
+          "initial": {"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "outcomes": [{"actor":"proof","reason":"committed"},{"actor":"timer","reason":"stale"}],
+          "history": [
+            {
+              "seq": 1,
+              "stage": "seed",
+              "actor": "setup",
+              "calls": [
+                {"tick":0,"signal":{"kind":"Timer"},"assembly":"47e6ffd5-d5c2-437b-bfde-3dd30d788617","decision":{"expected":0,"action":"Ask","next":{"revision":1,"phase":"Waiting","operation":null,"wakeAt":null,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},"trace":{"mono":1,"starts":1,"finishes":1,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},"timing":null},
+                {
+                  "tick": 1,
+                  "signal": {"kind":"Approval","subject":"reserve-one","revision":1},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":1,"action":"Schedule","next":{"revision":2,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":251,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":2,"finishes":2,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null
+                },
+                {
+                  "tick": 251,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":2,"action":"Issue","next":{"revision":3,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":551,"attempt":1,"proofRevision":3,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":3,"finishes":3,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":3,"receipt":1,"replay":false}
+                },
+                {
+                  "tick": 551,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":3,"action":"Issue","next":{"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":4,"finishes":4,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":4,"receipt":1,"replay":true}
+                }
+              ]
+            },
+            {"seq":2,"stage":"read","actor":"proof","tick":856,"revision":4},
+            {"seq":3,"stage":"read","actor":"timer","tick":859,"revision":4},
+            {
+              "seq": 4,
+              "stage": "prepared",
+              "actor": "timer",
+              "ready": 869,
+              "tick": 859,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Reconcile","next":{"revision":5,"phase":"Reconciling","operation":"job7/1/reserve-one","wakeAt":1751,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":6,"finishes":5,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[1,0,0,0,0]},
+              "timing": {"enter":2,"begin":3,"openBefore":1,"openAfter":2,"end":5}
+            },
+            {
+              "seq": 5,
+              "stage": "prepared",
+              "actor": "proof",
+              "ready": 871,
+              "tick": 856,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Finish","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":6,"finishes":6,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": {"enter":1,"begin":4,"openBefore":2,"openAfter":1,"end":6}
+            },
+            {"seq":6,"stage":"write","actor":"proof","at":872,"expected":4,"action":"Finish","before":4,"after":5,"changed":1,"reason":"committed"},
+            {"seq":7,"stage":"write","actor":"timer","at":873,"expected":4,"action":"Reconcile","before":5,"after":5,"changed":0,"reason":"stale"},
+            {
+              "seq": 8,
+              "stage": "fresh",
+              "actor": "timer",
+              "tick": 873,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Wait","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":7,"finishes":7,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 9,
+              "stage": "check",
+              "actor": "duplicate",
+              "tick": 887,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Reject","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":8,"finishes":8,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 10,
+              "stage": "check",
+              "actor": "timer",
+              "tick": 894,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Wait","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":9,"finishes":9,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            }
+          ],
+          "state": {"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1},
+          "tool": {"calls":2,"units":1,"receipts":1},
+          "reopened": {"state":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1},"tool":{"calls":2,"units":1,"receipts":1},"entries":10}
+        },
+        {
+          "mode": "timer-first",
+          "initial": {"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "outcomes": [{"actor":"proof","reason":"stale"},{"actor":"timer","reason":"committed"}],
+          "history": [
+            {
+              "seq": 1,
+              "stage": "seed",
+              "actor": "setup",
+              "calls": [
+                {"tick":0,"signal":{"kind":"Timer"},"assembly":"47e6ffd5-d5c2-437b-bfde-3dd30d788617","decision":{"expected":0,"action":"Ask","next":{"revision":1,"phase":"Waiting","operation":null,"wakeAt":null,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},"trace":{"mono":1,"starts":10,"finishes":10,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},"timing":null},
+                {
+                  "tick": 1,
+                  "signal": {"kind":"Approval","subject":"reserve-one","revision":1},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":1,"action":"Schedule","next":{"revision":2,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":251,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":11,"finishes":11,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null
+                },
+                {
+                  "tick": 251,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":2,"action":"Issue","next":{"revision":3,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":551,"attempt":1,"proofRevision":3,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":12,"finishes":12,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":3,"receipt":1,"replay":false}
+                },
+                {
+                  "tick": 551,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":3,"action":"Issue","next":{"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":13,"finishes":13,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":4,"receipt":1,"replay":true}
+                }
+              ]
+            },
+            {"seq":2,"stage":"read","actor":"proof","tick":855,"revision":4},
+            {"seq":3,"stage":"read","actor":"timer","tick":856,"revision":4},
+            {
+              "seq": 4,
+              "stage": "prepared",
+              "actor": "timer",
+              "ready": 865,
+              "tick": 856,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Reconcile","next":{"revision":5,"phase":"Reconciling","operation":"job7/1/reserve-one","wakeAt":1751,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":15,"finishes":14,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[1,0,0,0,0]},
+              "timing": {"enter":8,"begin":9,"openBefore":1,"openAfter":2,"end":11}
+            },
+            {
+              "seq": 5,
+              "stage": "prepared",
+              "actor": "proof",
+              "ready": 867,
+              "tick": 855,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Finish","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":15,"finishes":15,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": {"enter":7,"begin":10,"openBefore":2,"openAfter":1,"end":12}
+            },
+            {"seq":6,"stage":"write","actor":"timer","at":868,"expected":4,"action":"Reconcile","before":4,"after":5,"changed":1,"reason":"committed"},
+            {"seq":7,"stage":"write","actor":"proof","at":870,"expected":4,"action":"Finish","before":5,"after":5,"changed":0,"reason":"stale"},
+            {
+              "seq": 8,
+              "stage": "fresh",
+              "actor": "proof",
+              "tick": 870,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Finish","next":{"revision":6,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":16,"finishes":16,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {"seq":9,"stage":"retry","actor":"proof","at":879,"expected":5,"action":"Finish","before":5,"after":6,"changed":1,"reason":"committed"},
+            {
+              "seq": 10,
+              "stage": "check",
+              "actor": "duplicate",
+              "tick": 882,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":6,"action":"Reject","next":{"revision":6,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":17,"finishes":17,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 11,
+              "stage": "check",
+              "actor": "timer",
+              "tick": 890,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":6,"action":"Wait","next":{"revision":6,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":18,"finishes":18,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            }
+          ],
+          "state": {"revision":6,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1},
+          "tool": {"calls":2,"units":1,"receipts":1},
+          "reopened": {"state":{"revision":6,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1},"tool":{"calls":2,"units":1,"receipts":1},"entries":11}
+        },
+        {
+          "mode": "review-first",
+          "initial": {"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "outcomes": [{"actor":"proof","reason":"stale"},{"actor":"review","reason":"committed"}],
+          "history": [
+            {
+              "seq": 1,
+              "stage": "seed",
+              "actor": "setup",
+              "calls": [
+                {"tick":0,"signal":{"kind":"Timer"},"assembly":"47e6ffd5-d5c2-437b-bfde-3dd30d788617","decision":{"expected":0,"action":"Ask","next":{"revision":1,"phase":"Waiting","operation":null,"wakeAt":null,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},"trace":{"mono":1,"starts":19,"finishes":19,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},"timing":null},
+                {
+                  "tick": 1,
+                  "signal": {"kind":"Approval","subject":"reserve-one","revision":1},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":1,"action":"Schedule","next":{"revision":2,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":251,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":20,"finishes":20,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null
+                },
+                {
+                  "tick": 251,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":2,"action":"Issue","next":{"revision":3,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":551,"attempt":1,"proofRevision":3,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":21,"finishes":21,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":3,"receipt":1,"replay":false}
+                },
+                {
+                  "tick": 551,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":3,"action":"Issue","next":{"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":22,"finishes":22,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":4,"receipt":1,"replay":true}
+                }
+              ]
+            },
+            {"seq":2,"stage":"read","actor":"proof","tick":854,"revision":4},
+            {"seq":3,"stage":"read","actor":"review","tick":856,"revision":4},
+            {
+              "seq": 4,
+              "stage": "prepared",
+              "actor": "review",
+              "ready": 865,
+              "tick": 856,
+              "signal": {"kind":"RequestReview","operation":"job7/1/reserve-one","revision":4},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Stop","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":24,"finishes":23,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[1,0,0,0,0]},
+              "timing": {"enter":14,"begin":15,"openBefore":1,"openAfter":2,"end":17}
+            },
+            {
+              "seq": 5,
+              "stage": "prepared",
+              "actor": "proof",
+              "ready": 867,
+              "tick": 854,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Finish","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":24,"finishes":24,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": {"enter":13,"begin":16,"openBefore":2,"openAfter":1,"end":18}
+            },
+            {"seq":6,"stage":"write","actor":"review","at":868,"expected":4,"action":"Stop","before":4,"after":5,"changed":1,"reason":"committed"},
+            {"seq":7,"stage":"write","actor":"proof","at":869,"expected":4,"action":"Finish","before":5,"after":5,"changed":0,"reason":"stale"},
+            {
+              "seq": 8,
+              "stage": "fresh",
+              "actor": "proof",
+              "tick": 869,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Reject","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":25,"finishes":25,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 9,
+              "stage": "check",
+              "actor": "duplicate",
+              "tick": 880,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Reject","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":26,"finishes":26,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 10,
+              "stage": "check",
+              "actor": "timer",
+              "tick": 887,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Wait","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":27,"finishes":27,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            }
+          ],
+          "state": {"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "tool": {"calls":2,"units":1,"receipts":1},
+          "reopened": {"state":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},"tool":{"calls":2,"units":1,"receipts":1},"entries":10}
+        },
+        {
+          "mode": "early",
+          "initial": {"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "outcomes": [{"actor":"proof","reason":"committed"}],
+          "history": [
+            {
+              "seq": 1,
+              "stage": "seed",
+              "actor": "setup",
+              "calls": [
+                {"tick":0,"signal":{"kind":"Timer"},"assembly":"47e6ffd5-d5c2-437b-bfde-3dd30d788617","decision":{"expected":0,"action":"Ask","next":{"revision":1,"phase":"Waiting","operation":null,"wakeAt":null,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},"trace":{"mono":1,"starts":28,"finishes":28,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},"timing":null},
+                {
+                  "tick": 1,
+                  "signal": {"kind":"Approval","subject":"reserve-one","revision":1},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":1,"action":"Schedule","next":{"revision":2,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":251,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":29,"finishes":29,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null
+                },
+                {
+                  "tick": 251,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":2,"action":"Issue","next":{"revision":3,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":551,"attempt":1,"proofRevision":3,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":30,"finishes":30,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":3,"receipt":1,"replay":false}
+                },
+                {
+                  "tick": 551,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":3,"action":"Issue","next":{"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":31,"finishes":31,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":4,"receipt":1,"replay":true}
+                }
+              ]
+            },
+            {"seq":2,"stage":"read","actor":"proof","tick":856,"revision":4},
+            {
+              "seq": 3,
+              "stage": "prepared",
+              "actor": "proof",
+              "ready": 864,
+              "tick": 856,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Finish","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":32,"finishes":32,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {"seq":4,"stage":"write","actor":"proof","at":864,"expected":4,"action":"Finish","before":4,"after":5,"changed":1,"reason":"committed"},
+            {
+              "seq": 5,
+              "stage": "check",
+              "actor": "duplicate",
+              "tick": 867,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Reject","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":33,"finishes":33,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 6,
+              "stage": "check",
+              "actor": "timer",
+              "tick": 874,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Wait","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":34,"finishes":34,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            }
+          ],
+          "state": {"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1},
+          "tool": {"calls":2,"units":1,"receipts":1},
+          "reopened": {"state":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1},"tool":{"calls":2,"units":1,"receipts":1},"entries":6}
+        },
+        {
+          "mode": "crossing",
+          "initial": {"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "outcomes": [{"actor":"proof","reason":"expired"}],
+          "history": [
+            {
+              "seq": 1,
+              "stage": "seed",
+              "actor": "setup",
+              "calls": [
+                {"tick":0,"signal":{"kind":"Timer"},"assembly":"47e6ffd5-d5c2-437b-bfde-3dd30d788617","decision":{"expected":0,"action":"Ask","next":{"revision":1,"phase":"Waiting","operation":null,"wakeAt":null,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},"trace":{"mono":1,"starts":35,"finishes":35,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},"timing":null},
+                {
+                  "tick": 1,
+                  "signal": {"kind":"Approval","subject":"reserve-one","revision":1},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":1,"action":"Schedule","next":{"revision":2,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":251,"attempt":0,"proofRevision":null,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":36,"finishes":36,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null
+                },
+                {
+                  "tick": 251,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":2,"action":"Issue","next":{"revision":3,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":551,"attempt":1,"proofRevision":3,"deadline":null,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":37,"finishes":37,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":3,"receipt":1,"replay":false}
+                },
+                {
+                  "tick": 551,
+                  "signal": {"kind":"Timer"},
+                  "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+                  "decision": {"expected":3,"action":"Issue","next":{"revision":4,"phase":"Pending","operation":"job7/1/reserve-one","wakeAt":851,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+                  "trace": {"mono":1,"starts":38,"finishes":38,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+                  "timing": null,
+                  "tool": {"revision":4,"receipt":1,"replay":true}
+                }
+              ]
+            },
+            {"seq":2,"stage":"read","actor":"proof","tick":853,"revision":4},
+            {
+              "seq": 3,
+              "stage": "prepared",
+              "actor": "proof",
+              "ready": 862,
+              "tick": 853,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Finish","next":{"revision":5,"phase":"Done","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":1}},
+              "trace": {"mono":1,"starts":39,"finishes":39,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {"seq":4,"stage":"write","actor":"proof","at":4352,"expected":4,"action":"Finish","before":4,"after":4,"changed":0,"reason":"expired"},
+            {
+              "seq": 5,
+              "stage": "fresh",
+              "actor": "proof",
+              "tick": 4352,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":4,"action":"Stop","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":40,"finishes":40,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {"seq":6,"stage":"retry","actor":"proof","at":4363,"expected":4,"action":"Stop","before":4,"after":5,"changed":1,"reason":"committed"},
+            {
+              "seq": 7,
+              "stage": "check",
+              "actor": "duplicate",
+              "tick": 4368,
+              "signal": {"kind":"Acknowledged","operation":"job7/1/reserve-one","revision":4,"receipt":1},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Reject","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":41,"finishes":41,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            },
+            {
+              "seq": 8,
+              "stage": "check",
+              "actor": "timer",
+              "tick": 4374,
+              "signal": {"kind":"Timer"},
+              "assembly": "47e6ffd5-d5c2-437b-bfde-3dd30d788617",
+              "decision": {"expected":5,"action":"Wait","next":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null}},
+              "trace": {"mono":1,"starts":42,"finishes":42,"retired":0,"timeouts":0,"transport":"base64-v1","pending":[0,0,0,0,0]},
+              "timing": null
+            }
+          ],
+          "state": {"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},
+          "tool": {"calls":2,"units":1,"receipts":1},
+          "reopened": {"state":{"revision":5,"phase":"Review","operation":"job7/1/reserve-one","wakeAt":null,"attempt":2,"proofRevision":4,"deadline":4251,"lookupStarted":false,"receipt":null},"tool":{"calls":2,"units":1,"receipts":1},"entries":8}
+        }
+      ]
+    }
+  ]
+}

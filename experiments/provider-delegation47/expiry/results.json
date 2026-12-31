@@ -1,0 +1,156 @@
+{
+  "version": "workerd 2026-12-17",
+  "sources": {"worker.mjs":"f116c0a2c9a795db4f6ac9c1afd4d5d008cb018e1eb876dea0ce909dcaf60408","run.mjs":"9a7dfd29ec4ead3dd1bccf0a98a06118edb670e092438f1511886d02be9d5210","check.mjs":"ab432413e0200b73e6a4ae56305bbba33ef94c2a606aabec3ef270ef31bc1d70"},
+  "trials": [
+    {
+      "spec": {"date":"2026-01-01","flags":[],"preserve":true},
+      "restart": false,
+      "replaced": false,
+      "due": 2351,
+      "readyAt": 1000,
+      "observeAt": 3254,
+      "modes": [
+        {"mode":"keep","armed":{"generation":1,"token":1,"alarm":2351,"wake":null},"after":{"generation":1,"token":1,"alarm":2351,"wake":null},"ready":{"generation":1,"token":1,"alarm":2351,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":{"count":1,"generation":1,"token":1,"at":2359,"retryCount":0,"isRetry":false}}},
+        {"mode":"cancel","armed":{"generation":1,"token":1,"alarm":2351,"wake":null},"after":{"generation":1,"token":1,"alarm":null,"wake":null},"ready":{"generation":1,"token":1,"alarm":null,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":null}},
+        {"mode":"erase","armed":{"generation":1,"token":1,"alarm":2351,"wake":null},"after":{"generation":null,"token":null,"alarm":2351,"wake":null},"ready":{"generation":null,"token":null,"alarm":2351,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":{"count":1,"generation":null,"token":null,"at":2357,"retryCount":0,"isRetry":false}}},
+        {"mode":"clear","armed":{"generation":1,"token":1,"alarm":2351,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"reuse","armed":{"generation":1,"token":1,"alarm":2351,"wake":null},"after":{"generation":null,"token":null,"alarm":2351,"wake":null},"ready":{"generation":2,"token":2,"alarm":2351,"wake":null},"observed":{"generation":2,"token":2,"alarm":null,"wake":{"count":1,"generation":2,"token":2,"at":2359,"retryCount":0,"isRetry":false}}}
+      ]
+    },
+    {
+      "spec": {"date":"2026-01-01","flags":[],"preserve":true},
+      "restart": true,
+      "replaced": true,
+      "due": 4745,
+      "readyAt": 3450,
+      "observeAt": 5646,
+      "modes": [
+        {"mode":"keep","armed":{"generation":1,"token":1,"alarm":4745,"wake":null},"after":{"generation":1,"token":1,"alarm":4745,"wake":null},"ready":{"generation":1,"token":1,"alarm":4745,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":{"count":1,"generation":1,"token":1,"at":4756,"retryCount":0,"isRetry":false}}},
+        {"mode":"cancel","armed":{"generation":1,"token":1,"alarm":4745,"wake":null},"after":{"generation":1,"token":1,"alarm":null,"wake":null},"ready":{"generation":1,"token":1,"alarm":null,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":null}},
+        {"mode":"erase","armed":{"generation":1,"token":1,"alarm":4745,"wake":null},"after":{"generation":null,"token":null,"alarm":4745,"wake":null},"ready":{"generation":null,"token":null,"alarm":4745,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":{"count":1,"generation":null,"token":null,"at":4755,"retryCount":0,"isRetry":false}}},
+        {"mode":"clear","armed":{"generation":1,"token":1,"alarm":4745,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"reuse","armed":{"generation":1,"token":1,"alarm":4745,"wake":null},"after":{"generation":null,"token":null,"alarm":4745,"wake":null},"ready":{"generation":2,"token":2,"alarm":4745,"wake":null},"observed":{"generation":2,"token":2,"alarm":null,"wake":{"count":1,"generation":2,"token":2,"at":4756,"retryCount":0,"isRetry":false}}}
+      ]
+    },
+    {
+      "spec": {"date":"2026-01-01","flags":["delete_all_deletes_alarm"],"preserve":false},
+      "restart": false,
+      "replaced": false,
+      "due": 7107,
+      "readyAt": 5720,
+      "observeAt": 8008,
+      "modes": [
+        {"mode":"keep","armed":{"generation":1,"token":1,"alarm":7107,"wake":null},"after":{"generation":1,"token":1,"alarm":7107,"wake":null},"ready":{"generation":1,"token":1,"alarm":7107,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":{"count":1,"generation":1,"token":1,"at":7108,"retryCount":0,"isRetry":false}}},
+        {"mode":"cancel","armed":{"generation":1,"token":1,"alarm":7107,"wake":null},"after":{"generation":1,"token":1,"alarm":null,"wake":null},"ready":{"generation":1,"token":1,"alarm":null,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":null}},
+        {"mode":"erase","armed":{"generation":1,"token":1,"alarm":7107,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"clear","armed":{"generation":1,"token":1,"alarm":7107,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"reuse","armed":{"generation":1,"token":1,"alarm":7107,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":2,"token":2,"alarm":null,"wake":null},"observed":{"generation":2,"token":2,"alarm":null,"wake":null}}
+      ]
+    },
+    {
+      "spec": {"date":"2026-01-01","flags":["delete_all_deletes_alarm"],"preserve":false},
+      "restart": true,
+      "replaced": true,
+      "due": 9482,
+      "readyAt": 8137,
+      "observeAt": 10384,
+      "modes": [
+        {"mode":"keep","armed":{"generation":1,"token":1,"alarm":9482,"wake":null},"after":{"generation":1,"token":1,"alarm":9482,"wake":null},"ready":{"generation":1,"token":1,"alarm":9482,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":{"count":1,"generation":1,"token":1,"at":9484,"retryCount":0,"isRetry":false}}},
+        {"mode":"cancel","armed":{"generation":1,"token":1,"alarm":9482,"wake":null},"after":{"generation":1,"token":1,"alarm":null,"wake":null},"ready":{"generation":1,"token":1,"alarm":null,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":null}},
+        {"mode":"erase","armed":{"generation":1,"token":1,"alarm":9482,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"clear","armed":{"generation":1,"token":1,"alarm":9482,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"reuse","armed":{"generation":1,"token":1,"alarm":9482,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":2,"token":2,"alarm":null,"wake":null},"observed":{"generation":2,"token":2,"alarm":null,"wake":null}}
+      ]
+    },
+    {
+      "spec": {"date":"2026-02-23","flags":[],"preserve":true},
+      "restart": false,
+      "replaced": false,
+      "due": 11855,
+      "readyAt": 10478,
+      "observeAt": 12762,
+      "modes": [
+        {"mode":"keep","armed":{"generation":1,"token":1,"alarm":11855,"wake":null},"after":{"generation":1,"token":1,"alarm":11855,"wake":null},"ready":{"generation":1,"token":1,"alarm":11855,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":{"count":1,"generation":1,"token":1,"at":11868,"retryCount":0,"isRetry":false}}},
+        {"mode":"cancel","armed":{"generation":1,"token":1,"alarm":11855,"wake":null},"after":{"generation":1,"token":1,"alarm":null,"wake":null},"ready":{"generation":1,"token":1,"alarm":null,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":null}},
+        {"mode":"erase","armed":{"generation":1,"token":1,"alarm":11855,"wake":null},"after":{"generation":null,"token":null,"alarm":11855,"wake":null},"ready":{"generation":null,"token":null,"alarm":11855,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":{"count":1,"generation":null,"token":null,"at":11865,"retryCount":0,"isRetry":false}}},
+        {"mode":"clear","armed":{"generation":1,"token":1,"alarm":11855,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"reuse","armed":{"generation":1,"token":1,"alarm":11855,"wake":null},"after":{"generation":null,"token":null,"alarm":11855,"wake":null},"ready":{"generation":2,"token":2,"alarm":11855,"wake":null},"observed":{"generation":2,"token":2,"alarm":null,"wake":{"count":1,"generation":2,"token":2,"at":11865,"retryCount":0,"isRetry":false}}}
+      ]
+    },
+    {
+      "spec": {"date":"2026-02-23","flags":[],"preserve":true},
+      "restart": true,
+      "replaced": true,
+      "due": 14243,
+      "readyAt": 12909,
+      "observeAt": 15145,
+      "modes": [
+        {"mode":"keep","armed":{"generation":1,"token":1,"alarm":14243,"wake":null},"after":{"generation":1,"token":1,"alarm":14243,"wake":null},"ready":{"generation":1,"token":1,"alarm":14243,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":{"count":1,"generation":1,"token":1,"at":14256,"retryCount":0,"isRetry":false}}},
+        {"mode":"cancel","armed":{"generation":1,"token":1,"alarm":14243,"wake":null},"after":{"generation":1,"token":1,"alarm":null,"wake":null},"ready":{"generation":1,"token":1,"alarm":null,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":null}},
+        {"mode":"erase","armed":{"generation":1,"token":1,"alarm":14243,"wake":null},"after":{"generation":null,"token":null,"alarm":14243,"wake":null},"ready":{"generation":null,"token":null,"alarm":14243,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":{"count":1,"generation":null,"token":null,"at":14255,"retryCount":0,"isRetry":false}}},
+        {"mode":"clear","armed":{"generation":1,"token":1,"alarm":14243,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"reuse","armed":{"generation":1,"token":1,"alarm":14243,"wake":null},"after":{"generation":null,"token":null,"alarm":14243,"wake":null},"ready":{"generation":2,"token":2,"alarm":14243,"wake":null},"observed":{"generation":2,"token":2,"alarm":null,"wake":{"count":1,"generation":2,"token":2,"at":14255,"retryCount":0,"isRetry":false}}}
+      ]
+    },
+    {
+      "spec": {"date":"2026-02-24","flags":[],"preserve":false},
+      "restart": false,
+      "replaced": false,
+      "due": 16595,
+      "readyAt": 15206,
+      "observeAt": 17496,
+      "modes": [
+        {"mode":"keep","armed":{"generation":1,"token":1,"alarm":16595,"wake":null},"after":{"generation":1,"token":1,"alarm":16595,"wake":null},"ready":{"generation":1,"token":1,"alarm":16595,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":{"count":1,"generation":1,"token":1,"at":16599,"retryCount":0,"isRetry":false}}},
+        {"mode":"cancel","armed":{"generation":1,"token":1,"alarm":16595,"wake":null},"after":{"generation":1,"token":1,"alarm":null,"wake":null},"ready":{"generation":1,"token":1,"alarm":null,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":null}},
+        {"mode":"erase","armed":{"generation":1,"token":1,"alarm":16595,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"clear","armed":{"generation":1,"token":1,"alarm":16595,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"reuse","armed":{"generation":1,"token":1,"alarm":16595,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":2,"token":2,"alarm":null,"wake":null},"observed":{"generation":2,"token":2,"alarm":null,"wake":null}}
+      ]
+    },
+    {
+      "spec": {"date":"2026-02-24","flags":[],"preserve":false},
+      "restart": true,
+      "replaced": true,
+      "due": 18978,
+      "readyAt": 17705,
+      "observeAt": 19881,
+      "modes": [
+        {"mode":"keep","armed":{"generation":1,"token":1,"alarm":18978,"wake":null},"after":{"generation":1,"token":1,"alarm":18978,"wake":null},"ready":{"generation":1,"token":1,"alarm":18978,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":{"count":1,"generation":1,"token":1,"at":18994,"retryCount":0,"isRetry":false}}},
+        {"mode":"cancel","armed":{"generation":1,"token":1,"alarm":18978,"wake":null},"after":{"generation":1,"token":1,"alarm":null,"wake":null},"ready":{"generation":1,"token":1,"alarm":null,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":null}},
+        {"mode":"erase","armed":{"generation":1,"token":1,"alarm":18978,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"clear","armed":{"generation":1,"token":1,"alarm":18978,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"reuse","armed":{"generation":1,"token":1,"alarm":18978,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":2,"token":2,"alarm":null,"wake":null},"observed":{"generation":2,"token":2,"alarm":null,"wake":null}}
+      ]
+    },
+    {
+      "spec": {"date":"2026-02-24","flags":["delete_all_preserves_alarm"],"preserve":true},
+      "restart": false,
+      "replaced": false,
+      "due": 21377,
+      "readyAt": 19991,
+      "observeAt": 22278,
+      "modes": [
+        {"mode":"keep","armed":{"generation":1,"token":1,"alarm":21377,"wake":null},"after":{"generation":1,"token":1,"alarm":21377,"wake":null},"ready":{"generation":1,"token":1,"alarm":21377,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":{"count":1,"generation":1,"token":1,"at":21380,"retryCount":0,"isRetry":false}}},
+        {"mode":"cancel","armed":{"generation":1,"token":1,"alarm":21377,"wake":null},"after":{"generation":1,"token":1,"alarm":null,"wake":null},"ready":{"generation":1,"token":1,"alarm":null,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":null}},
+        {"mode":"erase","armed":{"generation":1,"token":1,"alarm":21377,"wake":null},"after":{"generation":null,"token":null,"alarm":21377,"wake":null},"ready":{"generation":null,"token":null,"alarm":21377,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":{"count":1,"generation":null,"token":null,"at":21379,"retryCount":0,"isRetry":false}}},
+        {"mode":"clear","armed":{"generation":1,"token":1,"alarm":21377,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"reuse","armed":{"generation":1,"token":1,"alarm":21377,"wake":null},"after":{"generation":null,"token":null,"alarm":21377,"wake":null},"ready":{"generation":2,"token":2,"alarm":21377,"wake":null},"observed":{"generation":2,"token":2,"alarm":null,"wake":{"count":1,"generation":2,"token":2,"at":21380,"retryCount":0,"isRetry":false}}}
+      ]
+    },
+    {
+      "spec": {"date":"2026-02-24","flags":["delete_all_preserves_alarm"],"preserve":true},
+      "restart": true,
+      "replaced": true,
+      "due": 23726,
+      "readyAt": 22402,
+      "observeAt": 24628,
+      "modes": [
+        {"mode":"keep","armed":{"generation":1,"token":1,"alarm":23726,"wake":null},"after":{"generation":1,"token":1,"alarm":23726,"wake":null},"ready":{"generation":1,"token":1,"alarm":23726,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":{"count":1,"generation":1,"token":1,"at":23740,"retryCount":0,"isRetry":false}}},
+        {"mode":"cancel","armed":{"generation":1,"token":1,"alarm":23726,"wake":null},"after":{"generation":1,"token":1,"alarm":null,"wake":null},"ready":{"generation":1,"token":1,"alarm":null,"wake":null},"observed":{"generation":1,"token":1,"alarm":null,"wake":null}},
+        {"mode":"erase","armed":{"generation":1,"token":1,"alarm":23726,"wake":null},"after":{"generation":null,"token":null,"alarm":23726,"wake":null},"ready":{"generation":null,"token":null,"alarm":23726,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":{"count":1,"generation":null,"token":null,"at":23739,"retryCount":0,"isRetry":false}}},
+        {"mode":"clear","armed":{"generation":1,"token":1,"alarm":23726,"wake":null},"after":{"generation":null,"token":null,"alarm":null,"wake":null},"ready":{"generation":null,"token":null,"alarm":null,"wake":null},"observed":{"generation":null,"token":null,"alarm":null,"wake":null}},
+        {"mode":"reuse","armed":{"generation":1,"token":1,"alarm":23726,"wake":null},"after":{"generation":null,"token":null,"alarm":23726,"wake":null},"ready":{"generation":2,"token":2,"alarm":23726,"wake":null},"observed":{"generation":2,"token":2,"alarm":null,"wake":{"count":1,"generation":2,"token":2,"at":23740,"retryCount":0,"isRetry":false}}}
+      ]
+    }
+  ]
+}

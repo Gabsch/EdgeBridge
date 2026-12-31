@@ -1,0 +1,24 @@
+{
+  "version": "SDK 10.0.405 / Mono 10.0.16",
+  "packageVersion": "0.4.0-alpha.2",
+  "main": "ReaderCheck.Worker",
+  "compatibilityDate": "2026-01-01",
+  "compatibilityFlags": ["new_module_registry","enable_request_signal"],
+  "files": [
+    {"name":"index.js","sha256":"ad458cc3e041e7e17e2dca10440c93a3f3c70a0a33487516821ddc066aa070bf","bytes":292},
+    {"name":"app.mjs","sha256":"ced0e81a9a15967b87ef66782caf4d792e6d53f4215464c92050d85dcc7412e5","bytes":5261},
+    {"name":"outbound.mjs","sha256":"00f8cf9d75c0035a067990ffda0da8852e50dbd10d0763e560791a876a1254c5","bytes":6829},
+    {"name":"dotnet.js","sha256":"3b7d1387eb804a848fd911cb91d5eb9eb60bf7c4749924bcd571646169ba7799","bytes":59669},
+    {"name":"dotnet.runtime.l54crp4aof.js","sha256":"095f75b34aab81e457e98409b5931cdd302395950760916f5cf126bf69c88231","bytes":198031},
+    {"name":"dotnet.native.bbiwzaak48.js","sha256":"49d0e5bc4bbc7348871b198babcec5ef6f7f6ff655e0c5ec46260f101787ba02","bytes":145050},
+    {"name":"mono.wasm","sha256":"27d20b204f83228937660f3c9339246dccd5fedcd2ccdc807bba00ccd985bc18","bytes":3002854},
+    {"name":"assemblies.js","sha256":"32593db2d0392d0cbeb43dd30a30e410a1aec449f6739721d5853fd5f0d36eb9","bytes":6741322},
+    {"name":"load.mjs","sha256":"c2e64da22a2e92f71ad8b7e61e6682aad182760850fb569f4d80f2b051467416","bytes":1067},
+    {"name":"precompiled.mjs","sha256":"5ef1624567ca6b304c48479266e37f97d70cdb366ccf11a60a43cb761b1a0dbc","bytes":770},
+    {"name":"dispatch.mjs","sha256":"1bccc98bb80b2829c0a41948c6ec996be1d313b57178cc60c915dc1bd684d0ab","bytes":7869},
+    {"name":"startup.mjs","sha256":"7b07b92ce2937e2968a792c48b3633d73bec606e1a1865c60450da4f7ed6c851","bytes":2191},
+    {"name":"mono-wakes.mjs","sha256":"4444d127d9160dbe1381c3a8cce38904c5b8b0d7180f235982c3696c75cd3a64","bytes":2329},
+    {"name":"http.mjs","sha256":"5e9b68f45811676b2c5812e54c5a7ef7a9ccd57e768197ba4725f40b924b40ab","bytes":11886},
+    {"name":"worker-host.mjs","sha256":"0177f945603632f2abc17b2a2aa31f336075184852c542364a16ae7522b2431c","bytes":1798}
+  ]
+}
