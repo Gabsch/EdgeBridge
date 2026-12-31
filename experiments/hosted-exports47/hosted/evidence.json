@@ -1,0 +1,594 @@
+{
+  "provider": "Cloudflare Workers",
+  "entry": "scheduled",
+  "source": "d72ad421059ff41e83bc316c015381cfd292b53d",
+  "date": "2026-01-01",
+  "flags": [
+    "new_module_registry",
+    "enable_request_signal"
+  ],
+  "moduleHashes": {
+    "origin": {
+      "source.mjs": "5a7ad61fd55eff835a8d39b99706eefc1156ca58376ece9fdee1d8957fda509c"
+    },
+    "app": {
+      "entry.mjs": "bfbf9c7bc96e46877d9d10c978b174501d89cc96ea190537bae95c4d1b677742",
+      "reader.mjs": "142169b20a8a882c15ea816d6e45043a2e75e04d968d15827758b9da1a013475",
+      "ordinary.mjs": "e9331eee1f1c8d2cefaa3edf8e238d9f25b7d6c1e36c4bdf8e3bf339c253f07d",
+      "cases.mjs": "1d9d29dc192b5ff81214a18fb1fe081d7fa91a08187770fe63010ca8707afa8a",
+      "base-cases.mjs": "3bcdec2c3fa9d6c474d5db54eab8b7881ffce00b9bb50fcb92e0b34f52c502b4",
+      "index.js": "ad458cc3e041e7e17e2dca10440c93a3f3c70a0a33487516821ddc066aa070bf",
+      "app.mjs": "ced0e81a9a15967b87ef66782caf4d792e6d53f4215464c92050d85dcc7412e5",
+      "outbound.mjs": "00f8cf9d75c0035a067990ffda0da8852e50dbd10d0763e560791a876a1254c5",
+      "dotnet.js": "6d207c452acdc573a33e94f43ecca13a1fd80d1b0e2342d2f59276174673d04b",
+      "dotnet.runtime.l54crp4aof.js": "095f75b34aab81e457e98409b5931cdd302395950760916f5cf126bf69c88231",
+      "dotnet.native.bbiwzaak48.js": "49d0e5bc4bbc7348871b198babcec5ef6f7f6ff655e0c5ec46260f101787ba02",
+      "mono.wasm": "27d20b204f83228937660f3c9339246dccd5fedcd2ccdc807bba00ccd985bc18",
+      "assemblies.js": "27e317779f8a772799b95422ad366144a6f236fdd9a1f308ce46c54bb4e86896",
+      "load.mjs": "c2e64da22a2e92f71ad8b7e61e6682aad182760850fb569f4d80f2b051467416",
+      "precompiled.mjs": "5ef1624567ca6b304c48479266e37f97d70cdb366ccf11a60a43cb761b1a0dbc",
+      "dispatch.mjs": "1bccc98bb80b2829c0a41948c6ec996be1d313b57178cc60c915dc1bd684d0ab",
+      "startup.mjs": "7b07b92ce2937e2968a792c48b3633d73bec606e1a1865c60450da4f7ed6c851",
+      "mono-wakes.mjs": "4444d127d9160dbe1381c3a8cce38904c5b8b0d7180f235982c3696c75cd3a64",
+      "http.mjs": "5e9b68f45811676b2c5812e54c5a7ef7a9ccd57e768197ba4725f40b924b40ab",
+      "worker-host.mjs": "0177f945603632f2abc17b2a2aa31f336075184852c542364a16ae7522b2431c"
+    },
+    "producer": {
+      "source.mjs": "50d8e9814f3353d657aa17d92c39d505369b7788d5e85e2750c45482eb1b7790"
+    },
+    "pressure": {
+      "entry.mjs": "af32f874a9f85f928be7f6727eaaa6bc7d848ee64853f7e7b0cb33909a517dbf",
+      "scenario.mjs": "dd1a059ed4c92b332cf6bceafa37f0b2639e146ebd57da115109d293ed54fd0a",
+      "index.js": "ad458cc3e041e7e17e2dca10440c93a3f3c70a0a33487516821ddc066aa070bf",
+      "app.mjs": "ced0e81a9a15967b87ef66782caf4d792e6d53f4215464c92050d85dcc7412e5",
+      "outbound.mjs": "00f8cf9d75c0035a067990ffda0da8852e50dbd10d0763e560791a876a1254c5",
+      "dotnet.js": "6d207c452acdc573a33e94f43ecca13a1fd80d1b0e2342d2f59276174673d04b",
+      "dotnet.runtime.l54crp4aof.js": "095f75b34aab81e457e98409b5931cdd302395950760916f5cf126bf69c88231",
+      "dotnet.native.bbiwzaak48.js": "49d0e5bc4bbc7348871b198babcec5ef6f7f6ff655e0c5ec46260f101787ba02",
+      "mono.wasm": "27d20b204f83228937660f3c9339246dccd5fedcd2ccdc807bba00ccd985bc18",
+      "assemblies.js": "27e317779f8a772799b95422ad366144a6f236fdd9a1f308ce46c54bb4e86896",
+      "load.mjs": "c2e64da22a2e92f71ad8b7e61e6682aad182760850fb569f4d80f2b051467416",
+      "precompiled.mjs": "5ef1624567ca6b304c48479266e37f97d70cdb366ccf11a60a43cb761b1a0dbc",
+      "dispatch.mjs": "1bccc98bb80b2829c0a41948c6ec996be1d313b57178cc60c915dc1bd684d0ab",
+      "startup.mjs": "7b07b92ce2937e2968a792c48b3633d73bec606e1a1865c60450da4f7ed6c851",
+      "mono-wakes.mjs": "4444d127d9160dbe1381c3a8cce38904c5b8b0d7180f235982c3696c75cd3a64",
+      "http.mjs": "5e9b68f45811676b2c5812e54c5a7ef7a9ccd57e768197ba4725f40b924b40ab",
+      "worker-host.mjs": "0177f945603632f2abc17b2a2aa31f336075184852c542364a16ae7522b2431c"
+    },
+    "caller": {
+      "dispatch.mjs": "b4734c55e5b2fb82f39da3d0592b6b8748abc7a646958305a6888b3e1adbf010",
+      "caller.mjs": "d2109e7c52da079fa83986ba429f79f45f86945d7917d25d93a24ee3c09996d9",
+      "plan.mjs": "a68f0938e65bf6a4bcad8a2c94c410fe820f9b4a722bd76c180012c327117dd9",
+      "wave.mjs": "f83d0770413d2c044fa516ba2587468b44168e3a2e5b50beab96ac5627681380"
+    }
+  },
+  "schedule": [
+    {
+      "phase": 0,
+      "offsetMs": 25000,
+      "eventLagMs": 850
+    },
+    {
+      "phase": 1,
+      "offsetMs": 25000,
+      "eventLagMs": 714
+    },
+    {
+      "phase": 2,
+      "offsetMs": 25000,
+      "eventLagMs": 840
+    },
+    {
+      "phase": 3,
+      "offsetMs": 25000,
+      "eventLagMs": 818
+    },
+    {
+      "phase": 4,
+      "offsetMs": 25000,
+      "eventLagMs": 786
+    },
+    {
+      "phase": 5,
+      "offsetMs": 25000,
+      "eventLagMs": 753
+    },
+    {
+      "phase": 6,
+      "offsetMs": 25000,
+      "eventLagMs": 706
+    },
+    {
+      "phase": 7,
+      "offsetMs": 25000,
+      "eventLagMs": 697
+    },
+    {
+      "phase": 8,
+      "offsetMs": 25000,
+      "eventLagMs": 699
+    }
+  ],
+  "waves": [
+    {
+      "phase": 0,
+      "rows": [
+        [0, 0, 0, 0, 200, 860, 860, 860, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 1, 1, 1, 0, 200, -1, 0, 0],
+        [0, 1, 3, 1, 200, 45, 45, 47, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 2, 2, 1, 1, 204, -1, 0, 0],
+        [0, 2, 2, 1, 200, 13, 14, 14, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 3, 3, 1, 1, 204, -1, 0, 0],
+        [0, 3, 1, 1, 200, 173, 173, 173, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 4, 4, 27, 1, 200, 1340624, 262144, 8],
+        [0, 4, 0, 1, 200, 229, 230, 230, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 5, 5, 135, 1, 200, 1329224, 262144, 64],
+        [0, 5, 0, 1, 200, 219, 219, 220, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 6, 6, 136, 1, 200, 1329328, 262144, 64],
+        [0, 6, 1, 1, 200, 85, 85, 89, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 7, 7, 24, 1, 200, 1254888, 262144, 8],
+        [0, 7, 3, 1, 200, 12, 13, 14, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 8, 8, 1, 1, 204, -1, 0, 0],
+        [0, 8, 2, 1, 200, 12, 13, 14, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 9, 9, 1, 1, 204, -1, 0, 0],
+        [0, 9, 1, 1, 200, 79, 80, 80, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 10, 10, 23, 1, 200, 1254248, 262144, 8],
+        [0, 10, 2, 1, 200, 17, 18, 18, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 11, 11, 1, 1, 204, -1, 0, 0],
+        [0, 11, 0, 1, 200, 218, 220, 220, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 12, 12, 143, 1, 200, 1323720, 262144, 64],
+        [0, 12, 3, 1, 200, 9, 10, 12, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 13, 13, 1, 1, 204, -1, 0, 0],
+        [0, 13, 0, 0, 200, 7, 7, 7, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 14, 14, 1, 0, 200, -1, 0, 0]
+      ]
+    },
+    {
+      "phase": 1,
+      "rows": [
+        [1, 0, 0, 0, 200, 832, 832, 832, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 1, 1, 1, 0, 200, -1, 0, 0],
+        [1, 1, 3, 2, 200, 44, 44, 48, 1, 262144, 1, 256, 262144, 2, 1, 0, 1, 1, 2, 2, 1, 1, 204, -1, 0, 0],
+        [1, 2, 2, 2, 200, 28, 29, 29, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 3, 3, 1, 1, 204, -1, 0, 0],
+        [1, 3, 1, 2, 200, 709, 709, 709, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 4, 4, 527, 1, 200, 1708592, 262144, 256],
+        [1, 4, 0, 2, 200, 643, 644, 645, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 5, 5, 522, 1, 200, 1602272, 262144, 256],
+        [1, 5, 0, 2, 200, 642, 643, 647, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 6, 6, 525, 1, 200, 1562152, 262144, 256],
+        [1, 6, 1, 2, 200, 628, 628, 629, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 7, 7, 526, 1, 200, 1550672, 262144, 256],
+        [1, 7, 3, 2, 200, 13, 13, 18, 1, 262144, 1, 256, 262144, 2, 1, 0, 1, 1, 8, 8, 1, 1, 204, -1, 0, 0],
+        [1, 8, 2, 2, 200, 21, 21, 22, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 9, 9, 1, 1, 204, -1, 0, 0],
+        [1, 9, 1, 2, 200, 622, 622, 623, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 10, 10, 523, 1, 200, 1472008, 262144, 256],
+        [1, 10, 2, 2, 200, 26, 27, 27, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 11, 11, 1, 1, 204, -1, 0, 0],
+        [1, 11, 0, 2, 200, 634, 634, 635, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 12, 12, 526, 1, 200, 1472320, 262144, 256],
+        [1, 12, 3, 2, 200, 17, 17, 22, 1, 262144, 1, 256, 262144, 2, 1, 0, 1, 1, 13, 13, 1, 1, 204, -1, 0, 0],
+        [1, 13, 0, 0, 200, 8, 8, 8, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 14, 14, 1, 0, 200, -1, 0, 0]
+      ]
+    },
+    {
+      "phase": 2,
+      "rows": [
+        [2, 0, 0, 0, 200, 988, 988, 988, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 1, 1, 1, 0, 200, -1, 0, 0],
+        [2, 1, 3, 2, 200, 62, 62, 66, 1, 262144, 1, 256, 262144, 2, 1, 0, 1, 1, 2, 2, 1, 1, 204, -1, 0, 0],
+        [2, 2, 2, 2, 200, 30, 30, 31, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 3, 3, 1, 1, 204, -1, 0, 0],
+        [2, 3, 1, 2, 200, 747, 747, 747, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 4, 4, 534, 1, 200, 1709320, 262144, 256],
+        [2, 4, 0, 2, 200, 689, 690, 690, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 5, 5, 524, 1, 200, 1602480, 262144, 256],
+        [2, 5, 2, 2, 200, 25, 25, 33, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 6, 6, 1, 1, 204, -1, 0, 0],
+        [2, 6, 3, 2, 200, 17, 17, 22, 1, 262144, 1, 256, 262144, 2, 1, 0, 1, 1, 7, 7, 1, 1, 204, -1, 0, 0],
+        [2, 7, 1, 2, 200, 667, 668, 668, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 8, 8, 524, 1, 200, 1562048, 262144, 256],
+        [2, 8, 0, 2, 200, 671, 671, 671, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 9, 9, 525, 1, 200, 1550536, 262144, 256],
+        [2, 9, 3, 2, 200, 19, 19, 24, 1, 262144, 1, 256, 262144, 2, 1, 0, 1, 1, 10, 10, 1, 1, 204, -1, 0, 0],
+        [2, 10, 0, 2, 200, 631, 631, 632, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 11, 11, 527, 1, 200, 1472424, 262144, 256],
+        [2, 11, 2, 2, 200, 27, 28, 28, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 12, 12, 1, 1, 204, -1, 0, 0],
+        [2, 12, 1, 2, 200, 633, 633, 633, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 13, 13, 528, 1, 200, 1472528, 262144, 256],
+        [2, 13, 0, 0, 200, 7, 7, 7, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 14, 14, 1, 0, 200, -1, 0, 0]
+      ]
+    },
+    {
+      "phase": 3,
+      "rows": [
+        [3, 0, 0, 0, 200, 716, 716, 716, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 1, 1, 1, 0, 200, -1, 0, 0],
+        [3, 1, 3, 1, 200, 32, 32, 34, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 2, 2, 1, 1, 204, -1, 0, 0],
+        [3, 2, 2, 1, 200, 22, 23, 24, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 3, 3, 1, 1, 204, -1, 0, 0],
+        [3, 3, 1, 1, 200, 144, 145, 145, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 4, 4, 24, 1, 200, 1340312, 262144, 8],
+        [3, 4, 0, 1, 200, 213, 214, 214, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 5, 5, 136, 1, 200, 1329328, 262144, 64],
+        [3, 5, 2, 1, 200, 12, 12, 12, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 6, 6, 1, 1, 204, -1, 0, 0],
+        [3, 6, 3, 1, 200, 10, 11, 13, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 7, 7, 1, 1, 204, -1, 0, 0],
+        [3, 7, 1, 1, 200, 73, 73, 74, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 8, 8, 23, 1, 200, 1254536, 262144, 8],
+        [3, 8, 0, 1, 200, 212, 212, 217, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 9, 9, 135, 1, 200, 1329472, 262144, 64],
+        [3, 9, 3, 1, 200, 12, 12, 14, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 10, 10, 1, 1, 204, -1, 0, 0],
+        [3, 10, 0, 1, 200, 221, 221, 221, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 11, 11, 135, 1, 200, 1328840, 262144, 64],
+        [3, 11, 2, 1, 200, 15, 16, 16, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 12, 12, 1, 1, 204, -1, 0, 0],
+        [3, 12, 1, 1, 200, 97, 98, 98, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 13, 13, 23, 1, 200, 1248200, 262144, 8],
+        [3, 13, 0, 0, 200, 8, 8, 8, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 14, 14, 1, 0, 200, -1, 0, 0]
+      ]
+    },
+    {
+      "phase": 4,
+      "rows": [
+        [4, 0, 0, 0, 200, 671, 671, 671, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 1, 1, 1, 0, 200, -1, 0, 0],
+        [4, 1, 0, 5, 403, 10, -1, 10, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 2, 2, 1, 0, 403, -1, 0, 0],
+        [4, 2, 1, 5, 403, 5, -1, 5, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 3, 3, 1, 0, 403, -1, 0, 0],
+        [4, 3, 2, 5, 403, 5, -1, 5, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 4, 4, 1, 0, 403, -1, 0, 0],
+        [4, 4, 3, 5, 403, 5, -1, 5, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 5, 5, 1, 0, 403, -1, 0, 0],
+        [4, 5, 0, 6, 404, 4, -1, 4, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 6, 6, 1, 0, 404, -1, 0, 0],
+        [4, 6, 1, 6, 404, 5, -1, 5, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 7, 7, 1, 0, 404, -1, 0, 0],
+        [4, 7, 2, 6, 404, 4, -1, 4, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 8, 8, 1, 0, 404, -1, 0, 0],
+        [4, 8, 3, 6, 404, 6, -1, 6, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 9, 9, 1, 0, 404, -1, 0, 0],
+        [4, 9, 0, 7, 416, 4, -1, 4, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 10, 10, 1, 0, 416, -1, 0, 0],
+        [4, 10, 1, 7, 416, 4, -1, 4, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 11, 11, 1, 0, 416, -1, 0, 0],
+        [4, 11, 2, 7, 416, 4, -1, 4, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 12, 12, 1, 0, 416, -1, 0, 0],
+        [4, 12, 3, 7, 416, 4, -1, 4, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 13, 13, 1, 0, 416, -1, 0, 0],
+        [4, 13, 0, 0, 200, 5, 5, 5, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 14, 14, 1, 0, 200, -1, 0, 0]
+      ]
+    },
+    {
+      "phase": 5,
+      "rows": [
+        [5, 0, 0, 0, 200, 10, 10, 10, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 15, 15, 1, 0, 200, -1, 0, 0],
+        [5, 1, 0, 8, 502, 28, -1, 28, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 16, 16, 19, 1, 502, -1, 0, 0],
+        [5, 2, 1, 8, 502, 17, -1, 17, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 17, 17, 10, 1, 502, -1, 0, 0],
+        [5, 3, 2, 8, 502, 9, -1, 9, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 18, 18, 1, 1, 204, -1, 0, 0],
+        [5, 4, 3, 8, 502, 7, -1, 7, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 19, 19, 1, 1, 204, -1, 0, 0],
+        [5, 5, 0, 10, 502, 12, -1, 12, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 20, 20, 5, 1, 502, -1, 0, 0],
+        [5, 6, 1, 10, 502, 12, -1, 12, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 21, 21, 6, 1, 502, -1, 0, 0],
+        [5, 7, 2, 10, 502, 11, -1, 11, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 22, 22, 1, 1, 204, -1, 0, 0],
+        [5, 8, 3, 10, 502, 6, -1, 6, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 23, 23, 1, 1, 204, -1, 0, 0],
+        [5, 9, 0, 12, 502, 12, -1, 12, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 24, 24, 5, 1, 502, -1, 0, 0],
+        [5, 10, 1, 12, 502, 8, -1, 8, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 25, 25, 4, 1, 502, -1, 0, 0],
+        [5, 11, 2, 12, 502, 9, -1, 9, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 26, 26, 1, 1, 204, -1, 0, 0],
+        [5, 12, 3, 12, 502, 6, -1, 6, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 27, 27, 1, 1, 204, -1, 0, 0],
+        [5, 13, 0, 0, 200, 4, 4, 4, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 28, 28, 1, 0, 200, -1, 0, 0]
+      ]
+    },
+    {
+      "phase": 6,
+      "rows": [
+        [6, 0, 0, 0, 200, 7, 7, 7, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 29, 29, 1, 0, 200, -1, 0, 0],
+        [6, 1, 0, 9, 502, 10, -1, 10, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 30, 30, 4, 1, 502, -1, 0, 0],
+        [6, 2, 1, 9, 502, 8, -1, 8, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 31, 31, 3, 1, 502, -1, 0, 0],
+        [6, 3, 2, 9, 502, 6, -1, 6, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 32, 32, 1, 1, 204, -1, 0, 0],
+        [6, 4, 3, 9, 502, 6, -1, 6, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 33, 33, 1, 1, 204, -1, 0, 0],
+        [6, 5, 0, 11, 502, 19, -1, 19, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 34, 34, 13, 1, 502, -1, 0, 0],
+        [6, 6, 1, 11, 502, 16, -1, 16, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 35, 35, 10, 1, 502, -1, 0, 0],
+        [6, 7, 2, 11, 502, 7, -1, 7, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 36, 36, 1, 1, 204, -1, 0, 0],
+        [6, 8, 3, 11, 502, 7, -1, 7, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 37, 37, 1, 1, 204, -1, 0, 0],
+        [6, 9, 0, 3, 200, 346, 346, 346, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 38, 38, 275, 1, 200, 1306152, 262144, 65],
+        [6, 10, 1, 3, 200, 236, 236, 237, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 39, 39, 175, 1, 200, 1259800, 262144, 16],
+        [6, 11, 2, 3, 200, 160, 161, 161, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 40, 40, 1, 1, 204, -1, 0, 0],
+        [6, 12, 3, 3, 200, 7, 7, 161, 1, 262144, 1, 65, 262144, 2, 1, 0, 1, 1, 41, 41, 1, 1, 204, -1, 0, 0],
+        [6, 13, 0, 0, 200, 5, 5, 5, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 42, 42, 1, 0, 200, -1, 0, 0]
+      ]
+    },
+    {
+      "phase": 7,
+      "rows": [
+        [7, 0, 0, 0, 200, 7, 7, 7, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 43, 43, 1, 0, 200, -1, 0, 0],
+        [7, 1, 0, 4, 502, 168, -1, 168, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 44, 44, 153, 1, 502, -1, 257, 2],
+        [7, 2, 1, 4, 502, 164, -1, 164, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 45, 45, 152, 1, 502, -1, 257, 2],
+        [7, 3, 2, 4, 502, 159, -1, 159, 1, 0, 1, 0, -1, 0, 1, 0, 1, 1, 46, 46, 1, 1, 204, -1, 0, 0],
+        [7, 4, 3, 4, 200, 6, 6, 157, 0, 257, 1, 1, 262144, 2, 1, 0, 1, 1, 47, 47, 1, 1, 204, -1, 0, 0],
+        [7, 5, 0, 1, 200, 190, 190, 190, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 48, 48, 134, 1, 200, 1290752, 262144, 64],
+        [7, 6, 1, 1, 200, 71, 71, 71, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 49, 49, 22, 1, 200, 1238016, 262144, 8],
+        [7, 7, 2, 1, 200, 10, 10, 11, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 50, 50, 1, 1, 204, -1, 0, 0],
+        [7, 8, 3, 1, 200, 7, 8, 9, 1, 262144, 1, 64, 262144, 2, 1, 0, 1, 1, 51, 51, 1, 1, 204, -1, 0, 0],
+        [7, 9, 0, 0, 200, 5, 5, 5, 1, 36, 1, 1, 36, 1, 0, 0, 1, 1, 52, 52, 1, 0, 200, -1, 0, 0]
+      ]
+    },
+    {
+      "phase": 8,
+      "status": 200,
+      "payload": {
+        "stage": 13,
+        "rows": [
+          [0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200],
+          [1, 204, 1, 262144, 262144, 262144, 262144, 1, 1, 1, 0, 262144, 0, 0, 200],
+          [2, 204, 1, 262144, 262144, 262144, 524288, 1, 1, 1, 0, 257, 0, 0, 502],
+          [3, 204, 1, 262144, 262144, 262144, 786432, 1, 1, 1, 0, 257, 1, 1, 499],
+          [4, 204, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 503],
+          [5, 403, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 403],
+          [6, 404, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 404],
+          [7, 416, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 416],
+          [8, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200],
+          [9, 204, 1, 262144, 262144, 262144, 786432, 1, 1, 1, 0, 262144, 0, 0, 200],
+          [10, 204, 1, 262144, 262144, 262144, 786432, 1, 1, 1, 0, 257, 2, 1, 504],
+          [11, 204, 1, 262144, 262144, 262144, 262144, 1, 1, 1, 0, 262144, 0, 0, 200]
+        ],
+        "replies": [
+          [0, 200, 36, 1, 1],
+          [4, 503, 0, 1, 1],
+          [5, 403, 0, 1, 1],
+          [6, 404, 0, 1, 1],
+          [7, 416, 0, 1, 1],
+          [8, 200, 36, 1, 1],
+          [2, 502, 0, 1, 1],
+          [3, 499, 0, 1, 1],
+          [10, 504, 0, 1, 1],
+          [1, 200, 262144, 1, 1],
+          [11, 200, 262144, 1, 1],
+          [9, 200, 262144, 1, 1]
+        ],
+        "snapshots": [
+          [
+            786432,
+            786432,
+            786432,
+            0,
+            0,
+            [1, 2, 3],
+            [
+              [1, 257],
+              [2, 257],
+              [3, 257]
+            ],
+            [1, 9, 9, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+          ],
+          [
+            524288,
+            786432,
+            786432,
+            262144,
+            0,
+            [1, 3],
+            [
+              [1, 257],
+              [3, 257]
+            ],
+            [1, 9, 9, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+          ],
+          [
+            524288,
+            786432,
+            1048576,
+            524288,
+            262144,
+            [1, 3],
+            [
+              [1, 257],
+              [3, 257]
+            ],
+            [1, 10, 10, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+          ],
+          [
+            786432,
+            786432,
+            1310720,
+            524288,
+            262144,
+            [1, 3, 10],
+            [
+              [1, 257],
+              [3, 257],
+              [10, 257]
+            ],
+            [1, 11, 11, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+          ],
+          [
+            524288,
+            786432,
+            1310720,
+            786432,
+            262144,
+            [1, 10],
+            [
+              [1, 257],
+              [10, 257]
+            ],
+            [1, 11, 11, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+          ],
+          [
+            262144,
+            786432,
+            1310720,
+            1048576,
+            262144,
+            [1],
+            [
+              [1, 257]
+            ],
+            [1, 11, 11, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+          ],
+          [
+            0,
+            786432,
+            1310720,
+            1310720,
+            524288,
+            [],
+            [],
+            [1, 11, 11, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+          ],
+          [
+            0,
+            786432,
+            1572864,
+            1572864,
+            786432,
+            [],
+            [],
+            [1, 12, 12, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+          ]
+        ],
+        "sdk": [1, 12, 12, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+        "unread": [1, 1]
+      }
+    }
+  ],
+  "events": {
+    "origin": [
+      {"operation": "fixed/0-01", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 9, "wallMs": 9, "truncated": false},
+      {"operation": "fixed/0-03", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 5, "truncated": false},
+      {"operation": "fixed/0-04", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 1, "truncated": false},
+      {"operation": "fixed/0-02", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 1, "truncated": false},
+      {"operation": "fixed/0-05", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "fixed/0-06", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 1, "truncated": false},
+      {"operation": "fixed/0-07", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 1, "truncated": false},
+      {"operation": "fixed/0-08", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 1, "truncated": false},
+      {"operation": "fixed/0-09", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 1, "truncated": false},
+      {"operation": "fixed/0-10", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 2, "truncated": false},
+      {"operation": "fixed/0-11", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 1, "truncated": false},
+      {"operation": "chunks/1-01", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 13, "wallMs": 15, "truncated": false},
+      {"operation": "chunks/1-03", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 7, "wallMs": 9, "truncated": false},
+      {"operation": "chunks/1-02", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 5, "truncated": false},
+      {"operation": "chunks/1-04", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 2, "wallMs": 4, "truncated": false},
+      {"operation": "chunks/1-05", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 7, "truncated": false},
+      {"operation": "chunks/1-06", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 8, "truncated": false},
+      {"operation": "chunks/1-07", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 5, "truncated": false},
+      {"operation": "chunks/1-08", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 5, "truncated": false},
+      {"operation": "chunks/1-09", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 5, "truncated": false},
+      {"operation": "chunks/1-10", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 5, "truncated": false},
+      {"operation": "chunks/1-11", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 5, "wallMs": 8, "truncated": false},
+      {"operation": "chunks/2-03", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 11, "wallMs": 15, "truncated": false},
+      {"operation": "chunks/2-02", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 6, "wallMs": 10, "truncated": false},
+      {"operation": "chunks/2-01", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 16, "wallMs": 20, "truncated": false},
+      {"operation": "chunks/2-04", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 6, "truncated": false},
+      {"operation": "chunks/2-05", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 6, "truncated": false},
+      {"operation": "chunks/2-06", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 5, "wallMs": 9, "truncated": false},
+      {"operation": "chunks/2-07", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 6, "truncated": false},
+      {"operation": "chunks/2-08", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 7, "truncated": false},
+      {"operation": "chunks/2-09", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 5, "wallMs": 8, "truncated": false},
+      {"operation": "chunks/2-10", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 8, "truncated": false},
+      {"operation": "chunks/2-11", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 5, "wallMs": 9, "truncated": false},
+      {"operation": "fixed/3-01", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 12, "wallMs": 12, "truncated": false},
+      {"operation": "fixed/3-02", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 7, "wallMs": 8, "truncated": false},
+      {"operation": "fixed/3-03", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "fixed/3-04", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 1, "truncated": false},
+      {"operation": "fixed/3-05", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 1, "truncated": false},
+      {"operation": "fixed/3-06", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 1, "truncated": false},
+      {"operation": "fixed/3-07", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "fixed/3-08", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "fixed/3-09", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 1, "truncated": false},
+      {"operation": "fixed/3-10", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 1, "truncated": false},
+      {"operation": "fixed/3-11", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "old/5-01", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 15, "wallMs": 16, "truncated": false},
+      {"operation": "old/5-02", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 6, "wallMs": 6, "truncated": false},
+      {"operation": "old/5-03", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 1, "truncated": false},
+      {"operation": "old/5-04", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "short/5-05", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 1, "truncated": false},
+      {"operation": "short/5-06", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 1, "truncated": false},
+      {"operation": "short/5-07", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 1, "truncated": false},
+      {"operation": "short/5-08", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "oversize/5-11", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 1, "truncated": false},
+      {"operation": "oversize/5-09", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "oversize/5-10", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "down/6-01", "status": 503, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "down/6-02", "status": 503, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "down/6-03", "status": 503, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "down/6-04", "status": 503, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "unannounced/6-05", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 9, "wallMs": 9, "truncated": false},
+      {"operation": "unannounced/6-06", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 6, "wallMs": 7, "truncated": false},
+      {"operation": "unannounced/6-07", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "unannounced/6-08", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "pause/6-09", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 150, "truncated": false},
+      {"operation": "pause/6-10", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 150, "truncated": false},
+      {"operation": "pause/6-11", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 150, "truncated": false},
+      {"operation": "fault/7-01", "status": null, "outcome": "exception", "exceptions": 1, "cpuMs": 10, "wallMs": 159, "truncated": false},
+      {"operation": "fault/7-02", "status": null, "outcome": "exception", "exceptions": 1, "cpuMs": 7, "wallMs": 156, "truncated": false},
+      {"operation": "fault/7-03", "status": null, "outcome": "exception", "exceptions": 1, "cpuMs": 0, "wallMs": 150, "truncated": false},
+      {"operation": "fault/7-04", "status": null, "outcome": "exception", "exceptions": 1, "cpuMs": 0, "wallMs": 150, "truncated": false},
+      {"operation": "fixed/7-05", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "fixed/7-06", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "fixed/7-07", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false},
+      {"operation": "fixed/7-08", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false}
+    ],
+    "app": [
+      {"operation": "direct/fixed/0-01", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 13, "wallMs": 42, "truncated": false},
+      {"operation": "window/fixed/0-03", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 143, "wallMs": 169, "truncated": false},
+      {"operation": "stock/id/0-00", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 740, "wallMs": 746, "truncated": false},
+      {"operation": "buffer/fixed/0-02", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 10, "truncated": false},
+      {"operation": "stock/fixed/0-04", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 90, "wallMs": 221, "truncated": false},
+      {"operation": "stock/fixed/0-05", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 80, "wallMs": 212, "truncated": false},
+      {"operation": "window/fixed/0-06", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 56, "wallMs": 81, "truncated": false},
+      {"operation": "direct/fixed/0-07", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 10, "truncated": false},
+      {"operation": "buffer/fixed/0-08", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 10, "truncated": false},
+      {"operation": "window/fixed/0-09", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 52, "wallMs": 76, "truncated": false},
+      {"operation": "buffer/fixed/0-10", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 14, "truncated": false},
+      {"operation": "stock/id/1-00", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 699, "wallMs": 710, "truncated": false},
+      {"operation": "buffer/chunks/1-02", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 11, "wallMs": 26, "truncated": false},
+      {"operation": "direct/chunks/1-01", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 9, "wallMs": 42, "truncated": false},
+      {"operation": "window/chunks/1-03", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 225, "wallMs": 699, "truncated": false},
+      {"operation": "stock/chunks/1-04", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 135, "wallMs": 634, "truncated": false},
+      {"operation": "stock/chunks/1-05", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 132, "wallMs": 633, "truncated": false},
+      {"operation": "window/chunks/1-06", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 116, "wallMs": 621, "truncated": false},
+      {"operation": "direct/chunks/1-07", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 2, "wallMs": 11, "truncated": false},
+      {"operation": "buffer/chunks/1-08", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 6, "wallMs": 19, "truncated": false},
+      {"operation": "window/chunks/1-09", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 109, "wallMs": 614, "truncated": false},
+      {"operation": "buffer/chunks/1-10", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 8, "wallMs": 24, "truncated": false},
+      {"operation": "direct/chunks/2-01", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 17, "wallMs": 58, "truncated": false},
+      {"operation": "stock/id/2-00", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 856, "wallMs": 861, "truncated": false},
+      {"operation": "buffer/chunks/2-02", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 9, "wallMs": 28, "truncated": false},
+      {"operation": "window/chunks/2-03", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 265, "wallMs": 739, "truncated": false},
+      {"operation": "stock/chunks/2-04", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 191, "wallMs": 682, "truncated": false},
+      {"operation": "buffer/chunks/2-05", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 8, "wallMs": 23, "truncated": false},
+      {"operation": "direct/chunks/2-06", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 15, "truncated": false},
+      {"operation": "window/chunks/2-07", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 164, "wallMs": 659, "truncated": false},
+      {"operation": "stock/chunks/2-08", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 167, "wallMs": 665, "truncated": false},
+      {"operation": "direct/chunks/2-09", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 2, "wallMs": 15, "truncated": false},
+      {"operation": "stock/chunks/2-10", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 117, "wallMs": 623, "truncated": false},
+      {"operation": "window/chunks/2-12", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 119, "wallMs": 626, "truncated": false},
+      {"operation": "stock/id/3-00", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 610, "wallMs": 613, "truncated": false},
+      {"operation": "direct/fixed/3-01", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 11, "wallMs": 29, "truncated": false},
+      {"operation": "buffer/fixed/3-02", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 5, "wallMs": 19, "truncated": false},
+      {"operation": "window/fixed/3-03", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 117, "wallMs": 141, "truncated": false},
+      {"operation": "stock/fixed/3-04", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 75, "wallMs": 208, "truncated": false},
+      {"operation": "buffer/fixed/3-05", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 10, "truncated": false},
+      {"operation": "direct/fixed/3-06", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 2, "wallMs": 7, "truncated": false},
+      {"operation": "window/fixed/3-07", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 47, "wallMs": 70, "truncated": false},
+      {"operation": "stock/fixed/3-08", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 74, "wallMs": 207, "truncated": false},
+      {"operation": "direct/fixed/3-09", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 9, "truncated": false},
+      {"operation": "stock/fixed/3-10", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 82, "wallMs": 214, "truncated": false},
+      {"operation": "stock/deny/4-01", "status": 403, "outcome": "ok", "exceptions": 0, "cpuMs": 7, "wallMs": 9, "truncated": false},
+      {"operation": "stock/id/4-00", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 568, "wallMs": 575, "truncated": false},
+      {"operation": "stock/unknown/4-05", "status": 404, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 3, "truncated": false},
+      {"operation": "window/unknown/4-06", "status": 404, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 3, "truncated": false},
+      {"operation": "buffer/deny/4-03", "status": 403, "outcome": "ok", "exceptions": 0, "cpuMs": 2, "wallMs": 3, "truncated": false},
+      {"operation": "direct/deny/4-04", "status": 403, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 3, "truncated": false},
+      {"operation": "window/deny/4-02", "status": 403, "outcome": "ok", "exceptions": 0, "cpuMs": 2, "wallMs": 3, "truncated": false},
+      {"operation": "buffer/unknown/4-07", "status": 404, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 3, "truncated": false},
+      {"operation": "direct/unknown/4-08", "status": 404, "outcome": "ok", "exceptions": 0, "cpuMs": 2, "wallMs": 4, "truncated": false},
+      {"operation": "window/range/4-10", "status": 416, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 2, "truncated": false},
+      {"operation": "stock/range/4-09", "status": 416, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 3, "truncated": false},
+      {"operation": "stock/id/5-00", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 6, "wallMs": 8, "truncated": false},
+      {"operation": "stock/old/5-01", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 6, "wallMs": 26, "truncated": false},
+      {"operation": "window/old/5-02", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 15, "truncated": false},
+      {"operation": "buffer/old/5-03", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 8, "truncated": false},
+      {"operation": "direct/old/5-04", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 5, "truncated": false},
+      {"operation": "stock/short/5-05", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 10, "truncated": false},
+      {"operation": "window/short/5-06", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 11, "truncated": false},
+      {"operation": "buffer/short/5-07", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 9, "truncated": false},
+      {"operation": "direct/short/5-08", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 5, "truncated": false},
+      {"operation": "stock/oversize/5-09", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 10, "truncated": false},
+      {"operation": "window/oversize/5-10", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 2, "wallMs": 6, "truncated": false},
+      {"operation": "stock/id/6-00", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 5, "truncated": false},
+      {"operation": "stock/down/6-01", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 8, "truncated": false},
+      {"operation": "window/down/6-02", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 6, "truncated": false},
+      {"operation": "buffer/down/6-03", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 4, "truncated": false},
+      {"operation": "direct/down/6-04", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 4, "truncated": false},
+      {"operation": "stock/unannounced/6-05", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 17, "truncated": false},
+      {"operation": "window/unannounced/6-06", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 15, "truncated": false},
+      {"operation": "buffer/unannounced/6-07", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 2, "wallMs": 5, "truncated": false},
+      {"operation": "direct/unannounced/6-08", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 5, "truncated": false},
+      {"operation": "stock/pause/6-09", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 72, "wallMs": 343, "truncated": false},
+      {"operation": "window/pause/6-10", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 58, "wallMs": 232, "truncated": false},
+      {"operation": "stock/id/7-00", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 2, "wallMs": 4, "truncated": false},
+      {"operation": "stock/fault/7-01", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 14, "wallMs": 166, "truncated": false},
+      {"operation": "window/fault/7-02", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 10, "wallMs": 162, "truncated": false},
+      {"operation": "buffer/fault/7-03", "status": 502, "outcome": "ok", "exceptions": 0, "cpuMs": 2, "wallMs": 157, "truncated": false},
+      {"operation": "direct/fault/7-04", "status": 200, "outcome": "exception", "exceptions": 1, "cpuMs": 1, "wallMs": 5, "truncated": false},
+      {"operation": "stock/fixed/7-05", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 54, "wallMs": 186, "truncated": false},
+      {"operation": "window/fixed/7-06", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 45, "wallMs": 68, "truncated": false},
+      {"operation": "buffer/fixed/7-07", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 7, "truncated": false},
+      {"operation": "direct/fixed/7-08", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 1, "wallMs": 5, "truncated": false},
+      {"operation": "stock/id/7-09", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 2, "wallMs": 4, "truncated": false}
+    ],
+    "producer": [
+      {"operation": "data/refill", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 0, "truncated": false, "observations": [[1, 262144, 0, 0]]},
+      {"operation": "data/fault", "status": null, "outcome": "exception", "exceptions": 1, "cpuMs": 1, "wallMs": 33, "truncated": false, "observations": [[3, 257, 0, 1]]},
+      {"operation": "data/cancel", "status": null, "outcome": "canceled", "exceptions": 0, "cpuMs": 5, "wallMs": 43, "truncated": false, "observations": [[4, 257, 1, 1]]},
+      {"operation": "data/healthy", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 8, "wallMs": 876, "truncated": false, "observations": [[2, 262144, 0, 1]]},
+      {"operation": "data/deadline", "status": null, "outcome": "canceled", "exceptions": 0, "cpuMs": 1, "wallMs": 812, "truncated": false, "observations": [[4, 257, 1, 1]]},
+      {"operation": "data/recover", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 4, "wallMs": 4, "truncated": false, "observations": [[1, 262144, 0, 0]]}
+    ],
+    "pressure": [
+      {"operation": "pressure", "status": 200, "outcome": "ok", "exceptions": 0, "cpuMs": 569, "wallMs": 1461, "truncated": false}
+    ],
+    "caller": [
+      {"operation": "scheduled/0", "status": null, "outcome": "ok", "exceptions": 0, "cpuMs": 43, "wallMs": 2021, "truncated": false},
+      {"operation": "scheduled/1", "status": null, "outcome": "ok", "exceptions": 0, "cpuMs": 54, "wallMs": 4910, "truncated": false},
+      {"operation": "scheduled/2", "status": null, "outcome": "ok", "exceptions": 0, "cpuMs": 39, "wallMs": 5247, "truncated": false},
+      {"operation": "scheduled/3", "status": null, "outcome": "ok", "exceptions": 0, "cpuMs": 36, "wallMs": 1829, "truncated": false},
+      {"operation": "scheduled/4", "status": null, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 739, "truncated": false},
+      {"operation": "scheduled/5", "status": null, "outcome": "ok", "exceptions": 0, "cpuMs": 3, "wallMs": 154, "truncated": false},
+      {"operation": "scheduled/6", "status": null, "outcome": "ok", "exceptions": 0, "cpuMs": 12, "wallMs": 1004, "truncated": false},
+      {"operation": "scheduled/7", "status": null, "outcome": "ok", "exceptions": 0, "cpuMs": 12, "wallMs": 952, "truncated": false},
+      {"operation": "scheduled/8", "status": null, "outcome": "ok", "exceptions": 0, "cpuMs": 0, "wallMs": 1570, "truncated": false}
+    ]
+  },
+  "cleanupVerified": true,
+  "observersAgree": true,
+  "versionsMatched": true,
+  "urlsDisabled": true
+}
