@@ -1,0 +1,46 @@
+{
+  "result": {
+    "managedDispatches": 12,
+    "permits": 7,
+    "peakStagingBytes": 786432,
+    "producerCalls": 6,
+    "heldPrefixBytes": [
+      257,
+      257,
+      257
+    ],
+    "overflowStatus": 503,
+    "upstreamFaultStatus": 502,
+    "signalStatus": 499,
+    "timeoutStatus": 504,
+    "completeBodies": 3,
+    "releasedBytes": 1572864,
+    "remainingStagingBytes": 0
+  },
+  "producer": {
+    "healthy": true,
+    "fault": true,
+    "cancel": true,
+    "deadline": true,
+    "refill": true,
+    "recover": true
+  },
+  "producerOutcomes": {
+    "healthy": "ok",
+    "fault": "exception",
+    "cancel": "canceled",
+    "deadline": "canceled",
+    "refill": "ok",
+    "recover": "ok"
+  },
+  "appEvent": {
+    "operation": "pressure",
+    "status": 200,
+    "outcome": "ok",
+    "exceptions": 0,
+    "cpuMs": 569,
+    "wallMs": 1461,
+    "truncated": false
+  },
+  "appMatched": true
+}
