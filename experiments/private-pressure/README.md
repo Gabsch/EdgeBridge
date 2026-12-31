@@ -56,6 +56,24 @@ node --test "$kit"/*.test.mjs
 
 The derived manifests retain the source revision of the base consumer. Compare the full module maps and entrypoints to identify each variant. Never use the base revision alone to identify an adapter. Use a fresh deployment for each run. Both the single control and the original have a file named `wave.mjs` in the caller, with different meanings. The single control places the original wave in the app.
 
+## Measure nested entries separately
+
+Use the original rehearsed stage in both modes. Keep these stages separate from the direct, single and paced runs.
+
+```bash
+for mode in inline loopback; do
+  node "$kit/variant.mjs" "$mode" "$out" "$out-$mode"
+  node "$kit/local.mjs" "$out-$mode"
+done
+node --test experiments/private-pressure/*.test.mjs
+```
+
+The same single-call adapter enters the app once. The inline arm shares the outer JavaScript context across all 35 dispatches. The loopback arm invokes a named [ctx.exports entrypoint](https://developers.cloudflare.com/workers/runtime-apis/context/#exports) for each. The two arms have identical modules apart from the generated mode argument. Both use the original pressure wave, HTTP adapter, managed payload and separate service binding. The fixture leaves the SDK untouched.
+
+Each trace row records the fixed operation (0 through 31 for work, 32 for ready, 33 for release, 34 for stats), context ordinal (0 for outer, -1 if unseen), app marker ordinal (0 if missing or rejected before reaching the fixture), HTTP status, bytes consumed, terminal state, sends on its binding, abort phase (1 before response headers, 2 after) and wrong-route count. A weak map compares context object identity. The trace holds only synthetic observations. For holders the driver records each read, including a one-byte ACK followed by a broken body. For other responses it records the size once the body finishes. A rejected call may lack its context, marker or response. An unclaimed 421 carries a diagnostic nonce. Exclude it from app instance counts. A split can require a second release attempt. Keep the failed trace and require the complete original checks plus 35 distinct completed operations for a pass.
+
+The outbound observer checks which per-request adapter received the expected route and signal. The two cancellations are initiated in ASP.NET Core. This says nothing about an external client disconnect. A nested call can share the outer request's resource limits. A provider limit, a missing terminal observation or independent calls landing on different instances cannot establish same-instance pressure. Preserve original failures for comparison.
+
 ## Controlled private run
 
 1. Rehearse locally first. Use the resulting files without repacking. Create three fresh, private services in dependency, app, caller order with workers.dev, previews and routes disabled. Never attach these fixtures to an existing app. The wrangler.json files specify the graph and settings. For multipart script upload use the basenames inside each server directory as module names, the basename of main as main_module, and the Wasm and ES module MIME types.

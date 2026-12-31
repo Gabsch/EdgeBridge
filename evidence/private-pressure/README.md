@@ -71,3 +71,49 @@ All three private reports matched a second caller observer. Captured event versi
 ## Offline verification
 
 Run `node evidence/check.mjs` and `node --test experiments/private-pressure/*.test.mjs`. They compare the recorded inputs and observations, including the managed masks, binding phases, per-slot timing consistency and cleanup. Negative cases cover a split, missing markers, partial headers and leaked bytes including a UTF-8 BOM. A split cannot hide a separately observed corrupt response. The checks cannot authenticate the original host.
+
+## Local context comparison, 30 December 2026
+
+[Reproduce the two arms](../../experiments/private-pressure/README.md#measure-nested-entries-separately) from the same base. These four isolated local trials reuse the managed assembly of the earlier private runs. Each starts in a fresh workerd process. One outer entry initiates the wave in both arms. Only the loopback arm calls a named Worker entrypoint.
+
+| workerd | Arm | Distinct JS contexts | Outer uses | Peak owners | Intact holders | Binding sends | Peak charged bytes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| plain | [inline](inline-local.json) | 1 | 35 | 20 | 15 | 15 | 15,729,492 |
+| plain | [loopback](loopback-local.json) | 35 | 0 | 20 | 15 | 15 | 15,729,492 |
+| nodejs_compat | inline | 1 | 35 | 20 | 15 | 15 | 15,729,492 |
+| nodejs_compat | loopback | 35 | 0 | 20 | 15 | 15 | 15,729,492 |
+
+All four had one app marker and 35 complete responses. The release response was 200 with the expected two bytes. Each binding route matched the originating adapter. The two aborts occurred on slots 26 and 27 in the expected phases. A denied reservation returned an empty 503. All 32 work scopes disposed once, all dispatches finished, and live and abandoned reservations returned to zero. The first call and eight repeats are stored per run. These small local samples support no comparative latency or billing claim.
+
+The observation distinguishes JavaScript contexts inside one outer request. Ordinary service binding placement remains unresolved. The [binding limits](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#limits) and the host's scheduling policy require separate hosted evidence. The separate hosted run follows below.
+
+## Hosted loopback, 31 December 2026
+
+**Passed for one outer invocation with 35 distinct inner JavaScript contexts.** The [scheduled caller report](loopback.json) and a second observer agreed. A fresh private deployment used the [loopback modules](loopback-build.json) from [283af5c](https://github.com/Gabsch/EdgeBridge/commit/283af5cf511a86b0ac8c83a0c6d55b0bf637f70c). The original 15 SDK modules, managed assembly, pressure protocol, app front and outbound dependency were unchanged. Both local workerd modes passed again before upload. The app ran with the base flags on Cloudflare. The caller entered the app once through its service binding. Each inner operation entered through the named Probe binding in [ctx.exports](https://developers.cloudflare.com/workers/runtime-apis/context/#exports).
+
+* One app marker, 35 distinct context ordinals, no outer context reuse, 35 complete responses and 20 peak owners. All 15 holders were active together at 15,728,640 live bytes. Each completed with its own expected byte after release.
+* During that overlap the oversized write returned an empty 503, the sibling returned 200, and the two application aborts returned empty 499s. The binding signals arrived before headers on slot 26 and during the pending body read on slot 27. The upstream 503 became the expected 502. No partial header or body escaped.
+* Release returned 200 and two bytes. Recovery returned all 262,144 expected bytes, followed by two successful binding calls. All 32 numbered scopes started, completed and disposed once. The measured peak was 15,729,492 charged bytes. Live and abandoned reservations were zero at the managed sample. All owner and job counters were clear after stats. There were no retirements or timeouts. This peak covers the selected arrays only.
+
+### What the clocks measured
+
+| Observation | Milliseconds |
+| --- | ---: |
+| Scheduled caller, provider wall | 1,580 |
+| First inner work event, provider CPU / wall | 978 / 1,007 |
+| Inner wave, application clock | 306 |
+| First operation, application clock | 52 |
+| Eight repeats, median / nearest-rank p95 | 14.5 / 19 |
+| Each of the 15 holds, including the deliberate wait | 97 |
+| Denial / sibling / abort before headers / abort during read / upstream fault | 4 / 32 / 84 / 90 / 12 |
+| Full recovery / two subsequent sends | 2 / 15 / 13 |
+
+The internal wave used Date.now(). Cloudflare's [deployed timers](https://developers.cloudflare.com/workers/runtime-apis/performance/) advance at I/O boundaries. The inner 52 ms cannot measure the CPU consumed by the first operation. The caller event and the first work event have different boundaries. Do not sum overlapping observations or compare these inner timings with independent request round trips. Eight repeats give a sample maximum for p95. This run establishes neither a latency distribution nor total billed CPU.
+
+### Coverage and limits
+
+The app recorded 15 sends with the expected per-operation binding routes. Provider events covered 11 of those sends. Missing dependency events were slots 26, 27, 30 and 31. The provider also delivered 11 inner app events, covering slots 0 through 8, ready and slot 24. No separate event arrived for the outer /single request. Its [caller](../../experiments/private-pressure/single-call.mjs) required HTTP 200 before accepting the report. All 23 captured events, including the caller, matched the deployed version for their role. No estimate replaces the missing samples.
+
+The three Workers had public and preview URLs disabled. All 24 downloaded module digests, bindings and active versions matched before scheduling. The primary caller observer reported an error while removing its tail after capture. Both caller reports had already arrived. The schedule was removed and all three temporary Workers were verified absent by name and ID. A separate caller tail check found no remaining caller or tail. Wrangler was logged out.
+
+Keep the direct burst and paced splits inconclusive. The [binding limits](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#limits) still need to be respected. The 35 distinct context objects here do not establish how Cloudflare accounts for nested invocations, whether independent requests share an isolate, or whether cancellation propagates from external clients. Use this uncached nested control for like-for-like comparisons only. Retain the ordinary placement question separately.

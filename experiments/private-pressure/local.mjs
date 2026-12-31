@@ -2,6 +2,7 @@ import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {startWorker} from '../shared-state/harness.mjs';
 import {verify} from './check.mjs';
+import {verifyTrace} from './trace.mjs';
 import {checkSplit} from './check-split.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -17,6 +18,10 @@ assert.ok(!process.argv[3] || split);
 const paced=Object.hasOwn(build.modules.caller,'paced.mjs');
 const single=Object.hasOwn(build.modules.app,'single.mjs');
 assert.ok(!(single && paced) && (!split || (!single && !paced)));
+const traced=Object.hasOwn(build.modules.app,'contexts.mjs');
+const mode=traced && readFileSync(resolve(cwd,'app/server/single.mjs'),'utf8')
+  .match(/measure\(r,env,ctx,'(inline|loopback)'\)/)?.[1];
+assert.ok(!traced || (single && mode));
 const source=readFileSync(new URL('caller.mjs',import.meta.url),'utf8');
 const caller=readFileSync(resolve(cwd,'caller/server/index.mjs'),'utf8');
 assert.equal(caller,paced ? source.replace('./wave.mjs','./paced.mjs') : source);
@@ -80,6 +85,7 @@ async function trial(compat,route) {
       return {compat,...result};
     }
     assert.equal(result.outcome,'PASS');
+    if (traced) verifyTrace(result.trace,mode);
     return {compat,...verify(result)};
   } finally { await worker.stop(); }
 }
