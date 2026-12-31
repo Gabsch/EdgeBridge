@@ -1,0 +1,373 @@
+{
+  "observedAtUTC": "2026-12-31T06:13:57.198000+00:00",
+  "provider": "Cloudflare Workers",
+  "entry": "scheduled",
+  "source": "6585117c4ab5516b6b002b3a555c689177bee318",
+  "buildSha256": "d55ba862b6c9414fdb6804363828ab1c188bd5ee22807d1c1b95aba4e56ac1b4",
+  "bindings": {
+    "APP": "app",
+    "HTTP_ORIGIN": "dependency"
+  },
+  "deployments": {
+    "dependency": {
+      "deploymentDigest": "f76aabbb74bc38ebbcb27f14d3c0b8b90441ed8b42e6c9fa793999758551977e",
+      "versionDigest": "947c80449af068d5f60ec25123ae4aca912ca94fff7c496302b8a87f161683d3",
+      "urlsDisabled": true
+    },
+    "app": {
+      "deploymentDigest": "3ae821f01b88c444147b1cce557c145d05ab61fc4cb0ce0b6c9c670bc2aea988",
+      "versionDigest": "555926e77fa2c195c8670936a639b60a6abcaccf6f76145e653f1d10ca5a781d",
+      "urlsDisabled": true
+    },
+    "caller": {
+      "deploymentDigest": "981efd4712db1231d281081708de00224556b9724a030c0d244e15c2ebd0cf35",
+      "versionDigest": "c4bda3764395ffae5ebb446414096c59b7bd1d9ed2927ad30e92818e91b5a09c",
+      "urlsDisabled": true
+    }
+  },
+  "observed": {
+    "outcome": "PASS",
+    "wave": "fdd51ecb-c7bc-48be-8872-83a43c02281d",
+    "warm": [
+      14,
+      13,
+      14,
+      15,
+      15,
+      19,
+      15,
+      13
+    ],
+    "ms": [
+      52,
+      14,
+      13,
+      14,
+      15,
+      15,
+      19,
+      15,
+      13,
+      97,
+      97,
+      97,
+      97,
+      97,
+      97,
+      97,
+      97,
+      97,
+      97,
+      97,
+      97,
+      97,
+      97,
+      97,
+      4,
+      32,
+      84,
+      90,
+      12,
+      2,
+      15,
+      13
+    ],
+    "intact": 15,
+    "statuses": [
+      503,
+      200,
+      499,
+      499,
+      502,
+      200,
+      200,
+      200
+    ],
+    "isolate": "7d0b8bf5-1c5d-457f-9ef1-f2689c60ce88",
+    "first": 52,
+    "ready": "15 15728640 0",
+    "siblingMs": 32,
+    "budget": {
+      "active": 0,
+      "live": 0,
+      "abandoned": 0,
+      "peak": 15729492,
+      "rejected": 1,
+      "limit": 16777216,
+      "reserve": 1048576,
+      "body": 0,
+      "scratch": 0,
+      "snapshot": 0,
+      "transfer": 0,
+      "bodyPeak": 3932928,
+      "scratchPeak": 11796480,
+      "snapshotPeak": 262144,
+      "transferPeak": 1660256,
+      "started": 4294967295,
+      "completed": 4294967295,
+      "disposed": 4294967295,
+      "duplicates": 0,
+      "during": 520093696,
+      "canceled": 3,
+      "partial": 1,
+      "delays": 1,
+      "expired": 0,
+      "denied": 1,
+      "assembly": "14732d13-fd0c-46d5-aa3a-82054d3c554f"
+    },
+    "dispatch": {
+      "starts": 35,
+      "finishes": 35,
+      "peak": 20,
+      "cancels": 2,
+      "timeouts": 0,
+      "retires": 0,
+      "sends": 15,
+      "before": 1,
+      "during": 1,
+      "selected": "base64-v1",
+      "pending": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "waveMs": 306,
+    "isolates": 1,
+    "trace": {
+      "mode": "loopback",
+      "rows": [
+        {"id":0,"context":1,"marker":1,"status":200,"bytes":7,"end":"eof","sends":1,"abort":0,"wrong":0},
+        {"id":1,"context":2,"marker":1,"status":200,"bytes":7,"end":"eof","sends":1,"abort":0,"wrong":0},
+        {"id":2,"context":3,"marker":1,"status":200,"bytes":7,"end":"eof","sends":1,"abort":0,"wrong":0},
+        {"id":3,"context":4,"marker":1,"status":200,"bytes":7,"end":"eof","sends":1,"abort":0,"wrong":0},
+        {"id":4,"context":5,"marker":1,"status":200,"bytes":7,"end":"eof","sends":1,"abort":0,"wrong":0},
+        {"id":5,"context":6,"marker":1,"status":200,"bytes":7,"end":"eof","sends":1,"abort":0,"wrong":0},
+        {"id":6,"context":7,"marker":1,"status":200,"bytes":7,"end":"eof","sends":1,"abort":0,"wrong":0},
+        {"id":7,"context":8,"marker":1,"status":200,"bytes":7,"end":"eof","sends":1,"abort":0,"wrong":0},
+        {"id":8,"context":9,"marker":1,"status":200,"bytes":7,"end":"eof","sends":1,"abort":0,"wrong":0},
+        {"id":9,"context":10,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":10,"context":11,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":11,"context":12,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":12,"context":13,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":13,"context":14,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":14,"context":15,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":15,"context":16,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":16,"context":17,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":17,"context":18,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":18,"context":19,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":19,"context":20,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":20,"context":21,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":21,"context":22,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":22,"context":23,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":23,"context":24,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":32,"context":25,"marker":1,"status":200,"bytes":13,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":24,"context":26,"marker":1,"status":503,"bytes":0,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":25,"context":27,"marker":1,"status":200,"bytes":8,"end":"eof","sends":1,"abort":0,"wrong":0},
+        {"id":26,"context":28,"marker":1,"status":499,"bytes":0,"end":"eof","sends":1,"abort":1,"wrong":0},
+        {"id":27,"context":29,"marker":1,"status":499,"bytes":0,"end":"eof","sends":1,"abort":2,"wrong":0},
+        {"id":28,"context":30,"marker":1,"status":502,"bytes":10,"end":"eof","sends":1,"abort":0,"wrong":0},
+        {"id":33,"context":31,"marker":1,"status":200,"bytes":2,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":29,"context":32,"marker":1,"status":200,"bytes":262144,"end":"eof","sends":0,"abort":0,"wrong":0},
+        {"id":30,"context":33,"marker":1,"status":200,"bytes":8,"end":"eof","sends":1,"abort":0,"wrong":0},
+        {"id":31,"context":34,"marker":1,"status":200,"bytes":8,"end":"eof","sends":1,"abort":0,"wrong":0},
+        {"id":34,"context":35,"marker":1,"status":200,"bytes":165,"end":"eof","sends":0,"abort":0,"wrong":0}
+      ]
+    }
+  },
+  "events": {
+    "dependency": [
+      {
+        "operation": "ok/0",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 1
+      },
+      {
+        "operation": "ok/1",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/2",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/3",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/4",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/5",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/6",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/7",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "ok/8",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      },
+      {
+        "operation": "fault/28",
+        "status": 503,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 1
+      },
+      {
+        "operation": "ok/25",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 0
+      }
+    ],
+    "app": [
+      {
+        "operation": "work/0",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 978,
+        "wallMs": 1007
+      },
+      {
+        "operation": "work/5",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 7,
+        "wallMs": 14
+      },
+      {
+        "operation": "work/4",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 6,
+        "wallMs": 13
+      },
+      {
+        "operation": "work/6",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 6,
+        "wallMs": 16
+      },
+      {
+        "operation": "work/1",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 7,
+        "wallMs": 15
+      },
+      {
+        "operation": "work/2",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 6,
+        "wallMs": 13
+      },
+      {
+        "operation": "work/3",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 5,
+        "wallMs": 13
+      },
+      {
+        "operation": "work/7",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 8,
+        "wallMs": 15
+      },
+      {
+        "operation": "work/8",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 7,
+        "wallMs": 14
+      },
+      {
+        "operation": "work/24",
+        "status": 503,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 5,
+        "wallMs": 18
+      },
+      {
+        "operation": "ready",
+        "status": 200,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 3,
+        "wallMs": 52
+      }
+    ],
+    "caller": [
+      {
+        "operation": "scheduled",
+        "status": null,
+        "outcome": "ok",
+        "exceptions": 0,
+        "cpuMs": 0,
+        "wallMs": 1580
+      }
+    ]
+  },
+  "cleanupVerified": true
+}

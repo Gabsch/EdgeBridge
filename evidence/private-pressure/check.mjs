@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {verify} from '../../experiments/private-pressure/check.mjs';
+import {stats,verify} from '../../experiments/private-pressure/check.mjs';
 import {verifyTrace} from '../../experiments/private-pressure/trace.mjs';
 import {checkSplit} from '../../experiments/private-pressure/check-split.mjs';
 
@@ -169,3 +169,32 @@ exact(independent.events.app,'release',421);
 assert.equal(new Set([p.wave,d.wave,one.observed.wave]).size,3);
 assert.equal(new Set([p.isolate,d.isolate,one.observed.isolate]).size,3);
 console.log('Paced split verified. Release returned 421. No final event for slot 9.');
+
+// One outer entry, with each operation going through a named loopback binding.
+// The synthetic trace is complete. Real-time provider events cover a subset.
+const nested=deployment('loopback.json','loopback-build.json');
+const n=nested.observed;
+checkTraced(n,'loopback');
+assert.equal(new Set([p.wave,d.wave,one.observed.wave,n.wave]).size,4);
+assert.equal(new Set([p.isolate,d.isolate,one.observed.isolate,n.isolate]).size,4);
+const byId=new Map(n.trace.rows.map(r=>[r.id,r]));
+const statsText=Object.values(n.budget).join(' ');
+assert.deepEqual(stats(statsText),n.budget);
+assert.equal(byId.get(34).bytes,Buffer.byteLength(statsText));
+assert.deepEqual([n.dispatch.peak,n.budget.peak,n.waveMs,nested.events.caller[0].wallMs],
+  [20,15729492,306,1580]);
+assert.deepEqual(n.warm,[14,13,14,15,15,19,15,13]);
+assert.deepEqual(n.ms,[52,...n.warm,...Array(15).fill(97),4,32,84,90,12,2,15,13]);
+assert.equal(nested.events.app.length,11);
+assert.equal(nested.events.dependency.length,11);
+for (let slot=0;slot<=8;slot++) {
+  exact(nested.events.app,'work/'+slot,byId.get(slot).status);
+  exact(nested.events.dependency,'ok/'+slot,200);
+}
+exact(nested.events.app,'ready',byId.get(32).status);
+exact(nested.events.app,'work/24',byId.get(24).status);
+exact(nested.events.dependency,'ok/25',200);
+exact(nested.events.dependency,'fault/28',503);
+const firstEntry=nested.events.app.find(e=>e.operation==='work/0');
+assert.deepEqual([firstEntry.cpuMs,firstEntry.wallMs],[978,1007]);
+console.log('Hosted loopback verified. All 35 operations complete. Captured 11 app and 11 dependency events.');
